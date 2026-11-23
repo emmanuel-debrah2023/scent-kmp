@@ -29,7 +29,7 @@ Only cover the layers the change actually touches. A ViewModel fix does not need
 
 - **Behaviour, not implementation.** A test must fail when the behaviour breaks and keep passing through a behaviour-preserving refactor.
 - **Mutation check.** For each test ask: if the line under test were deleted or inverted, would this fail? If not, rewrite or drop it.
-- **Fakes over mocks.** MockK only when a fake is impractical. Never `verify` internal call order that isn't part of the contract. Call counters on fakes are fine when "not called" *is* the contract (e.g. invalid input never reaches the repository).
+- **Fakes for state, mocks for boundaries.** Default to fakes when testing state and behaviour; use MockK when verifying side effects or interactions with external boundaries. Never `verify` internal call order that isn't part of the contract. Call counters on fakes are fine when "not called" *is* the contract (e.g. invalid input never reaches the repository).
 - **Exact errors.** Assert the `AppError` subtype with `assertIs<...>(result.leftOrNull())`, never just `isLeft`.
 - **Naming:** backticks, `` `[unit] [scenario] [expected result]` ``.
 - **Structure:** Arrange / Act / Assert, one behaviour per test, no shared mutable state.
