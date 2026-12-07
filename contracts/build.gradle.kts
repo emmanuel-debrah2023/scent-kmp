@@ -1,16 +1,31 @@
+import com.android.build.api.dsl.LibraryExtension
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.konan.target.HostManager
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.androidLibrary)
+    alias(libs.plugins.androidLibrary) apply false
     alias(libs.plugins.kotlinSerialization)
 }
 
+// SERVER_ONLY=true (the server's Docker build) has no Android SDK, so the Android target and
+// plugin are left out. See settings.gradle.kts.
+val androidEnabled = providers.environmentVariable("SERVER_ONLY").orNull == null
+if (androidEnabled) {
+    apply(
+        plugin =
+            libs.plugins.androidLibrary
+                .get()
+                .pluginId,
+    )
+}
+
 kotlin {
-    androidTarget {
-        compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_11)
+    if (androidEnabled) {
+        androidTarget {
+            compilerOptions {
+                jvmTarget.set(JvmTarget.JVM_11)
+            }
         }
     }
 
@@ -34,21 +49,23 @@ kotlin {
     }
 }
 
-android {
-    namespace = "org.scent.project.contracts"
-    compileSdk =
-        libs.versions.android.compileSdk
-            .get()
-            .toInt()
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
-    defaultConfig {
-        minSdk =
-            libs.versions.android.minSdk
+if (androidEnabled) {
+    extensions.configure<LibraryExtension> {
+        namespace = "org.scent.project.contracts"
+        compileSdk =
+            libs.versions.android.compileSdk
                 .get()
                 .toInt()
+        compileOptions {
+            sourceCompatibility = JavaVersion.VERSION_11
+            targetCompatibility = JavaVersion.VERSION_11
+        }
+        defaultConfig {
+            minSdk =
+                libs.versions.android.minSdk
+                    .get()
+                    .toInt()
+        }
     }
 }
 

@@ -160,6 +160,60 @@ run flows and read failures directly. The `scent-e2e` skill in
   show it. `inspect_screen`, `run` and `take_screenshot` are the tools the
   loop leans on.
 
+## Deploying to Render
+
+The server runs on Render's free tier as a Docker web service, built from `server/Dockerfile`. The build sets `SERVER_ONLY=true`, which leaves out the Android modules so no Android SDK is needed.
+
+### Service settings
+
+| Field | Value |
+|---|---|
+| Language | Docker |
+| Root Directory | blank |
+| Dockerfile Path | `server/Dockerfile` |
+| Docker Build Context Directory | `.` |
+| Health Check Path | `/` |
+| Instance Type | Free |
+
+Render passes the port in `PORT`; the server reads it and binds to `0.0.0.0`.
+
+### Environment variables
+
+Set these in the Render dashboard (Environment tab), never in the repo or the image. `.env.example` lists them with placeholders.
+
+| Variable | Notes |
+|---|---|
+| `JWT_SECRET` | At least 32 random bytes |
+| `DATABASE_URL` | Supabase Session pooler, see below |
+| `DATABASE_USER` | `postgres.<project-ref>` |
+| `DATABASE_PASSWORD` | Supabase database password |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare Stream |
+| `CLOUDFLARE_API_TOKEN` | Cloudflare Stream |
+| `CLOUDFLARE_WEBHOOK_SECRET` | Cloudflare Stream webhook signing secret |
+| `SUPABASE_URL` | `https://<project-ref>.supabase.co` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase Storage |
+
+Leave `SCENT_ENV` unset: it defaults to `prod`. In prod the server refuses to start if `STREAM_PROVIDER=fake`, `IMAGE_PROVIDER=fake` or `DEV_ROUTES=true` is set, so never set them on Render.
+
+### Supabase connection
+
+Use the **Session pooler** connection string from Supabase (Connect, Session pooler), not the direct `db.<project-ref>.supabase.co` host. The direct host is IPv6 only and Render can't reach it. In JDBC form:
+
+```
+DATABASE_URL=jdbc:postgresql://aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require
+DATABASE_USER=postgres.<project-ref>
+```
+
+### Smoke check
+
+A free instance sleeps when idle and takes up to a minute to wake, hence the long timeout:
+
+```bash
+curl -s --max-time 90 https://<app>.onrender.com/
+```
+
+It should print `Scent API is running`.
+
 ## Architecture
 
 Scent follows a clean, layered architecture documented in `docs/architecture-guidelines.md`.

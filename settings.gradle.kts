@@ -28,7 +28,11 @@ dependencyResolutionManagement {
     }
 }
 
-include(":composeApp")
+// SERVER_ONLY=true (set by server/Dockerfile) builds the server without the Android SDK: the
+// app module is left out, and :contracts and :shared skip their Android target.
+if (providers.environmentVariable("SERVER_ONLY").orNull == null) {
+    include(":composeApp")
+}
 include(":contracts")
 include(":server")
 include(":shared")

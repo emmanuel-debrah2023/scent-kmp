@@ -54,6 +54,9 @@ fun main(args: Array<String>) {
         System.setProperty(entry.key, entry.value)
     }
 
+    // TODO(chore/server-config-env-hardening): this fallback reads only .env-loaded system properties,
+    //  never real env vars, so DB_URL set on Render is ignored. Rename the local .env keys to DATABASE_*
+    //  and delete it. Safe to defer: Render uses DATABASE_* (see README "Deploying to Render").
     // Mapping for local or specific naming conventions if standard keys are missing
     val fallbackUrl = System.getProperty("LOCAL_DATABASE_URL") ?: System.getProperty("DB_URL")
     val fallbackUser = System.getProperty("LOCAL_DATABASE_USER") ?: System.getProperty("DB_USER")

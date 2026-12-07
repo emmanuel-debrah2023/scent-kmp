@@ -136,6 +136,9 @@ private fun missingKeys(
 ): List<String> {
     val required =
         buildList {
+            // TODO(chore/server-config-env-hardening): JWT_SECRET has no minimum length (HS256 wants 32+
+            //  bytes), and DATABASE_USER/DATABASE_PASSWORD aren't required, so a missing user surfaces as a
+            //  Postgres auth error for "postgres" rather than a missing-key error. Safe while Render is set by hand.
             add("JWT_SECRET" to "jwt.secret")
             add("DATABASE_URL" to "database.url")
             if (!fakeStream) {

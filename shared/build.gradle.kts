@@ -1,9 +1,10 @@
+import com.android.build.api.dsl.LibraryExtension
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.konan.target.HostManager
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.androidLibrary)
+    alias(libs.plugins.androidLibrary) apply false
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.kotlinSerialization)
@@ -11,14 +12,28 @@ plugins {
     alias(libs.plugins.room)
 }
 
+// SERVER_ONLY=true (the server's Docker build) has no Android SDK, so the Android target and
+// plugin are left out. See settings.gradle.kts.
+val androidEnabled = providers.environmentVariable("SERVER_ONLY").orNull == null
+if (androidEnabled) {
+    apply(
+        plugin =
+            libs.plugins.androidLibrary
+                .get()
+                .pluginId,
+    )
+}
+
 room {
     schemaDirectory("$projectDir/schemas")
 }
 
 kotlin {
-    androidTarget {
-        compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_11)
+    if (androidEnabled) {
+        androidTarget {
+            compilerOptions {
+                jvmTarget.set(JvmTarget.JVM_11)
+            }
         }
     }
 
@@ -57,9 +72,11 @@ kotlin {
             implementation(libs.sqlite.bundled)
         }
 
-        androidMain.dependencies {
-            implementation(libs.ktor.client.okhttp)
-            implementation(libs.androidx.datastore.preferences)
+        if (androidEnabled) {
+            androidMain.dependencies {
+                implementation(libs.ktor.client.okhttp)
+                implementation(libs.androidx.datastore.preferences)
+            }
         }
 
         if (HostManager.hostIsMac) {
@@ -87,7 +104,9 @@ kotlin {
 // the Apple ones inside the same host guard, since their configurations only exist when
 // the targets are declared.
 dependencies {
-    add("kspAndroid", libs.room.compiler)
+    if (androidEnabled) {
+        add("kspAndroid", libs.room.compiler)
+    }
     add("kspJvm", libs.room.compiler)
     if (HostManager.hostIsMac) {
         add("kspIosArm64", libs.room.compiler)
@@ -95,20 +114,22 @@ dependencies {
     }
 }
 
-android {
-    namespace = "org.scent.project.shared"
-    compileSdk =
-        libs.versions.android.compileSdk
-            .get()
-            .toInt()
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
-    defaultConfig {
-        minSdk =
-            libs.versions.android.minSdk
+if (androidEnabled) {
+    extensions.configure<LibraryExtension> {
+        namespace = "org.scent.project.shared"
+        compileSdk =
+            libs.versions.android.compileSdk
                 .get()
                 .toInt()
+        compileOptions {
+            sourceCompatibility = JavaVersion.VERSION_11
+            targetCompatibility = JavaVersion.VERSION_11
+        }
+        defaultConfig {
+            minSdk =
+                libs.versions.android.minSdk
+                    .get()
+                    .toInt()
+        }
     }
 }
