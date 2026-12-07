@@ -1,0 +1,26 @@
+# Secrets: Render injects env vars at runtime; these must never enter an image layer.
+.env
+.env.*
+!.env.example
+local.properties
+*.keystore
+*.jks
+
+# Build output and caches: the image builds from source.
+**/build/
+.gradle/
+.kotlin/
+
+# Not needed to build the server.
+.git/
+.idea/
+.claude/
+iosApp/
+snapshots/
+docs/
+.github/
+.hotswan/
+.kiro/
+.maestro/
+.mcp.json
+.pytest_cache/
