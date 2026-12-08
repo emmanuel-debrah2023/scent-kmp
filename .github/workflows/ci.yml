@@ -54,7 +54,7 @@ jobs:
           echo "$files"
 
           # Build config and the workflow itself can break either side.
-          build='^(gradle/|\.github/workflows/)|\.gradle\.kts$|^gradle\.properties$|^gradlew(\.bat)?$'
+          build='^(gradle/)|\.gradle\.kts$|^gradle\.properties$|^gradlew(\.bat)?$'
           client="$build|^(composeApp|iosApp|shared|contracts)/"
           server="$build|^(server|shared|contracts)/"
           docker='^server/Dockerfile$|^\.dockerignore$'

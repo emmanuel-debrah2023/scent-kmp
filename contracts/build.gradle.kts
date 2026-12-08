@@ -11,14 +11,12 @@ plugins {
 // SERVER_ONLY=true (the server's Docker build) has no Android SDK, so the Android target and
 // plugin are left out. See settings.gradle.kts.
 val androidEnabled = providers.environmentVariable("SERVER_ONLY").orNull == null
-if (androidEnabled) {
-    apply(
-        plugin =
-            libs.plugins.androidLibrary
-                .get()
-                .pluginId,
-    )
-}
+apply(
+    plugin =
+        libs.plugins.androidLibrary
+            .get()
+            .pluginId,
+)
 
 kotlin {
     if (androidEnabled) {
