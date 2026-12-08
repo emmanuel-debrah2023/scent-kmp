@@ -4,7 +4,8 @@
             <pattern>%d{YYYY-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
         </encoder>
     </appender>
-    <root level="trace">
+    <!-- INFO by default so prod logs skip Hikari and Flyway debug dumps; set LOG_LEVEL=DEBUG locally for more. -->
+    <root level="${LOG_LEVEL:-INFO}">
         <appender-ref ref="STDOUT"/>
     </root>
     <!-- Koog logs the full prompt at DEBUG; keep shopper text out of the logs. -->

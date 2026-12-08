@@ -192,6 +192,8 @@ Set these in the Render dashboard (Environment tab), never in the repo or the im
 | `CLOUDFLARE_WEBHOOK_SECRET` | Cloudflare Stream webhook signing secret |
 | `SUPABASE_URL` | `https://<project-ref>.supabase.co` |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase Storage |
+| `SUPABASE_STORAGE_BUCKET` | Optional. Leave unset to use the default `listing-photos` bucket; set it only to point at a different one |
+| `LOG_LEVEL` | Optional. Root log level, `INFO` when unset. Keep it unset on Render; `DEBUG` or `TRACE` are for local runs, as they log connection pool details |
 
 Leave `SCENT_ENV` unset: it defaults to `prod`. In prod the server refuses to start if `STREAM_PROVIDER=fake`, `IMAGE_PROVIDER=fake` or `DEV_ROUTES=true` is set, so never set them on Render.
 
