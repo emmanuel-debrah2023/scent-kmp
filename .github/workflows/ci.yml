@@ -19,9 +19,57 @@ env:
   DB_PASSWORD: ci-placeholder
 
 jobs:
+  # Decides which jobs a pull request needs. Pushes to main run everything.
+  # This check is required: if it fails, the jobs that need it are skipped, and a skipped
+  # job satisfies a required check, so without it a broken filter would let a PR merge untested.
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      client: ${{ steps.filter.outputs.client }}
+      server: ${{ steps.filter.outputs.server }}
+      docker: ${{ steps.filter.outputs.docker }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # A pull_request checkout is the merge commit, so HEAD^1 is the base branch tip.
+          fetch-depth: 2
+
+      - name: Filter changed paths
+        id: filter
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
+            {
+              echo "client=true"
+              echo "server=true"
+              echo "docker=true"
+            } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          files=$(git diff --name-only HEAD^1 HEAD)
+          echo "Changed files:"
+          echo "$files"
+
+          # Build config and the workflow itself can break either side.
+          build='^(gradle/|\.github/workflows/)|\.gradle\.kts$|^gradle\.properties$|^gradlew(\.bat)?$'
+          client="$build|^(composeApp|iosApp|shared|contracts)/"
+          server="$build|^(server|shared|contracts)/"
+          docker='^server/Dockerfile$|^\.dockerignore$'
+
+          matches() { grep -Eq "$1" <<< "$files" && echo true || echo false; }
+          {
+            echo "client=$(matches "$client")"
+            echo "server=$(matches "$server")"
+            echo "docker=$(matches "$docker")"
+          } | tee -a "$GITHUB_OUTPUT"
+
   lint:
     name: Lint (ktlint + detekt)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -41,9 +89,12 @@ jobs:
       - name: Run detekt
         run: ./gradlew detekt
 
-  jvm-android:
-    name: JVM + Android (test & build)
+  android:
+    name: Android (test & build)
+    needs: changes
+    if: needs.changes.outputs.client == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -63,22 +114,73 @@ jobs:
           :shared:jvmTest
           :shared:testDebugUnitTest
           :composeApp:testDebugUnitTest
-          :server:test
 
-      - name: Assemble Android app + server
-        run: ./gradlew :composeApp:assembleDebug :server:assemble
+      - name: Assemble Android app
+        run: ./gradlew :composeApp:assembleDebug
 
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-reports-jvm-android
+          name: test-reports-android
+          path: '**/build/reports/tests/'
+          retention-days: 7
+
+  # Stays on ubuntu-latest: DatabaseMigrationTest uses Testcontainers and silently runs
+  # no tests where Docker is missing.
+  server:
+    name: Server (test & server-only build)
+    needs: changes
+    if: needs.changes.outputs.server == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run server tests
+        run: ./gradlew :server:test
+
+      # assemble also runs verifyShadowJarServiceFiles.
+      - name: Assemble server
+        run: ./gradlew :server:assemble
+
+      # Mirrors server/Dockerfile. The runner image ships an Android SDK, so unset its
+      # variables: anything Android left outside the SERVER_ONLY guard then fails here
+      # instead of in the Render deploy.
+      - name: Build fat jar without the Android SDK (SERVER_ONLY)
+        run: >-
+          env -u ANDROID_HOME -u ANDROID_SDK_ROOT SERVER_ONLY=true
+          ./gradlew --no-daemon :server:buildFatJar
+
+      - name: Build Docker image
+        if: needs.changes.outputs.docker == 'true'
+        run: docker build -f server/Dockerfile .
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-server
           path: '**/build/reports/tests/'
           retention-days: 7
 
   ios:
     name: iOS (test & framework link)
+    needs: changes
+    if: needs.changes.outputs.client == 'true'
     runs-on: macos-latest
+    # Runs take 8 to 32 minutes; this leaves headroom while still failing a runner that never arrives.
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
