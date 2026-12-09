@@ -8,4 +8,4 @@ Built on branch `fix/release-build-config`.
 - [x] 4. Pass `isDebug` from `initKoin` to `installScentDefaults` and install `Logging` only in debug
   - [x] 4.1 `HttpClientFactoryTest`: no `Logging` when `isDebug` is false, `Logging` present when true
 - [x] 5. Enable R8 and resource shrinking for release with `proguard-rules.pro`
-- [ ] 6. Release APK launches and signs in against Render
+- [x] 6. Release APK launches and signs in against Render (verified 2026-12-09 with `.maestro/subflows/log-in-through-ui.yaml` on an R8 build signed with the debug key)
