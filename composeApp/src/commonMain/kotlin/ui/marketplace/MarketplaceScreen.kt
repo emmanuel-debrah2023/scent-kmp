@@ -125,8 +125,8 @@ fun MarketplaceScreen(
                         variant = error.variant,
                         title = error.title,
                         message = error.message,
-                        actionLabel = if (error.canRetry) "RETRY" else null,
-                        onAction = if (error.canRetry) ({ viewModel.loadListings(refresh = true) }) else null,
+                        actionLabel = error.retryLabel,
+                        onAction = error.retryLabel?.let { { viewModel.loadListings(refresh = true) } },
                     )
                 }
             }

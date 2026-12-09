@@ -4,8 +4,7 @@ import org.scent.project.domain.error.AppError
 import ui.components.ErrorStateVariant
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
+import kotlin.test.assertNull
 
 class MarketplaceUiMapperTest {
     @Test
@@ -14,16 +13,16 @@ class MarketplaceUiMapperTest {
 
         assertEquals(ErrorStateVariant.Offline, model.variant)
         assertEquals("You're offline", model.title)
-        assertFalse(model.canRetry)
+        assertNull(model.retryLabel)
     }
 
     @Test
-    fun `an unreachable server is the error state with a retry, not the offline state`() {
+    fun `an unreachable server is the error state with a retry and not the offline state`() {
         val model = AppError.NetworkError.ServerUnreachable().toListingsErrorModel()
 
         assertEquals(ErrorStateVariant.Error, model.variant)
         assertEquals("Couldn't load listings", model.title)
-        assertTrue(model.canRetry)
+        assertEquals("RETRY", model.retryLabel)
     }
 
     @Test
@@ -31,6 +30,6 @@ class MarketplaceUiMapperTest {
         val model = AppError.NetworkError.ServerError(statusCode = 503).toListingsErrorModel()
 
         assertEquals(ErrorStateVariant.Error, model.variant)
-        assertTrue(model.canRetry)
+        assertEquals("RETRY", model.retryLabel)
     }
 }
