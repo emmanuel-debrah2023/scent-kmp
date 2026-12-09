@@ -1,6 +1,8 @@
 package org.scent.project.data.repository
 
 import io.ktor.client.plugins.ResponseException
+import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.onStart
@@ -77,16 +79,15 @@ class AuthRepositoryImpl(
                 },
             )
         } catch (e: ResponseException) {
-            when (e.response.status.value) {
-                401 -> {
-                    tokenStorage.clearToken()
-                    _authState.value = AuthState.Unauthenticated
-                }
-                // Any other HTTP error during hydration — stay Unknown (transient)
-            }
+            if (e.response.status == HttpStatusCode.Unauthorized) tokenStorage.clearToken()
+            // TODO(fix/session-lifecycle): any other status (a Render cold start answers 502/503) signs the
+            //  user out though the token may still be good. It must not stay Unknown: that is the splash
+            //  gate and nothing retries hydration. Keep the session and retry instead.
+            _authState.value = AuthState.Unauthenticated
+        } catch (e: CancellationException) {
+            // The collector left mid-hydration. State stays Unknown, so the next collector hydrates again.
+            throw e
         } catch (e: Exception) {
-            // TODO(fix/ktor-client-error-handling): this also catches CancellationException, so cancelling the
-            //  first collector mid-hydration signs the user out. Safe only while that collector is not cancelled.
             // Network / timeout / parse errors during hydration.
             // Decision: Safe default to Unauthenticated to allow user to try logging in again
             // or use the app in offline mode if supported.

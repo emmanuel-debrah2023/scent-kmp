@@ -1,7 +1,13 @@
 package org.scent.project.data.repository
 
+import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import org.scent.project.data.remote.api.AuthApiImpl
 import org.scent.project.data.remote.dto.AuthResponse
 import org.scent.project.data.remote.dto.MeResponse
 import org.scent.project.domain.error.AppError
@@ -11,7 +17,11 @@ import org.scent.project.fakes.FakeAuthApi
 import org.scent.project.fakes.FakeTokenStorage
 import org.scent.project.fakes.FakeUserDao
 import org.scent.project.fakes.FakeValidator
+import org.scent.project.fakes.MOCK_BASE_URL
+import org.scent.project.fakes.MockHttp
+import org.scent.project.fakes.respondJson
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -297,10 +307,8 @@ class AuthRepositoryImplTest {
             assertNull(storage.storedToken)
         }
 
-    // TODO(chore/auth-hydration-401-test): cover "stored token rejected with 401 clears it and emits
-    // Unauthenticated". The E2E launch-argument hook relies on it; a ResponseException needs ktor-client-mock.
     @Test
-    fun `observeAuthState stays Unknown when network error occurs during hydration`() =
+    fun `observeAuthState emits Unauthenticated when a network error occurs during hydration`() =
         runTest {
             val storage = FakeTokenStorage().apply { storedToken = "valid-token" }
             val api =
@@ -313,5 +321,93 @@ class AuthRepositoryImplTest {
             // Unauthenticated so the user can try logging in again.
             val state = repository.observeAuthState().first()
             assertIs<AuthState.Unauthenticated>(state)
+        }
+
+    // -------------------------------------------------------------------------
+    // Real HTTP statuses: AuthApiImpl over a MockEngine with the app's client defaults
+    // -------------------------------------------------------------------------
+
+    private fun httpRepo(
+        http: MockHttp,
+        storage: FakeTokenStorage = FakeTokenStorage(),
+    ) = AuthRepositoryImpl(
+        api = AuthApiImpl(httpClient = http.client, baseUrl = MOCK_BASE_URL),
+        tokenStorage = storage,
+        userDao = FakeUserDao(),
+        validator = FakeValidator(),
+    )
+
+    @Test
+    fun `login maps an HTTP 401 to InvalidCredentials and saves no token`() =
+        runTest {
+            val storage = FakeTokenStorage()
+            val http = MockHttp().apply { replyWith(HttpStatusCode.Unauthorized) }
+
+            val result = httpRepo(http, storage).login("john@example.com", "wrong-password")
+
+            assertIs<AppError.AuthError.InvalidCredentials>(result.leftOrNull())
+            assertNull(storage.storedToken)
+        }
+
+    @Test
+    fun `register maps an HTTP 409 to UserAlreadyExists`() =
+        runTest {
+            val http = MockHttp().apply { replyWith(HttpStatusCode.Conflict) }
+
+            val result = httpRepo(http).register("john@example.com", "password123", "johndoe", "John Doe")
+
+            assertIs<AppError.AuthError.UserAlreadyExists>(result.leftOrNull())
+        }
+
+    @Test
+    fun `login maps an HTTP 500 to ServerError carrying the status`() =
+        runTest {
+            val http = MockHttp().apply { replyWith(HttpStatusCode.InternalServerError) }
+
+            val error = httpRepo(http).login("john@example.com", "password123").leftOrNull()
+
+            assertIs<AppError.NetworkError.ServerError>(error)
+            assertEquals(500, error.statusCode)
+        }
+
+    @Test
+    fun `observeAuthState clears a stored token rejected with HTTP 401 and emits Unauthenticated`() =
+        runTest {
+            val storage = FakeTokenStorage().apply { storedToken = "revoked-token" }
+            val http = MockHttp().apply { replyWith(HttpStatusCode.Unauthorized) }
+
+            val state = httpRepo(http, storage).observeAuthState().first()
+
+            assertIs<AuthState.Unauthenticated>(state)
+            assertNull(storage.storedToken)
+        }
+
+    // Unknown renders the splash gate and nothing retries hydration, so a server error must not leave it there.
+    @Test
+    fun `observeAuthState emits Unauthenticated when hydration gets an HTTP 503`() =
+        runTest {
+            val storage = FakeTokenStorage().apply { storedToken = "valid-token" }
+            val http = MockHttp().apply { replyWith(HttpStatusCode.ServiceUnavailable) }
+
+            val state = httpRepo(http, storage).observeAuthState().first()
+
+            assertIs<AuthState.Unauthenticated>(state)
+        }
+
+    @Test
+    fun `cancelling the first collector mid-hydration does not sign the user out`() =
+        runTest {
+            val storage = FakeTokenStorage().apply { storedToken = "valid-token" }
+            val http = MockHttp(reply = { awaitCancellation() })
+            val repository = httpRepo(http, storage)
+            val firstCollector = launch { repository.observeAuthState().first() }
+            runCurrent()
+
+            firstCollector.cancelAndJoin()
+            http.reply = { respondJson("""{"userId":1,"username":"johndoe","displayName":"John Doe"}""") }
+            val state = repository.observeAuthState().first()
+
+            assertIs<AuthState.Authenticated>(state)
+            assertEquals("valid-token", storage.storedToken)
         }
 }

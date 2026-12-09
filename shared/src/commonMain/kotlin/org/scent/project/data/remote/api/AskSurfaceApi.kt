@@ -12,22 +12,17 @@ import org.scent.project.data.remote.a2ui.A2uiClientMessage
 import org.scent.project.data.remote.a2ui.A2uiJson
 import org.scent.project.data.remote.a2ui.AskSurfaceRequest
 
-/** The raw reply. The repository maps [status], because the HTTP client does not throw on non-2xx. */
-data class AskSurfaceResponse(
-    val status: Int,
-    val body: String,
-)
-
+/** Each call returns the raw 2xx body; a non-2xx reply throws ResponseException for the repository to map. */
 interface AskSurfaceApi {
     suspend fun ask(
         token: String,
         query: String,
-    ): AskSurfaceResponse
+    ): String
 
     suspend fun sendAction(
         token: String,
         message: A2uiClientMessage,
-    ): AskSurfaceResponse
+    ): String
 }
 
 // Bodies go through A2uiJson by hand, not ContentNegotiation's JsonConfig: encodeDefaults there writes
@@ -41,23 +36,21 @@ class AskSurfaceApiImpl(
     override suspend fun ask(
         token: String,
         query: String,
-    ): AskSurfaceResponse = post(askUrl, token, A2uiJson.encodeToString(AskSurfaceRequest(query)))
+    ): String = post(askUrl, token, A2uiJson.encodeToString(AskSurfaceRequest(query)))
 
     override suspend fun sendAction(
         token: String,
         message: A2uiClientMessage,
-    ): AskSurfaceResponse = post("$askUrl/actions", token, A2uiJson.encodeToString(message))
+    ): String = post("$askUrl/actions", token, A2uiJson.encodeToString(message))
 
     private suspend fun post(
         url: String,
         token: String,
         json: String,
-    ): AskSurfaceResponse {
-        val response =
-            httpClient.post(url) {
+    ): String =
+        httpClient
+            .post(url) {
                 header(HttpHeaders.Authorization, "Bearer $token")
                 setBody(TextContent(json, ContentType.Application.Json))
-            }
-        return AskSurfaceResponse(response.status.value, response.bodyAsText())
-    }
+            }.bodyAsText()
 }

@@ -1,5 +1,6 @@
 package org.scent.project.data.repository
 
+import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -39,9 +40,6 @@ class UserRepositoryImpl(
                 AppError.NetworkError.ServerError(statusCode = status).asLeft()
             },
         ) {
-            // TODO(fix/http-client-expect-success): with expectSuccess off, a 404 body parses as an
-            //  empty UserResponse and surfaces as ParseError instead of reaching onHttpError. Harmless:
-            //  either way it is a Left and the cached row is left untouched.
             api
                 .getProfile(userId = userId, token = token)
                 .toUser()
@@ -60,7 +58,13 @@ class UserRepositoryImpl(
 
         return safeApiCall(
             onHttpError = { status ->
-                AppError.NetworkError.ServerError(statusCode = status).asLeft()
+                when (status) {
+                    HttpStatusCode.BadRequest.value -> AppError.ValidationError.InvalidInput(fieldName = "profile")
+                    HttpStatusCode.Unauthorized.value -> AppError.AuthError.Unauthorized()
+                    HttpStatusCode.Forbidden.value -> AppError.AuthError.Forbidden()
+                    HttpStatusCode.NotFound.value -> AppError.NetworkError.NotFound()
+                    else -> AppError.NetworkError.ServerError(statusCode = status)
+                }.asLeft()
             },
         ) {
             val response =

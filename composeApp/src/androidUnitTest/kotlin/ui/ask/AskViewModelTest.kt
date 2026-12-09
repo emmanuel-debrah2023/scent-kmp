@@ -8,17 +8,23 @@ import io.mockk.unmockkAll
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import org.scent.project.data.mapper.A2uiMessageMapper
+import org.scent.project.data.repository.safeApiCall
 import org.scent.project.domain.error.AppError
 import org.scent.project.domain.repository.AskSurfaceRepository
 import org.scent.project.domain.surface.SurfaceAction
@@ -513,6 +519,46 @@ class AskViewModelTest {
         assertEquals(AskPhase.Entry, viewModel.uiState.value.phase)
         assertEquals("a gift for my dad", viewModel.uiState.value.query)
     }
+
+    // A request that never answers, made the way the repository makes one: through the real safeApiCall,
+    // with the call itself on an engine dispatcher. Cancelling it reaches the ViewModel only once the engine
+    // winds down (runCurrent), after the round trip that replaced it has set its state, which is when a
+    // swallowed cancellation would write an error over that state.
+    private fun TestScope.neverAnswers(): suspend () -> Result<List<SurfaceMessage>> {
+        val engine = StandardTestDispatcher(testScheduler)
+        return { safeApiCall(onHttpError = { AppError.Unknown().asLeft() }) { withContext(engine) { awaitCancellation() } } }
+    }
+
+    @Test
+    fun `startOver during an ask lands on the entry and never on Failed`() =
+        runTest {
+            val hang = neverAnswers()
+            coEvery { startAsk(any()) } coAnswers { hang() }
+            viewModel.onQueryChange("a gift for my dad")
+            viewModel.submit()
+            runCurrent()
+
+            viewModel.startOver()
+            runCurrent()
+
+            assertEquals(AskPhase.Entry, viewModel.uiState.value.phase)
+        }
+
+    @Test
+    fun `a new ask that cancels an action round trip shows no action error`() =
+        runTest {
+            askAndShowQuestions()
+            val hang = neverAnswers()
+            coEvery { sendAskAction(any()) } coAnswers { hang() }
+            viewModel.onSurfaceEvent(answerEvent())
+            runCurrent()
+
+            viewModel.submit()
+            runCurrent()
+
+            assertNull(showing().actionError)
+            assertNull(showing().pending)
+        }
 
     @Test
     fun `a round trip that runs long is flagged slow and the flag clears when it ends`() =
