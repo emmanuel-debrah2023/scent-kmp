@@ -7,13 +7,14 @@ import org.scent.project.data.local.db.ScentDatabaseFactory
 
 fun initKoin(
     baseUrl: String,
+    isDebug: Boolean,
     tokenStorageFactory: TokenStorageFactory,
     databaseFactory: ScentDatabaseFactory,
     appDeclaration: KoinAppDeclaration = {},
 ) = startKoin {
     appDeclaration()
     modules(
-        sharedModule(baseUrl, tokenStorageFactory),
+        sharedModule(baseUrl, isDebug, tokenStorageFactory),
         databaseModule(databaseFactory),
         viewModelModule,
     )

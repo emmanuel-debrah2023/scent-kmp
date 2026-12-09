@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug-only overlay, merged over src/androidMain/AndroidManifest.xml. Release ships without a
+     network security config, so Android's default (no cleartext on API 28+) applies.
+     This lives in src/debug, not src/androidDebug: AGP 8.10 under KMP silently skips a manifest
+     overlay in androidDebug even though `gradlew sourceSets` lists it there. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application android:networkSecurityConfig="@xml/network_security_config" />
+
+</manifest>

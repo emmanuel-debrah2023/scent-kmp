@@ -74,13 +74,14 @@ import org.scent.project.domain.validation.ValidatorContract
 
 fun sharedModule(
     baseUrl: String,
+    isDebug: Boolean,
     tokenStorageFactory: TokenStorageFactory,
 ) = module {
     // -------------------------------------------------------------------------
     // Singles
     // -------------------------------------------------------------------------
 
-    single { createHttpClient() }
+    single { createHttpClient(isDebug) }
 
     single { tokenStorageFactory.create() }
 

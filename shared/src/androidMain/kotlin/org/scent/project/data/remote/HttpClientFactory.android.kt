@@ -4,10 +4,13 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.engine.okhttp.OkHttpConfig
 
-actual fun createHttpClient(): HttpClient = createOkHttpClient()
+actual fun createHttpClient(isDebug: Boolean): HttpClient = createOkHttpClient(isDebug)
 
-internal fun createOkHttpClient(engineConfig: OkHttpConfig.() -> Unit = {}): HttpClient =
+internal fun createOkHttpClient(
+    isDebug: Boolean,
+    engineConfig: OkHttpConfig.() -> Unit = {},
+): HttpClient =
     HttpClient(OkHttp) {
         engine(engineConfig)
-        installScentDefaults()
+        installScentDefaults(isDebug)
     }
