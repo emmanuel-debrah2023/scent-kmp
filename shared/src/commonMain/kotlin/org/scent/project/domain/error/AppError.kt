@@ -10,6 +10,12 @@ sealed class AppError {
             override val cause: Throwable? = null,
         ) : NetworkError()
 
+        /** The device is online but Scent's server refused the connection: it is down or not listening. */
+        data class ServerUnreachable(
+            override val message: String = "Scent's server can't be reached right now",
+            override val cause: Throwable? = null,
+        ) : NetworkError()
+
         data class Timeout(
             override val message: String = "Request timed out. Please try again",
             override val cause: Throwable? = null,

@@ -43,7 +43,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import org.koin.compose.viewmodel.koinViewModel
-import org.scent.project.domain.error.AppError
 import ui.accessibility.accessibleClickable
 import ui.accessibility.collectionContainer
 import ui.accessibility.collectionItem
@@ -117,26 +116,18 @@ fun MarketplaceScreen(
             is UiState.Idle, is UiState.Loading -> MarketplaceSkeletonBody(modifier = Modifier.weight(1f))
 
             is UiState.Error -> {
-                val offline = state.error is AppError.NetworkError.NoConnection
+                val error = state.error.toListingsErrorModel()
                 Box(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (offline) {
-                        ErrorState(
-                            variant = ErrorStateVariant.Offline,
-                            title = "You're offline",
-                            message = "Offline browsing is coming soon.",
-                        )
-                    } else {
-                        ErrorState(
-                            variant = ErrorStateVariant.Error,
-                            title = "Couldn't load listings",
-                            message = "Something went wrong on our end. Your filters are still applied.",
-                            actionLabel = "RETRY",
-                            onAction = { viewModel.loadListings(refresh = true) },
-                        )
-                    }
+                    ErrorState(
+                        variant = error.variant,
+                        title = error.title,
+                        message = error.message,
+                        actionLabel = if (error.canRetry) "RETRY" else null,
+                        onAction = if (error.canRetry) ({ viewModel.loadListings(refresh = true) }) else null,
+                    )
                 }
             }
 

@@ -148,7 +148,8 @@ class AskSurfaceRepositoryImplTest {
     @Test
     fun `ask returns Timeout when the request times out`() =
         runTest {
-            http.reply = { throw HttpRequestTimeoutException(HttpRequestBuilder().apply { url("https://example.test") }) }
+            http.reply =
+                { throw HttpRequestTimeoutException(HttpRequestBuilder().apply { url("https://example.test") }) }
 
             assertIs<AppError.NetworkError.Timeout>(repo.ask("a gift").leftOrNull())
         }

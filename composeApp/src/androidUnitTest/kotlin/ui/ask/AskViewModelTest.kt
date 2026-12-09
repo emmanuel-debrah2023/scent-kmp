@@ -526,7 +526,11 @@ class AskViewModelTest {
     // swallowed cancellation would write an error over that state.
     private fun TestScope.neverAnswers(): suspend () -> Result<List<SurfaceMessage>> {
         val engine = StandardTestDispatcher(testScheduler)
-        return { safeApiCall(onHttpError = { AppError.Unknown().asLeft() }) { withContext(engine) { awaitCancellation() } } }
+        return {
+            safeApiCall(
+                onHttpError = { AppError.Unknown().asLeft() },
+            ) { withContext(engine) { awaitCancellation() } }
+        }
     }
 
     @Test
