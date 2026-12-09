@@ -1,7 +1,8 @@
 #!/bin/bash
 # Proves the gray-box E2E launch hook (e2eToken, e2eRoute, e2eFakeImages) is debug-only: compiles both
 # Android variants and fails if any release class mentions an E2E launch argument.
-# Release has minify off, so these classes are what ships in the release dex.
+# These are the pre-R8 classes: anything R8 keeps in the release dex comes from them, so a clean
+# search here is the stricter check.
 # The debug classes are checked too, so a broken search can't pass as "nothing found".
 #
 # Usage: ./scripts/e2e-release-guard.sh   (also run by e2e-local.sh)

@@ -12,8 +12,11 @@ import io.ktor.serialization.kotlinx.json.json
 // reasoning is in docs/ai-agents.md under "Timeout policy".
 private const val TIMEOUT_MILLIS = 30_000L
 
-/** The configuration every platform's client shares; only the engine differs. */
-internal fun HttpClientConfig<*>.installScentDefaults() {
+/**
+ * The configuration every platform's client shares; only the engine differs.
+ * Logging is debug-only: it writes every request line to the device log, which a release build must not do.
+ */
+internal fun HttpClientConfig<*>.installScentDefaults(isDebug: Boolean) {
     install(ContentNegotiation) {
         json(JsonConfig.json)
     }
@@ -21,7 +24,9 @@ internal fun HttpClientConfig<*>.installScentDefaults() {
         requestTimeoutMillis = TIMEOUT_MILLIS
         socketTimeoutMillis = TIMEOUT_MILLIS
     }
-    install(Logging) {
-        level = LogLevel.INFO
+    if (isDebug) {
+        install(Logging) {
+            level = LogLevel.INFO
+        }
     }
 }

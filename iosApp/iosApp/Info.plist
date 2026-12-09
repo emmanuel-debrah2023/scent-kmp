@@ -4,5 +4,7 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>ScentApiBaseUrl</key>
+	<string>$(SCENT_API_BASE_URL)</string>
 </dict>
 </plist>

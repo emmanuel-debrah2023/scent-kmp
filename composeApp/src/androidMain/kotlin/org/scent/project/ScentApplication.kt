@@ -13,7 +13,8 @@ class ScentApplication : Application() {
         super.onCreate()
 
         initKoin(
-            baseUrl = "http://10.0.2.2:8080", // Localhost for Android emulator
+            baseUrl = BuildConfig.API_BASE_URL,
+            isDebug = BuildConfig.DEBUG,
             tokenStorageFactory = TokenStorageFactory(this),
             databaseFactory = ScentDatabaseFactory(this),
         ) {

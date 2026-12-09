@@ -127,10 +127,21 @@ android {
         buildConfig = true
     }
     // Never put server or database secrets in BuildConfig: it ships in the APK and
-    // decompiles trivially. The client only ever talks to the Ktor API.
+    // decompiles trivially. The client only ever talks to the Ktor API, so its base
+    // URL is the only environment value here.
     buildTypes {
+        getByName("debug") {
+            // 10.0.2.2 is the emulator's alias for the dev machine's localhost.
+            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:8080\"")
+        }
         getByName("release") {
-            isMinifyEnabled = false
+            buildConfigField("String", "API_BASE_URL", "\"https://scent-kmp.onrender.com\"")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
     compileOptions {

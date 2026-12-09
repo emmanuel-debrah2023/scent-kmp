@@ -49,7 +49,7 @@ class AskSurfaceRepositoryImpl(
         }
     }
 
-    // TODO(fix/http-client-expect-success): createHttpClient() never sets expectSuccess, so a non-2xx reply
+    // TODO(fix/http-client-expect-success): createHttpClient(isDebug) never sets expectSuccess, so a non-2xx reply
     //  does not throw and safeApiCall's onHttpError is dead code. The status is mapped here by hand
     //  instead; once expectSuccess is on, this and the 2xx check above collapse into onHttpError.
     private fun statusError(
