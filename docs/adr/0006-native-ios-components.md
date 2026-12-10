@@ -46,7 +46,7 @@ stays Compose Material 3 with ScentTheme. Android is unchanged.
 |---|---|---|
 | Main tab bar | Native `UITabBar` in a `UIKitView` with `placedAsOverlay = true`, behind a `PlatformBottomNav` expect/actual. Taps report through the existing `(Int) -> Unit` callback; `MainNavState` stays the single owner of tab state | `BlendedBottomNav` |
 | Confirm / destructive dialog | `UIAlertController`, behind the `ScentConfirmDialog` API | `ScentConfirmDialog` (`AlertDialog`) |
-| More actions on a post or listing | Pull-down `UIMenu` from the overflow button | `ModalBottomSheet` with `ListItem` rows |
+| More actions on a post or listing | Pull-down `UIMenu` when the overflow button sits in fixed chrome (e.g. the video post header); a `UIAlertController` action sheet presented from a Compose button when it sits inside scrolling content (feed and listing cards) | `ModalBottomSheet` with `ListItem` rows |
 | Text fields | `ScentTextField` with native text input enabled | `ScentTextField` |
 | Switch, segmented control, date picker, headers, search bar, snackbar, sheets, sliders, buttons | Compose Material 3 | Compose Material 3 |
 

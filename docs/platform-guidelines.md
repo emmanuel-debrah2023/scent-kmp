@@ -146,7 +146,7 @@ The A11y column names the `ui/accessibility` Modifier extension that normally fi
 | Icon-only action (share, more, close) | `IconButton` | `on-surface` icon, 48dp target | Share | `accessibleLabel` (required) |
 | Like / save | `IconToggleButton` | Liked heart uses `error`; saved uses `primary` fill (gold icon on cream fails 3:1) | Share; haptic on toggle (not adopted yet) | `accessibleToggle` |
 | Create a post | Header action on tab roots | `primary` icon | Share. **No FAB** (section 5) | `accessibleLabel("Create post")` |
-| More actions on a post/listing | `ModalBottomSheet` with `ListItem` rows | `surface-container-low` sheet, destructive row in `error` | **iOS native**: pull-down `UIMenu` from the overflow button (glass popover, destructive item in system red). Android keeps the sheet. Avoid `DropdownMenu` as the main overflow pattern | `accessiblePane` on the sheet; `withCustomActions` on the card |
+| More actions on a post/listing | `ModalBottomSheet` with `ListItem` rows | `surface-container-low` sheet, destructive row in `error` | **iOS native**: pull-down `UIMenu` when the overflow button is in fixed chrome (glass popover, destructive item in system red); a `UIAlertController` action sheet from a Compose button when it is inside scrolling content (feed and listing cards), since embedded native views escape Compose clipping. Android keeps the sheet. Avoid `DropdownMenu` as the main overflow pattern | `accessiblePane` on the sheet; `withCustomActions` on the card |
 
 ### Selection & input
 
