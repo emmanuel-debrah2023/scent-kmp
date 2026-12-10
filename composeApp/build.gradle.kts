@@ -80,6 +80,10 @@ kotlin {
             // Shared module
             implementation(projects.shared)
         }
+        iosMain.dependencies {
+            // NavigationBackHandler for the native left-edge swipe (SystemBackHandler.ios.kt).
+            implementation(libs.navigationevent.compose)
+        }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.turbine)
