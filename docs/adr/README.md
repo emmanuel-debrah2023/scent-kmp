@@ -6,6 +6,7 @@
 | [0002](0002-e2e-testing-maestro.md) | Maestro for Android E2E testing | Accepted |
 | [0003](0003-a2ui-client-engine.md) | Hand-rolled A2UI client engine in `:shared` | Accepted |
 | [0005](0005-window-insets-ownership.md) | The root scaffold consumes the bar insets; each screen owns its IME padding | Accepted |
+| [0006](0006-native-ios-components.md) | iOS uses native UIKit for system chrome and presented UI; everything else stays Compose Material | Accepted |
 
 ## Numbering
 

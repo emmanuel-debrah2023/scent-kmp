@@ -1,6 +1,6 @@
 # Scent Platform Guidelines
 
-**Status:** Active · **Decided:** 2026-11-08 · **Checked against:** `main` @ `72925dd` · **Review:** when the Cupertino spike reports ([Spike: compose-cupertino adaptive components for iOS](https://app.notion.com/p/41211d6b186b81adb698d2480c7c023d), branch `chore/spike-compose-cupertino`)
+**Status:** Active · **Decided:** 2026-11-08, native iOS chrome 2026-12-10 ([ADR-0006](adr/0006-native-ios-components.md)) · **Checked against:** `main` @ `72925dd` · **Review:** when an ADR-0006 "Revisit if" tripwire fires ([spike ticket](https://app.notion.com/p/41211d6b186b81adb698d2480c7c023d))
 **Lives at:** `docs/platform-guidelines.md`, linked from ADS-STE100 (`docs/architecture-guidelines.md`).
 
 This is the rulebook for **how a Scent screen should behave on Android and iOS, and which component to use**. It sits between two other docs:
@@ -15,13 +15,14 @@ This is the rulebook for **how a Scent screen should behave on Android and iOS, 
 
 ---
 
-## 1. Decision: Compose Multiplatform + Material 3 everywhere (for now)
+## 1. Decision: Compose Multiplatform + Material 3, with native iOS system chrome
 
 - Scent's UI is shared Compose Multiplatform. CMP draws its own UI and doesn't use UIKit/SwiftUI components, so iOS gets whatever we render. Nothing on iOS looks native unless we choose it.
 - **Default:** Compose Material 3 components, themed by `ScentTheme` (the M3 token names in `design.md`), on **both** platforms.
-- **iOS adaptation is limited to behaviour, not components** (section 2). Component swaps to Cupertino widgets wait for the spike.
-- **🧪 spike candidates** (section 6) are the components most likely to feel foreign on iOS. They're the first ones `compose-cupertino` would replace if the spike recommends it. Until then they ship as Material.
-- **Brand beats platform for look; platform beats brand for behaviour.** Scent's editorial look (cream surfaces, Playfair/DM Sans, forest green, warm card shadow, glass over video) is identical on both platforms. How things *behave* (back, gestures, safe areas, system settings) follows each platform.
+- **iOS uses native UIKit for system chrome and presented UI only** ([ADR-0006](adr/0006-native-ios-components.md)): the main tab bar (`UITabBar`), confirm dialogs (`UIAlertController`), the more-actions overflow (`UIMenu`), and native text input inside `ScentTextField`. Each sits behind an expect/actual; Android keeps the Material component. These are marked **iOS native** in section 6.
+- **Native views go in fixed chrome or presented UI, never inside scrolling content.** They need `UIKitInteropProperties(placedAsOverlay = true)`, and overlay views ignore Compose clipping. They take colour from ScentTheme through `tintColor`.
+- **Navigation stays shared.** Native chrome reports through callbacks; `MainNavState` owns tab and back-stack state (ADS-STE100). Swift never owns navigation.
+- **Brand beats platform for look; platform beats brand for behaviour.** Scent's editorial look (cream surfaces, Playfair/DM Sans, forest green, warm card shadow, glass over video) is identical on both platforms. How things *behave* (back, gestures, safe areas, system settings) follows each platform. The one exception is native system chrome on iOS, which keeps SF Pro and system colours (ADR-0006).
 
 ---
 
@@ -41,7 +42,7 @@ This is the rulebook for **how a Scent screen should behave on Android and iOS, 
 | Reduced motion | Shimmer, parallax and glass lighting off | Same (Reduce Motion) | Share |
 | Scroll physics / overscroll | Platform default | Platform default | Share. Don't override |
 | Pull to refresh | `PullToRefreshBox` | Same | Share. Not used yet |
-| Components | Material 3 | Material 3 (🧪 candidates under review) | Share until the spike reports |
+| Components | Material 3 | Material 3, except native system chrome and presented UI (tab bar, confirm dialog, more-actions menu, text input) | Adapt for the iOS native rows in section 6 ([ADR-0006](adr/0006-native-ios-components.md)); share everything else |
 
 ---
 
@@ -99,7 +100,7 @@ Each of these departs from Material 3, the HIG, or both **on purpose**. A review
 
 ## 6. Component map
 
-Legend: **Share** = same on both platforms · **Adapt** = behaviour differs per platform now · 🧪 = Cupertino spike candidate.
+Legend: **Share** = same on both platforms · **Adapt** = behaviour differs per platform now · **iOS native** = a UIKit component on iOS behind an expect/actual, Material on Android ([ADR-0006](adr/0006-native-ios-components.md)). The 🧪 spike rows were resolved by ADR-0006.
 The A11y column names the `ui/accessibility` Modifier extension that normally fits (see ADS-STE100 → Accessibility).
 
 ### 6.0 Use the repo's shared components first
@@ -127,7 +128,7 @@ The A11y column names the `ui/accessibility` Modifier extension that normally fi
 
 | User need | Component (CMP / M3) | Scent treatment | iOS | A11y |
 |---|---|---|---|---|
-| Move between top-level areas (Home, Search, Profile, Market) | `NavigationBar` + `NavigationBarItem` via `BottomNavigation` / `BlendedBottomNav` | `surface` container, `primary` active indicator, Material Symbols Outlined (weight 100–300), labels always visible | Share. iOS 26 uses a floating glass capsule; ours stays a flat bar until the spike compares it with a `GlassSurface` capsule 🧪 | `accessibleState` (selected) per item |
+| Move between top-level areas (Home, Search, Profile, Market) | `NavigationBar` + `NavigationBarItem` via `BottomNavigation` / `BlendedBottomNav` | `surface` container, `primary` active indicator, Material Symbols Outlined (weight 100–300), labels always visible | **iOS native**: `UITabBar` with `placedAsOverlay` behind `PlatformBottomNav`, giving the iOS 26 glass capsule; taps still call `MainNavState.selectTab`. Android keeps `BlendedBottomNav`. No search-role button beside the bar (needs a tab controller, ADR-0006) | `accessibleState` (selected) per item |
 | Screen header on a pushed/detail screen | `CenterAlignedTopAppBar` | `surface` background, title in `headline-sm`, no elevation | Share (centred titles read as native on iOS too) | heading semantics on title |
 | Header on a tab root (Feed, Search, Profile, Market) | `TopAppBar` or `LargeTopAppBar` collapsing on scroll | Lowercase Playfair wordmark; `display-brand` scale only on brand moments | Share | heading semantics |
 | Go back | `BackButton` + `SystemBackHandler` | Per section 2 | Share today; chevron/swipe-back questions are **open** (section 2) | `accessibleLabel("Back")` |
@@ -145,20 +146,20 @@ The A11y column names the `ui/accessibility` Modifier extension that normally fi
 | Icon-only action (share, more, close) | `IconButton` | `on-surface` icon, 48dp target | Share | `accessibleLabel` (required) |
 | Like / save | `IconToggleButton` | Liked heart uses `error`; saved uses `primary` fill (gold icon on cream fails 3:1) | Share; haptic on toggle (not adopted yet) | `accessibleToggle` |
 | Create a post | Header action on tab roots | `primary` icon | Share. **No FAB** (section 5) | `accessibleLabel("Create post")` |
-| More actions on a post/listing | `ModalBottomSheet` with `ListItem` rows | `surface-container-low` sheet, destructive row in `error` | Share. Avoid `DropdownMenu` as the main overflow pattern | `accessiblePane` on the sheet; `withCustomActions` on the card |
+| More actions on a post/listing | `ModalBottomSheet` with `ListItem` rows | `surface-container-low` sheet, destructive row in `error` | **iOS native**: pull-down `UIMenu` when the overflow button is in fixed chrome (glass popover, destructive item in system red); a `UIAlertController` action sheet from a Compose button when it is inside scrolling content (feed and listing cards), since embedded native views escape Compose clipping. Android keeps the sheet. Avoid `DropdownMenu` as the main overflow pattern | `accessiblePane` on the sheet; `withCustomActions` on the card |
 
 ### Selection & input
 
 | User need | Component | Scent treatment | iOS | A11y |
 |---|---|---|---|---|
-| Type text (auth, captions, listing details) | `TextField` with indicator-only styling, label above | Bottom border `outline-variant` → `primary` on focus, `label-uppercase` label, `error` helper text under the field | Share; `KeyboardOptions` (type + `imeAction`) and `imePadding()` on every form | label merged into the field; error announced |
+| Type text (auth, captions, listing details) | `TextField` with indicator-only styling, label above | Bottom border `outline-variant` → `primary` on focus, `label-uppercase` label, `error` helper text under the field | Share the component; **iOS native** text input (`usingNativeTextInput(true)` inside `ScentTextField`) keeps the Scent styling and adds QuickType and native editing. `KeyboardOptions` (type + `imeAction`) and `imePadding()` on every form | label merged into the field; error announced |
 | Filter a list (brand, concentration, price band) | `FilterChip` in a `LazyRow` | Selected = `accent` fill + `on-accent` text; unselected = `outline-variant` border | Share | `accessibleState` (selected) |
 | Pick one of 2–3 options | `SingleChoiceSegmentedButtonRow` | Selected segment `primary` fill + `on-primary` text; `outline-variant` borders | Share | `accessibleState` |
 | Pick one of many (bottle size, condition) | ≤6 options: `FilterChip` group; more: `ModalBottomSheet` with `RadioButton` rows | | Share. Avoid `ExposedDropdownMenuBox` (reads as Android/web) | `collectionContainer` / `collectionItem` |
 | Pick several | `Checkbox` rows in a sheet, or multi-select chips | | Share | `accessibleState` |
-| On/off setting | `Switch` | `primary` track when on | 🧪 M3 switch shape differs from the iOS toggle | `accessibleToggle` |
+| On/off setting | `Switch` | `primary` track when on | Share (ADR-0006). `UISwitch` works but sits in scrolling forms, where overlay views escape Compose clipping | `accessibleToggle` |
 | Choose a price range | `RangeSlider` | `primary` thumbs and track | Share | slider semantics + value text |
-| Choose a date | `DatePicker` in `DatePickerDialog` | `primary` selection | 🧪 Most foreign-feeling M3 component on iOS | dialog pane title |
+| Choose a date | `DatePicker` in `DatePickerDialog` | `primary` selection | Share (ADR-0006) for the same clipping reason as `Switch`. Revisit when CMP overlay views respect clipping | dialog pane title |
 | Rate a fragrance | Custom star row in `ui/components/` | `accent` stars, always paired with the numeric rating in `on-surface` (gold alone fails 3:1 on cream) | Share | single adjustable element, `accessibleState("3 of 5 stars")` |
 
 ### Containment & content
@@ -170,7 +171,7 @@ The A11y column names the `ui/accessibility` Modifier extension that normally fi
 | Short-form video feed | `VerticalPager` | Overlays via `GlassSurface` (**planned**; Haze glass, solid under Reduce Transparency); see the *Glass feed overlay* ticket | Share | one announcement per post; actions via `withCustomActions` |
 | Image gallery (bottle shots) | `HorizontalPager` + page indicator (or `HorizontalMultiBrowseCarousel`) | 12dp radius images | Share | `accessibleLabel` per image; indicator not focusable |
 | Fragrance notes (top/heart/base) | Glass notes cards (`GlassSurface`, **planned**) | Per the glass notes ticket; deviation in section 5 | Share | `mergedGroup` per tier |
-| Confirm something destructive | `ScentConfirmDialog` (wraps `AlertDialog`) | Verb-labelled confirm in `error`, Cancel as `TextButton`; title states the consequence | 🧪 Button styling/order differs from iOS alerts | dialog pane title; focus moves into the dialog |
+| Confirm something destructive | `ScentConfirmDialog` (wraps `AlertDialog`) | Verb-labelled confirm in `error`, Cancel as `TextButton`; title states the consequence | **iOS native**: `UIAlertController` behind the `ScentConfirmDialog` API (HIG button order, destructive action in system red). Android keeps `AlertDialog` | dialog pane title; focus moves into the dialog |
 
 ### Feedback & status
 
@@ -179,7 +180,7 @@ The A11y column names the `ui/accessibility` Modifier extension that normally fi
 | Content is loading | `Shimmer` skeleton placeholders matching the final layout | `surface-container` blocks; shimmer off under reduced motion | Share | one "Loading" announcement, skeletons non-semantic |
 | Short blocking wait (submit) | Inline `CircularProgressIndicator` inside the button | Button keeps its width | Share | busy state on the button |
 | Refresh a feed/list | `PullToRefreshBox` (not used yet) | `primary` indicator | Share | refresh as a custom action |
-| Transient confirmation ("Listing saved") | `Snackbar` via `SnackbarHost`, above the nav bar | `inverse-surface` container, `inverse-on-surface` text, one optional action | 🧪 iOS has no snackbar convention; acceptable until the spike | polite live region |
+| Transient confirmation ("Listing saved") | `Snackbar` via `SnackbarHost`, above the nav bar | `inverse-surface` container, `inverse-on-surface` text, one optional action | Share (ADR-0006). iOS has no snackbar convention and no native equivalent, so the Material snackbar stays | polite live region |
 | Error the user can fix | Inline error under the field / `ErrorCard` in content | `error` / `error-container` (ADS-STE100 error display) | Share | error announced; focus to first invalid field |
 | Nothing to show yet | `EmptyState` (`ui/components/EmptyState.kt`) | Icon or illustration, `headline-sm` title, one-line body, one action | Share | `mergedGroup` |
 | Counts, verified seller, unread | `Badge` / `BadgedBox` | `accent` fill, `on-accent` text | Share | included in the parent's label |
@@ -240,7 +241,7 @@ Every new UI ticket gets one. It goes in the Notion ticket body and is what a Cl
 
 ### Platform notes
 - Android: …
-- iOS: … (back behaviour, any 🧪 components in use)
+- iOS: … (back behaviour, any iOS native components in use)
 
 ### Deviations used
 - <row from section 5, or "none">
@@ -267,13 +268,13 @@ Adapt-or-share calls and changes to this doc are recorded as ADRs in `docs/adr/`
 | Decision | ADR | Status |
 |---|---|---|
 | Material 3 on both platforms; iOS adapts behaviour only | *To record* (**ADR-0004 is reserved** for the server-driven Fragrance Detail ADR; next free number is 0005) | Accepted 2026-11-08 |
-| Adopt Cupertino widgets for 🧪 components? | Spike output | Pending (spike ticket above) |
+| Native UIKit on iOS for system chrome and presented UI (tab bar, confirm dialog, more-actions menu, text input); everything embedded stays Material | [ADR-0006](adr/0006-native-ios-components.md) | Accepted 2026-12-10 |
 
 ## 12. Keeping current
 
 - **Sources of truth for platform rules:** Material 3 (m3.material.io) and Apple's Human Interface Guidelines (developer.apple.com/design/human-interface-guidelines). Check them when a component isn't in the map, or when a rule here is being challenged. Don't rely on memory for either; both change every year.
 - **`mobile-ecosystem-watch`** flags Material, HIG and Compose design-system changes. A Tier 1 item that touches this doc becomes a ticket to update it.
-- **Each new iOS / Android major release:** re-check sections 2–4 and the 🧪 rows.
+- **Each new iOS / Android major release:** re-check sections 2–4, the iOS native rows in section 6, and the ADR-0006 "Revisit if" list.
 
 ## 13. Known drift to fix
 
