@@ -1,8 +1,10 @@
 package org.scent.project.data.repository
 
 import app.cash.turbine.test
+import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
+import org.scent.project.data.remote.api.ListingApiImpl
 import org.scent.project.data.remote.dto.BrandListResponseDto
 import org.scent.project.data.remote.dto.FragranceNoteDto
 import org.scent.project.data.remote.dto.FragranceResponse
@@ -15,6 +17,8 @@ import org.scent.project.domain.model.UpdateListingParams
 import org.scent.project.fakes.FakeListingApi
 import org.scent.project.fakes.FakeListingDao
 import org.scent.project.fakes.FakeTokenStorage
+import org.scent.project.fakes.MOCK_BASE_URL
+import org.scent.project.fakes.MockHttp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -554,5 +558,32 @@ class ListingRepositoryImplTest {
                 assertIs<AppError.Unknown>(awaitItem().leftOrNull())
                 cancelAndIgnoreRemainingEvents()
             }
+        }
+
+    // -------------------------------------------------------------------------
+    // Real HTTP statuses: ListingApiImpl over a MockEngine with the app's client defaults
+    // -------------------------------------------------------------------------
+
+    private fun httpRepo(http: MockHttp) =
+        ListingRepositoryImpl(
+            api = ListingApiImpl(httpClient = http.client, baseUrl = MOCK_BASE_URL),
+            tokenStorage = FakeTokenStorage().apply { storedToken = "token" },
+            listingDao = FakeListingDao(),
+        )
+
+    @Test
+    fun `getListing maps an HTTP 404 to NotFound`() =
+        runTest {
+            val http = MockHttp().apply { replyWith(HttpStatusCode.NotFound) }
+
+            assertIs<AppError.NetworkError.NotFound>(httpRepo(http).getListing(7).leftOrNull())
+        }
+
+    @Test
+    fun `deleteListing maps an HTTP 401 to Unauthorized`() =
+        runTest {
+            val http = MockHttp().apply { replyWith(HttpStatusCode.Unauthorized) }
+
+            assertIs<AppError.AuthError.Unauthorized>(httpRepo(http).deleteListing(7).leftOrNull())
         }
 }

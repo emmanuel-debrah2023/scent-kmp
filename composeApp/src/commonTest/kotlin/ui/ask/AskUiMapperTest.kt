@@ -103,6 +103,15 @@ class AskUiMapperTest {
         assertEquals("Start over", content.actionError?.startOverLabel)
     }
 
+    // Online with the server down is not "You are offline": that would send the shopper to check their wifi.
+    @Test
+    fun `an unreachable server is the error variant and says the server cannot be reached`() {
+        val model = AppError.NetworkError.ServerUnreachable().toErrorModel()
+
+        assertEquals(ErrorStateVariant.Error, model.variant)
+        assertEquals("We can't reach Scent", model.title)
+    }
+
     @Test
     fun `no connection is the offline variant and anything else is the error variant`() {
         assertEquals(

@@ -1,17 +1,9 @@
 package org.scent.project.data.repository
 
 import app.cash.turbine.test
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.mock.MockEngine
-import io.ktor.client.engine.mock.respond
-import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.headersOf
-import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
-import kotlinx.serialization.json.Json
 import org.scent.project.data.local.entity.UserEntity
 import org.scent.project.data.remote.api.UserApi
 import org.scent.project.data.remote.api.UserApiImpl
@@ -20,6 +12,8 @@ import org.scent.project.domain.error.AppError
 import org.scent.project.fakes.FakeTokenStorage
 import org.scent.project.fakes.FakeUserApi
 import org.scent.project.fakes.FakeUserDao
+import org.scent.project.fakes.MOCK_BASE_URL
+import org.scent.project.fakes.MockHttp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -203,18 +197,15 @@ class UserRepositoryImplTest {
             }
         }
 
-    // Until fix/http-client-expect-success lands, a 500 is not thrown: its body is parsed, so the
-    // error surfaces as a ParseError rather than ServerError. These tests pin what must hold either
-    // way, that the call is a Left and the cached row is untouched.
     @Test
-    fun `refreshProfile on an HTTP 500 is a Left and leaves the cache alone`() =
+    fun `refreshProfile on an HTTP 500 is a ServerError and leaves the cache alone`() =
         runTest {
             val userDao = FakeUserDao().apply { insertUser(testUser()) }
             val repo = repo(api = serverError(), userDao = userDao)
 
             val result = repo.refreshProfile(userId = 1)
 
-            assertTrue(result.isLeft)
+            assertIs<AppError.NetworkError.ServerError>(result.leftOrNull())
             repo.getProfileFlow(userId = 1).test {
                 assertEquals("Fragrance enthusiast", awaitItem().getOrNull()?.bio)
                 cancelAndIgnoreRemainingEvents()
@@ -222,7 +213,7 @@ class UserRepositoryImplTest {
         }
 
     @Test
-    fun `updateProfile on an HTTP 500 is a Left and leaves the cache alone`() =
+    fun `updateProfile on an HTTP 500 is a ServerError and leaves the cache alone`() =
         runTest {
             val userDao = FakeUserDao().apply { insertUser(testUser()) }
             val storage = FakeTokenStorage().apply { storedToken = "token123" }
@@ -230,29 +221,47 @@ class UserRepositoryImplTest {
 
             val result = repo.updateProfile(userId = 1, displayName = "Alice B", bio = "New bio")
 
-            assertTrue(result.isLeft)
+            assertIs<AppError.NetworkError.ServerError>(result.leftOrNull())
             repo.getProfileFlow(userId = 1).test {
                 assertEquals("Fragrance enthusiast", awaitItem().getOrNull()?.bio)
                 cancelAndIgnoreRemainingEvents()
             }
         }
 
-    /** A real [UserApiImpl] over a mock engine that answers every request with HTTP 500. */
-    private fun serverError(): UserApi {
-        val client =
-            HttpClient(
-                MockEngine {
-                    respond(
-                        content = "{\"error\":\"boom\"}",
-                        status = HttpStatusCode.InternalServerError,
-                        headers = headersOf(HttpHeaders.ContentType, "application/json"),
-                    )
-                },
-            ) {
-                install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
-            }
-        return UserApiImpl(httpClient = client, baseUrl = "http://test")
-    }
+    /** A real [UserApiImpl], with the app's client defaults, answering every request with [status]. */
+    private fun answering(status: HttpStatusCode): UserApi =
+        UserApiImpl(httpClient = MockHttp().apply { replyWith(status) }.client, baseUrl = MOCK_BASE_URL)
+
+    private fun serverError(): UserApi = answering(HttpStatusCode.InternalServerError)
+
+    private suspend fun updateProfileAnswering(status: HttpStatusCode) =
+        repo(api = answering(status), storage = FakeTokenStorage().apply { storedToken = "token123" })
+            .updateProfile(userId = 1, displayName = "Alice B", bio = "New bio")
+            .leftOrNull()
+
+    @Test
+    fun `updateProfile maps an HTTP 400 to InvalidInput`() =
+        runTest {
+            assertIs<AppError.ValidationError.InvalidInput>(updateProfileAnswering(HttpStatusCode.BadRequest))
+        }
+
+    @Test
+    fun `updateProfile maps an HTTP 401 to Unauthorized`() =
+        runTest {
+            assertIs<AppError.AuthError.Unauthorized>(updateProfileAnswering(HttpStatusCode.Unauthorized))
+        }
+
+    @Test
+    fun `updateProfile maps an HTTP 403 to Forbidden`() =
+        runTest {
+            assertIs<AppError.AuthError.Forbidden>(updateProfileAnswering(HttpStatusCode.Forbidden))
+        }
+
+    @Test
+    fun `updateProfile maps an HTTP 404 to NotFound`() =
+        runTest {
+            assertIs<AppError.NetworkError.NotFound>(updateProfileAnswering(HttpStatusCode.NotFound))
+        }
 
     @Test
     fun `updateProfile returns Unauthorized when no token is stored`() =

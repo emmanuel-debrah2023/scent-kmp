@@ -3,17 +3,25 @@ package org.scent.project.data.repository
 import io.ktor.client.network.sockets.ConnectTimeoutException
 import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.client.plugins.HttpRequestTimeoutException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
 import kotlinx.serialization.SerializationException
 import org.scent.project.domain.error.AppError
+import org.scent.project.domain.util.Result
 import org.scent.project.domain.util.asLeft
 import org.scent.project.domain.util.asRight
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class SafeApiCallTest {
     @Test
     fun `returns block result on success`() =
@@ -110,5 +118,21 @@ class SafeApiCallTest {
 
             assertTrue(result.isLeft)
             assertIs<AppError.Unknown>(result.leftOrNull())
+        }
+
+    @Test
+    fun `a cancelled call cancels instead of producing a Left`() =
+        runTest {
+            var result: Result<String>? = null
+            val call =
+                launch {
+                    result = safeApiCall(onHttpError = { AppError.Unknown().asLeft() }) { awaitCancellation() }
+                }
+            runCurrent()
+
+            call.cancelAndJoin()
+
+            assertNull(result)
+            assertTrue(call.isCancelled)
         }
 }

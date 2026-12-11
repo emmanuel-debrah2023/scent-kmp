@@ -949,6 +949,9 @@ class FragranceRepositoryImpl(
             AppError.NetworkError.NoConnection().asLeft()
         } catch (e: SocketTimeoutException) {
             AppError.NetworkError.Timeout().asLeft()
+        } catch (e: CancellationException) {
+            // The caller left. Rethrow, or the cancelled call returns a Left that its caller may still act on.
+            throw e
         } catch (e: Exception) {
             AppError.Unknown(
                 message = "Unexpected error: ${e.message}",
@@ -958,6 +961,10 @@ class FragranceRepositoryImpl(
     }
 }
 ```
+
+In the app this conversion lives in one place, `safeApiCall`, and the shared `HttpClient` sets
+`expectSuccess = true` so a non-2xx reply throws `ResponseException` and reaches the repository's
+`onHttpError` mapping. A repository never reads a raw status off a successful response.
 
 ### 3. ViewModel Error Handling
 
@@ -2017,6 +2024,7 @@ Because each tab already owns an isolated back stack, the per-tab `NavigationSta
 - ❌ Never throw exceptions for expected failures
 - ❌ Don't use nullable types for error handling
 - ❌ Don't catch generic `Exception` without re-wrapping
+- ❌ Don't swallow `CancellationException`: rethrow it ahead of any generic `catch`
 - ❌ Don't expose raw HTTP status codes to UI
 - ❌ Don't use string error messages directly
 - ❌ Don't ignore errors silently

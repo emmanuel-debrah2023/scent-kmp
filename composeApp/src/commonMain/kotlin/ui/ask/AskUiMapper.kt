@@ -144,6 +144,11 @@ fun AppError.toErrorModel(): AskErrorModel =
                 title = "You are offline",
                 message = "Check your connection and try again.",
             )
+        is AppError.NetworkError.ServerUnreachable ->
+            generalError(
+                title = "We can't reach Scent",
+                message = "Our server isn't responding right now. Try again in a moment.",
+            )
         is AppError.NetworkError.Timeout,
         is AppError.AgentError.TimedOut,
         ->

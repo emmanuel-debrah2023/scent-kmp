@@ -17,6 +17,9 @@ private const val TIMEOUT_MILLIS = 30_000L
  * Logging is debug-only: it writes every request line to the device log, which a release build must not do.
  */
 internal fun HttpClientConfig<*>.installScentDefaults(isDebug: Boolean) {
+    // A non-2xx reply throws ResponseException, which safeApiCall hands to each repository's onHttpError.
+    // Off, an error body is parsed as the success DTO and a wrong password reads as a parse failure.
+    expectSuccess = true
     install(ContentNegotiation) {
         json(JsonConfig.json)
     }

@@ -1,5 +1,6 @@
 package org.scent.project.data.repository
 
+import io.ktor.http.HttpStatusCode
 import kotlinx.serialization.SerializationException
 import org.scent.project.data.local.TokenStorage
 import org.scent.project.data.mapper.A2uiMessageMapper.toClientMessage
@@ -7,19 +8,12 @@ import org.scent.project.data.mapper.A2uiMessageMapper.toSurfaceMessages
 import org.scent.project.data.remote.a2ui.A2uiJson
 import org.scent.project.data.remote.a2ui.A2uiMessageBatch
 import org.scent.project.data.remote.api.AskSurfaceApi
-import org.scent.project.data.remote.api.AskSurfaceResponse
 import org.scent.project.domain.error.AppError
 import org.scent.project.domain.repository.AskSurfaceRepository
 import org.scent.project.domain.surface.SurfaceAction
 import org.scent.project.domain.surface.SurfaceMessage
 import org.scent.project.domain.util.Result
 import org.scent.project.domain.util.asLeft
-
-private const val HTTP_OK_FIRST = 200
-private const val HTTP_OK_LAST = 299
-private const val HTTP_BAD_REQUEST = 400
-private const val HTTP_UNAUTHORIZED = 401
-private const val HTTP_UNAVAILABLE = 503
 
 class AskSurfaceRepositoryImpl(
     private val api: AskSurfaceApi,
@@ -33,33 +27,25 @@ class AskSurfaceRepositoryImpl(
 
     private suspend fun call(
         field: String,
-        request: suspend (token: String) -> AskSurfaceResponse,
+        request: suspend (token: String) -> String,
     ): Result<List<SurfaceMessage>> {
         val token =
             tokenStorage.getToken().getOrNull()
                 ?: return AppError.AuthError.Unauthorized().asLeft()
 
         return safeApiCall(onHttpError = { status -> statusError(status, field) }) {
-            val response = request(token)
-            if (response.status in HTTP_OK_FIRST..HTTP_OK_LAST) {
-                decode(response.body)
-            } else {
-                statusError(response.status, field)
-            }
+            decode(request(token))
         }
     }
 
-    // TODO(fix/http-client-expect-success): createHttpClient(isDebug) never sets expectSuccess, so a non-2xx reply
-    //  does not throw and safeApiCall's onHttpError is dead code. The status is mapped here by hand
-    //  instead; once expectSuccess is on, this and the 2xx check above collapse into onHttpError.
     private fun statusError(
         status: Int,
         field: String,
     ): Result<List<SurfaceMessage>> =
         when (status) {
-            HTTP_BAD_REQUEST -> AppError.ValidationError.InvalidInput(field)
-            HTTP_UNAUTHORIZED -> AppError.AuthError.Unauthorized()
-            HTTP_UNAVAILABLE -> AppError.AgentError.Unavailable(statusCode = status)
+            HttpStatusCode.BadRequest.value -> AppError.ValidationError.InvalidInput(field)
+            HttpStatusCode.Unauthorized.value -> AppError.AuthError.Unauthorized()
+            HttpStatusCode.ServiceUnavailable.value -> AppError.AgentError.Unavailable(statusCode = status)
             else -> AppError.NetworkError.ServerError(statusCode = status)
         }.asLeft()
 
