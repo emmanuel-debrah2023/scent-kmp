@@ -51,7 +51,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.flow.collectLatest
 import ui.accessibility.accessibleLabel
 import ui.accessibility.decorative
 import ui.theme.ScentTheme
@@ -242,8 +241,11 @@ private fun KeepFieldBottomAboveKeyboard(
     val density = LocalDensity.current
     val ime = WindowInsets.ime
     LaunchedEffect(requester) {
+        // collect, not collectLatest: the inset changes every frame while the keyboard animates, and
+        // cancelling each in-flight scroll to start another kept the main thread busy. snapshotFlow
+        // conflates, so after each scroll this runs once more with the latest inset and size.
         snapshotFlow { ime.getBottom(density) to fieldSize() }
-            .collectLatest { (_, size) ->
+            .collect { (_, size) ->
                 val lineHeightPx = with(density) { lineHeight.toPx() }
                 val top = (inputBottom() - lineHeightPx).coerceAtLeast(0f)
                 requester.bringIntoView(Rect(0f, top, size.width.toFloat(), size.height.toFloat()))
