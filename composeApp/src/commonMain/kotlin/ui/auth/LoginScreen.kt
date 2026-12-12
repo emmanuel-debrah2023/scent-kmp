@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -50,6 +51,9 @@ fun LoginScreen(
             modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.surface)
+                // TODO(fix/auth-system-bar-insets): nothing owns the bar insets outside MainGraph, so when the
+                // keyboard re-centres or scrolls this form the wordmark slides under the status bar.
+                .imePadding()
                 .padding(horizontal = 24.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -57,8 +61,6 @@ fun LoginScreen(
             modifier =
                 Modifier
                     .widthIn(max = 384.dp)
-                    // TODO(fix/auth-forms-and-viewmodel): no imePadding, so on iOS at accessibility-large the
-                    // keyboard covers SIGN IN and nothing dismisses it.
                     .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

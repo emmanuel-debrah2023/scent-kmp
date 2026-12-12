@@ -1,0 +1,58 @@
+appId: org.scent.project
+tags:
+  - suite
+---
+# Proves the keyboard never covers Edit Profile's Bio or its Save button (ADR-0005).
+# The keyboard stays open for every assertion after the tap on Bio: hiding it would hide the bug.
+# SAVE CHANGES is pinned below the scrolling form, so it shows only if the form root pads for the
+# keyboard. "Optional" is Bio's helper text under its underline, which Compose alone leaves under the
+# keyboard; it shows only if ScentTextField brings its bottom edge into view.
+# The flow never saves, so it leaves no server state behind.
+- runFlow:
+    file: ../subflows/start-authenticated.yaml
+    env:
+      E2E_ROUTE: profile
+- extendedWaitUntil:
+    visible: "EDIT PROFILE"
+    timeout: 15000
+- assertVisible: "EDIT PROFILE"
+
+- tapOn: "EDIT PROFILE"
+# Selectors ignore case, so "EDIT PROFILE" also matches the Edit profile title: refute the Profile
+# screen by its LISTINGS tab instead.
+- extendedWaitUntil:
+    notVisible: "LISTINGS"
+    timeout: 15000
+- assertNotVisible: "LISTINGS"
+- assertVisible: "Display name"
+
+- tapOn: "Bio"
+- assertVisible:
+    containsChild: "Bio"
+    focused: true
+- assertVisible: "SAVE CHANGES"
+
+# Typed in short chunks: one long inputText outlived Maestro's 120 s device-server deadline.
+# Together they wrap onto more lines than the field's three, so it grows while the keyboard is open.
+- inputText: "Niche over designer always "
+- assertVisible:
+    containsChild: "Bio"
+    focused: true
+- inputText: "Ambers and ouds in winter "
+- assertVisible:
+    containsChild: "Bio"
+    focused: true
+- inputText: "citrus colognes in summer "
+- assertVisible:
+    containsChild: "Bio"
+    focused: true
+- inputText: "and a soft spot for iris "
+- assertVisible:
+    containsChild: "Bio"
+    focused: true
+- inputText: "or leather in the heart"
+- assertVisible:
+    containsChild: "Bio"
+    focused: true
+- assertVisible: "Optional"
+- assertVisible: "SAVE CHANGES"

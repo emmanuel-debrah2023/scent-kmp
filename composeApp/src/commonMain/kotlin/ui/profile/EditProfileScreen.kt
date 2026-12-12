@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -94,7 +95,8 @@ private fun EditProfileForm(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.fillMaxSize().accessiblePane("Edit profile")) {
+    // IME padding on the outer column, not the scrolling one, so Save Changes stays pinned above the keyboard.
+    Column(modifier = modifier.fillMaxSize().imePadding().accessiblePane("Edit profile")) {
         StackedTopBar(title = "Edit profile", onBack = onBack)
 
         Column(
