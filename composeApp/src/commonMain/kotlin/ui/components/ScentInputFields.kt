@@ -8,12 +8,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -24,20 +28,30 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.collectLatest
 import ui.accessibility.accessibleLabel
 import ui.accessibility.decorative
 import ui.theme.ScentTheme
@@ -108,7 +122,25 @@ fun ScentTextField(
     // so short text never floats lines above its line.
     val reservedTextHeight = with(LocalDensity.current) { (textStyle.lineHeight * minLines).toDp() }
 
-    Column(modifier = modifier.fillMaxWidth()) {
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
+    var fieldSize by remember { mutableStateOf(IntSize.Zero) }
+    var inputBottom by remember { mutableFloatStateOf(0f) }
+    if (!singleLine && isFocused) {
+        KeepFieldBottomAboveKeyboard(
+            requester = bringIntoViewRequester,
+            lineHeight = textStyle.lineHeight,
+            fieldSize = { fieldSize },
+            inputBottom = { inputBottom },
+        )
+    }
+
+    Column(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .bringIntoViewRequester(bringIntoViewRequester)
+                .onSizeChanged { fieldSize = it },
+    ) {
         // The input below carries the label for accessibility, so this visible copy is hidden
         // from it: TalkBack announces "Price, edit box" once rather than the label twice.
         Text(
@@ -135,7 +167,8 @@ fun ScentTextField(
                             it.heightIn(min = ScentThemeExtras.spacing.buttonHeight)
                         }
                     }.accessibleLabel(accessibilityLabel)
-                    .onFocusChanged { isFocused = it.isFocused },
+                    .onFocusChanged { isFocused = it.isFocused }
+                    .onPlaced { inputBottom = it.positionInParent().y + it.size.height },
             enabled = enabled,
             textStyle = textStyle,
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
@@ -189,6 +222,32 @@ fun ScentTextField(
                 modifier = Modifier.padding(top = ScentThemeExtras.spacing.xxs),
             )
         }
+    }
+}
+
+/**
+ * Compose keeps a focused input in view, but only the input itself: the underline and the helper or
+ * error text below it end up under the keyboard. While the field is focused this keeps the strip from
+ * its last text line down to its bottom edge in view, again whenever the keyboard inset changes (it
+ * animates open after focus) or the field grows by a line. The strip, not the whole field, so a field
+ * taller than the space above the keyboard keeps the line being typed on screen (ADR-0005).
+ */
+@Composable
+private fun KeepFieldBottomAboveKeyboard(
+    requester: BringIntoViewRequester,
+    lineHeight: TextUnit,
+    fieldSize: () -> IntSize,
+    inputBottom: () -> Float,
+) {
+    val density = LocalDensity.current
+    val ime = WindowInsets.ime
+    LaunchedEffect(requester) {
+        snapshotFlow { ime.getBottom(density) to fieldSize() }
+            .collectLatest { (_, size) ->
+                val lineHeightPx = with(density) { lineHeight.toPx() }
+                val top = (inputBottom() - lineHeightPx).coerceAtLeast(0f)
+                requester.bringIntoView(Rect(0f, top, size.width.toFloat(), size.height.toFloat()))
+            }
     }
 }
 
