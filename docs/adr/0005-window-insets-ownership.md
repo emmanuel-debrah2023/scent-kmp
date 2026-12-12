@@ -45,9 +45,19 @@ The rules live in ADS-STE100 under "Window Insets Ownership".
   above it. The Ask tab fix (PR #152) is the first use.
 - Each form has to add its own `imePadding()`. Create Listing, Edit Listing, Edit Profile (with a
   `BringIntoViewRequester` on Bio) and Login still need it, as does the `adjustResize` manifest entry.
-  That work is `fix/form-ime-insets`.
+  That work is `fix/form-ime-insets` (done; see the update below).
 - Screens that should not move with the keyboard (the video feed) stay put without opting out of anything.
 - A screen that pads for the status bar or navigation bar itself breaks the rule. It shows up as double
   padding, so review catches it.
 - iOS gets the same insets through Compose Multiplatform, but keyboard behaviour there has not been
   checked on a simulator yet. Treat it as verify on device until it has.
+
+## Update (2026-12-12, `fix/form-ime-insets`)
+
+- The manifest entry and `imePadding()` on Create Listing, Edit Listing, Edit Profile, Login and Register
+  have landed. Register was not on the list above but had the same gap.
+- Testing the multiline rule showed that Compose already keeps a focused input, and so its cursor, in view
+  when the keyboard opens and as the field grows. What it leaves under the keyboard is everything below
+  the input: the underline and the helper or error text. The `BringIntoViewRequester` therefore lives in
+  `ScentTextField` for every multiline field and keeps the strip from the last text line to the field's
+  bottom edge in view. The intent of the decision is unchanged; ADS-STE100 carries the corrected wording.

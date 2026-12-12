@@ -2965,10 +2965,10 @@ The app draws edge to edge (`enableEdgeToEdge()` in `MainActivity`), so every in
 - **The screen owns IME padding**, at the form root or on a pinned action bar. The scaffold does not, because not every screen should resize when the keyboard opens (the video feed, for one).
 - **Nested scaffolds** (in a sheet or a sub-flow) pass `contentWindowInsets = WindowInsets(0)`, so the outer scaffold's insets are not applied twice.
 - **Android:** set `android:windowSoftInputMode="adjustResize"` explicitly on the activity in the manifest.
-- **Multiline fields** (Bio, a listing description) use a `BringIntoViewRequester` so the cursor stays above the keyboard as the field grows.
+- **Multiline fields** (Bio, the Ask query) keep their bottom edge above the keyboard as the keyboard opens and as the field grows. Compose on its own keeps only the focused input in view, which leaves the underline and the helper or error text under the keyboard. `ScentTextField` handles this with a `BringIntoViewRequester` for every field with `singleLine = false`, so screens add nothing; a multiline field built outside `ScentTextField` has to do the same.
 - A submit error on a form is announced through a live region (see [Live regions](#live-regions)), because the keyboard can hide it.
 
-Where the code stands (2026-11-14): `MainGraph` consumes `innerPadding` from PR #152, and only the Ask tab applies `imePadding()`. The manifest entry, IME padding on the other forms and the Bio `BringIntoViewRequester` are `fix/form-ime-insets`.
+Where the code stands (2026-12-12): `MainGraph` consumes `innerPadding` (PR #152). The manifest sets `adjustResize`, and Ask, Create Listing, Edit Listing, Edit Profile (on its outer column, so Save Changes stays pinned above the keyboard), Login and Register apply `imePadding()` (`fix/form-ime-insets`). Login and Register sit outside `MainGraph` with no scaffold, so there is no bar padding to consume there.
 
 ```kotlin
 // Once, where the root scaffold hands over its padding
