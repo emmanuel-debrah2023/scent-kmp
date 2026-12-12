@@ -53,6 +53,8 @@ fun RegisterScreen(
             modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.surface)
+                // TODO(fix/auth-system-bar-insets): nothing owns the bar insets outside MainGraph, so when the
+                // keyboard re-centres or scrolls this form the wordmark slides under the status bar.
                 .imePadding()
                 .padding(horizontal = 24.dp),
         contentAlignment = Alignment.Center,
