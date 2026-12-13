@@ -179,15 +179,8 @@ fun ScentTextField(
                             }
                         }.accessibleLabel(accessibilityLabel)
                         // Autofill, not accessibility, so no ui/accessibility helper covers it.
-                        .then(
-                            if (contentType !=
-                                null
-                            ) {
-                                Modifier.semantics { this.contentType = contentType }
-                            } else {
-                                Modifier
-                            },
-                        ).onFocusChanged { isFocused = it.isFocused },
+                        .then(contentType?.let { type -> Modifier.semantics { this.contentType = type } } ?: Modifier)
+                        .onFocusChanged { isFocused = it.isFocused },
                 enabled = enabled,
                 textStyle = textStyle,
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),

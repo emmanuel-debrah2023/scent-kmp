@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,9 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -36,7 +32,9 @@ import ui.auth.components.AuthDivider
 import ui.auth.components.BrandWordmark
 import ui.auth.components.PrimaryButton
 import ui.auth.components.SecondaryButton
+import ui.auth.components.displayNameKeyboardOptions
 import ui.auth.components.emailKeyboardOptions
+import ui.auth.components.usernameKeyboardOptions
 import ui.components.ScentLinkPrompt
 import ui.components.ScentPasswordField
 import ui.components.ScentTextField
@@ -94,13 +92,7 @@ fun RegisterScreen(
                 onValueChange = { username = it },
                 label = "Username",
                 modifier = Modifier.padding(bottom = 32.dp),
-                keyboardOptions =
-                    KeyboardOptions(
-                        capitalization = KeyboardCapitalization.None,
-                        autoCorrectEnabled = false,
-                        keyboardType = KeyboardType.Ascii,
-                        imeAction = ImeAction.Next,
-                    ),
+                keyboardOptions = usernameKeyboardOptions,
             )
 
             ScentTextField(
@@ -108,11 +100,7 @@ fun RegisterScreen(
                 onValueChange = { displayName = it },
                 label = "Display name",
                 modifier = Modifier.padding(bottom = 32.dp),
-                keyboardOptions =
-                    KeyboardOptions(
-                        capitalization = KeyboardCapitalization.Words,
-                        imeAction = ImeAction.Next,
-                    ),
+                keyboardOptions = displayNameKeyboardOptions,
             )
 
             // The email and password become the saved sign-in credential, as LoginScreen asks for them.
