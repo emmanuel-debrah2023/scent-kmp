@@ -63,9 +63,9 @@ fun ScentPasswordField(
         keyboardActions = keyboardActions,
         contentType = contentType,
         trailingContent = {
+            // The toggle sits left of the size modifier so its node reports the full 48dp target.
             Box(
                 modifier =
-                    // The toggle sits left of the size modifier so its node reports the full 48dp target.
                     Modifier
                         .accessibleToggle(
                             value = passwordVisible,

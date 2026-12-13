@@ -25,7 +25,9 @@ abstract class RegisterScreenTest {
         val password: String,
     )
 
-    private fun ComposeUiTest.registerScreen(onCreateAccountClick: (String, String, String, String) -> Unit = { _, _, _, _ -> }) {
+    private fun ComposeUiTest.registerScreen(
+        onCreateAccountClick: (String, String, String, String) -> Unit = { _, _, _, _ -> },
+    ) {
         setContent {
             ScentTheme {
                 RegisterScreen(onCreateAccountClick = onCreateAccountClick, onNavigateToLogin = {})

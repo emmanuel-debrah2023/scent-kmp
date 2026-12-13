@@ -164,54 +164,61 @@ fun ScentTextField(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier =
-                Modifier
-                    .weight(1f)
-                    .let {
-                        if (singleLine) {
-                            // TODO(fix/text-scaling-app-wide): fixed height on a container holding text clips it at
-                            // large font scale; use heightIn(min = …) per design.md Text Scaling.
-                            it.height(ScentThemeExtras.spacing.buttonHeight)
-                        } else {
-                            it.heightIn(min = ScentThemeExtras.spacing.buttonHeight)
+                value = value,
+                onValueChange = onValueChange,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .let {
+                            if (singleLine) {
+                                // TODO(fix/text-scaling-app-wide): fixed height on a container holding text clips it at
+                                // large font scale; use heightIn(min = …) per design.md Text Scaling.
+                                it.height(ScentThemeExtras.spacing.buttonHeight)
+                            } else {
+                                it.heightIn(min = ScentThemeExtras.spacing.buttonHeight)
+                            }
+                        }.accessibleLabel(accessibilityLabel)
+                        // Autofill, not accessibility, so no ui/accessibility helper covers it.
+                        .then(
+                            if (contentType !=
+                                null
+                            ) {
+                                Modifier.semantics { this.contentType = contentType }
+                            } else {
+                                Modifier
+                            },
+                        ).onFocusChanged { isFocused = it.isFocused },
+                enabled = enabled,
+                textStyle = textStyle,
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                singleLine = singleLine,
+                visualTransformation = visualTransformation,
+                keyboardOptions = keyboardOptions,
+                keyboardActions = keyboardActions,
+                decorationBox = { innerTextField ->
+                    Box(
+                        modifier =
+                            if (singleLine) {
+                                Modifier
+                            } else {
+                                Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = reservedTextHeight)
+                                    .padding(bottom = ScentThemeExtras.spacing.xs)
+                            },
+                        contentAlignment = if (singleLine) Alignment.CenterStart else Alignment.BottomStart,
+                    ) {
+                        if (value.isEmpty() && placeholder.isNotEmpty()) {
+                            Text(
+                                text = placeholder,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                            )
                         }
-                    }.accessibleLabel(accessibilityLabel)
-                    // Autofill, not accessibility, so no ui/accessibility helper covers it.
-                    .then(if (contentType != null) Modifier.semantics { this.contentType = contentType } else Modifier)
-                    .onFocusChanged { isFocused = it.isFocused },
-            enabled = enabled,
-            textStyle = textStyle,
-            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-            singleLine = singleLine,
-            visualTransformation = visualTransformation,
-            keyboardOptions = keyboardOptions,
-            keyboardActions = keyboardActions,
-            decorationBox = { innerTextField ->
-                Box(
-                    modifier =
-                        if (singleLine) {
-                            Modifier
-                        } else {
-                            Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = reservedTextHeight)
-                                .padding(bottom = ScentThemeExtras.spacing.xs)
-                        },
-                    contentAlignment = if (singleLine) Alignment.CenterStart else Alignment.BottomStart,
-                ) {
-                    if (value.isEmpty() && placeholder.isNotEmpty()) {
-                        Text(
-                            text = placeholder,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                        )
+                        Box(modifier = Modifier.testTag(TEXT_FIELD_TEXT_TAG)) { innerTextField() }
                     }
-                    Box(modifier = Modifier.testTag(TEXT_FIELD_TEXT_TAG)) { innerTextField() }
-                }
-            },
-        )
+                },
+            )
             trailingContent?.invoke()
         }
 
