@@ -383,16 +383,15 @@ ios_job() {
     xcrun simctl install "$udid" "$OUT/DerivedData/Build/Products/Debug-iphonesimulator/$PRE_MERGE_IOS_APP_NAME" ||
         { fail_platform ios "install failed"; return; }
 
-    # Sign in at the default text size: at accessibility sizes the keyboard covers SIGN IN.
-    xcrun simctl ui "$udid" content_size "$PRE_MERGE_IOS_SIGN_IN_CONTENT_SIZE"
+    # Sign-in runs at the same large text as the checks, so it also proves Sign In is reachable there.
+    xcrun simctl ui "$udid" content_size "$PRE_MERGE_IOS_CONTENT_SIZE"
+    echo "[ios] Dynamic Type $PRE_MERGE_IOS_CONTENT_SIZE"
     echo "[ios] signing in"
     if ! run_flow ios "$udid" "$PRE_MERGE_IOS_BUNDLE_ID" "$A11Y_DIR/setup/ios-sign-in.yaml" "$OUT/ios/sign-in.junit.xml" &&
         ! run_flow ios "$udid" "$PRE_MERGE_IOS_BUNDLE_ID" "$A11Y_DIR/setup/ios-sign-in.yaml" "$OUT/ios/sign-in.junit.xml"; then
         fail_platform ios "sign-in failed twice; see $OUT/ios.log"
         return
     fi
-    xcrun simctl ui "$udid" content_size "$PRE_MERGE_IOS_CONTENT_SIZE"
-    echo "[ios] Dynamic Type $PRE_MERGE_IOS_CONTENT_SIZE"
 
     run_screens ios "$udid" "$PRE_MERGE_IOS_BUNDLE_ID" axe describe-ui --udid "$udid"
 }
