@@ -10,6 +10,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class LoginUseCaseTest {
@@ -41,7 +42,7 @@ class LoginUseCaseTest {
             val error = AppError.AuthError.InvalidCredentials()
             repository.loginResult = error.asLeft()
 
-            val result = useCase("alice@example.com", "wrong")
+            val result = useCase("alice@example.com", "wrongpass1")
 
             assertTrue(result.isLeft)
             assertIs<AppError.AuthError.InvalidCredentials>(result.leftOrNull())
@@ -66,9 +67,27 @@ class LoginUseCaseTest {
         runTest {
             repository.loginResult = AppError.Unknown().asLeft()
 
-            useCase("bob@example.com", "pass456")
+            useCase("bob@example.com", "pass4567")
 
             assertEquals("bob@example.com", repository.lastLoginEmail)
-            assertEquals("pass456", repository.lastLoginPassword)
+            assertEquals("pass4567", repository.lastLoginPassword)
+        }
+
+    @Test
+    fun `invalid email returns InvalidEmail and never calls the repository`() =
+        runTest {
+            val result = useCase("not-an-email", "secret123")
+
+            assertIs<AppError.ValidationError.InvalidEmail>(result.leftOrNull())
+            assertNull(repository.lastLoginEmail)
+        }
+
+    @Test
+    fun `short password returns PasswordTooShort and never calls the repository`() =
+        runTest {
+            val result = useCase("alice@example.com", "short12")
+
+            assertIs<AppError.ValidationError.PasswordTooShort>(result.leftOrNull())
+            assertNull(repository.lastLoginEmail)
         }
 }
