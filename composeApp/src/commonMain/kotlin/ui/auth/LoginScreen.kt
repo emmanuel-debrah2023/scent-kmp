@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,17 +22,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ui.auth.components.AuthDivider
-import ui.auth.components.AuthTextField
 import ui.auth.components.BrandWordmark
 import ui.auth.components.PrimaryButton
 import ui.auth.components.SecondaryButton
+import ui.auth.components.emailKeyboardOptions
 import ui.components.ScentLinkPrompt
+import ui.components.ScentPasswordField
+import ui.components.ScentTextField
 import ui.components.buttons.ScentButtonRow
 import ui.theme.ScentTheme
 
@@ -45,6 +49,7 @@ fun LoginScreen(
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    val focusManager = LocalFocusManager.current
 
     Box(
         modifier =
@@ -77,19 +82,26 @@ fun LoginScreen(
                 modifier = Modifier.padding(bottom = 32.dp),
             )
 
-            AuthTextField(
+            // The email is the account identifier, so password managers pair it with the password.
+            ScentTextField(
                 value = email,
                 onValueChange = { email = it },
                 label = "Email address",
                 modifier = Modifier.padding(bottom = 32.dp),
+                keyboardOptions = emailKeyboardOptions,
+                contentType = ContentType.Username,
             )
 
-            AuthTextField(
+            ScentPasswordField(
                 value = password,
                 onValueChange = { password = it },
                 label = "Password",
-                visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.padding(bottom = 32.dp),
+                keyboardActions =
+                    KeyboardActions(onDone = {
+                        focusManager.clearFocus()
+                        onSignInClick(email, password)
+                    }),
             )
 
             if (errorMessage != null) {
