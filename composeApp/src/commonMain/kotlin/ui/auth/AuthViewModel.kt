@@ -6,17 +6,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.scent.project.domain.model.AuthUser
-import org.scent.project.domain.usecase.GetCurrentUserUseCase
 import org.scent.project.domain.usecase.LoginUseCase
 import org.scent.project.domain.usecase.RegisterUseCase
-import org.scent.project.domain.validation.Validator
 import ui.base.BaseViewModel
 import ui.base.UiState
 
+/** Validation lives in [LoginUseCase] and [RegisterUseCase]; this only tracks the request and ignores repeat taps. */
 class AuthViewModel(
     private val loginUseCase: LoginUseCase,
     private val registerUseCase: RegisterUseCase,
-    private val getCurrentUserUseCase: GetCurrentUserUseCase,
 ) : BaseViewModel() {
     private val _loginState = MutableStateFlow<UiState<AuthUser>>(UiState.Idle)
     val loginState: StateFlow<UiState<AuthUser>> = _loginState.asStateFlow()
@@ -28,27 +26,13 @@ class AuthViewModel(
         email: String,
         password: String,
     ) {
-        val emailResult = Validator.validateEmail(email)
-        val passwordResult = Validator.validatePassword(password)
-
-        if (emailResult.isLeft) {
-            _loginState.value = UiState.Error(emailResult.leftOrNull()!!)
-            return
-        }
-        if (passwordResult.isLeft) {
-            _loginState.value = UiState.Error(passwordResult.leftOrNull()!!)
-            return
-        }
-
+        if (_loginState.value is UiState.Loading) return
+        // Set before launch, so a second tap in the same frame already sees Loading.
+        _loginState.value = UiState.Loading
         viewModelScope.launch {
-            _loginState.value = UiState.Loading
             loginUseCase(email, password).handleResult(
-                onSuccess = { user ->
-                    _loginState.value = UiState.Success(user)
-                },
-                onError = { error ->
-                    _loginState.value = UiState.Error(error)
-                },
+                onSuccess = { user -> _loginState.value = UiState.Success(user) },
+                onError = { error -> _loginState.value = UiState.Error(error) },
             )
         }
     }
@@ -59,37 +43,12 @@ class AuthViewModel(
         displayName: String,
         password: String,
     ) {
-        val usernameResult = Validator.validateUsername(username)
-        val emailResult = Validator.validateEmail(email)
-        val displayNameResult = Validator.validateDisplayName(displayName)
-        val passwordResult = Validator.validatePassword(password)
-
-        if (usernameResult.isLeft) {
-            _registerState.value = UiState.Error(usernameResult.leftOrNull()!!)
-            return
-        }
-        if (emailResult.isLeft) {
-            _registerState.value = UiState.Error(emailResult.leftOrNull()!!)
-            return
-        }
-        if (displayNameResult.isLeft) {
-            _registerState.value = UiState.Error(displayNameResult.leftOrNull()!!)
-            return
-        }
-        if (passwordResult.isLeft) {
-            _registerState.value = UiState.Error(passwordResult.leftOrNull()!!)
-            return
-        }
-
+        if (_registerState.value is UiState.Loading) return
+        _registerState.value = UiState.Loading
         viewModelScope.launch {
-            _registerState.value = UiState.Loading
             registerUseCase(email, password, username, displayName).handleResult(
-                onSuccess = { user ->
-                    _registerState.value = UiState.Success(user)
-                },
-                onError = { error ->
-                    _registerState.value = UiState.Error(error)
-                },
+                onSuccess = { user -> _registerState.value = UiState.Success(user) },
+                onError = { error -> _registerState.value = UiState.Error(error) },
             )
         }
     }
