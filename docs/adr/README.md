@@ -12,4 +12,7 @@
 
 Numbers are assigned in the order ADRs are written and never reused. ADR-0003 is
 the A2UI client engine, so the server-driven Fragrance Detail ADR will be
-**ADR-0004** (written on its own branch, so it is missing from this table until that merges). Check this table and open branches before numbering a new one.
+**ADR-0004** (written on its own branch, so it is missing from this table until that merges).
+**ADR-0007** is reserved for "List from a photo over A2UI" (`chore/adr-0007-list-from-photo`, not yet
+written); the tracker first called it ADR-0005, which is the window-insets ADR above. Check this table,
+the reservations here and open branches before numbering a new one.

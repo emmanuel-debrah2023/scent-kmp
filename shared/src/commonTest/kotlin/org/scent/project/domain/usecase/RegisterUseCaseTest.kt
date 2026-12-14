@@ -10,6 +10,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class RegisterUseCaseTest {
@@ -50,7 +51,7 @@ class RegisterUseCaseTest {
             val result =
                 useCase(
                     email = "taken@example.com",
-                    password = "secret",
+                    password = "secret12",
                     username = "existing",
                     displayName = "Existing User",
                 )
@@ -65,7 +66,7 @@ class RegisterUseCaseTest {
             val error = AppError.NetworkError.NoConnection()
             repository.registerResult = error.asLeft()
 
-            val result = useCase("a@b.com", "pass", "user", "User")
+            val result = useCase("a@b.com", "password1", "user", "User")
 
             assertTrue(result.isLeft)
             assertIs<AppError.NetworkError.NoConnection>(result.leftOrNull())
@@ -87,5 +88,49 @@ class RegisterUseCaseTest {
             assertEquals("mypassword", repository.lastRegisterPassword)
             assertEquals("carol", repository.lastRegisterUsername)
             assertEquals("Carol Smith", repository.lastRegisterDisplayName)
+        }
+
+    // Every field valid unless a test overrides it, so each test names only the field it breaks.
+    private suspend fun registerWith(
+        email: String = "bob@example.com",
+        password: String = "secure123",
+        username: String = "bob",
+        displayName: String = "Bob",
+    ) = useCase(email = email, password = password, username = username, displayName = displayName)
+
+    @Test
+    fun `invalid username returns InvalidInput and never calls the repository`() =
+        runTest {
+            val result = registerWith(username = "b!")
+
+            assertIs<AppError.ValidationError.InvalidInput>(result.leftOrNull())
+            assertNull(repository.lastRegisterEmail)
+        }
+
+    @Test
+    fun `invalid email returns InvalidEmail and never calls the repository`() =
+        runTest {
+            val result = registerWith(email = "bob@")
+
+            assertIs<AppError.ValidationError.InvalidEmail>(result.leftOrNull())
+            assertNull(repository.lastRegisterEmail)
+        }
+
+    @Test
+    fun `blank display name returns RequiredFieldEmpty and never calls the repository`() =
+        runTest {
+            val result = registerWith(displayName = "  ")
+
+            assertIs<AppError.ValidationError.RequiredFieldEmpty>(result.leftOrNull())
+            assertNull(repository.lastRegisterEmail)
+        }
+
+    @Test
+    fun `short password returns PasswordTooShort and never calls the repository`() =
+        runTest {
+            val result = registerWith(password = "short12")
+
+            assertIs<AppError.ValidationError.PasswordTooShort>(result.leftOrNull())
+            assertNull(repository.lastRegisterEmail)
         }
 }

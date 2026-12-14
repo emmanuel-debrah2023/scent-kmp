@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,17 +22,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ui.auth.components.AuthDivider
-import ui.auth.components.AuthTextField
 import ui.auth.components.BrandWordmark
 import ui.auth.components.PrimaryButton
 import ui.auth.components.SecondaryButton
+import ui.auth.components.displayNameKeyboardOptions
+import ui.auth.components.emailKeyboardOptions
+import ui.auth.components.usernameKeyboardOptions
 import ui.components.ScentLinkPrompt
+import ui.components.ScentPasswordField
+import ui.components.ScentTextField
 import ui.components.buttons.ScentButtonRow
 import ui.theme.ScentTheme
 
@@ -47,6 +53,7 @@ fun RegisterScreen(
     var email by remember { mutableStateOf("") }
     var displayName by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    val focusManager = LocalFocusManager.current
 
     Box(
         modifier =
@@ -79,33 +86,44 @@ fun RegisterScreen(
                 modifier = Modifier.padding(bottom = 32.dp),
             )
 
-            AuthTextField(
+            // No autofill type: sign-in uses the email, so saving the handle would offer the wrong credential.
+            ScentTextField(
                 value = username,
                 onValueChange = { username = it },
                 label = "Username",
                 modifier = Modifier.padding(bottom = 32.dp),
+                keyboardOptions = usernameKeyboardOptions,
             )
 
-            AuthTextField(
+            ScentTextField(
                 value = displayName,
                 onValueChange = { displayName = it },
                 label = "Display name",
                 modifier = Modifier.padding(bottom = 32.dp),
+                keyboardOptions = displayNameKeyboardOptions,
             )
 
-            AuthTextField(
+            // The email and password become the saved sign-in credential, as LoginScreen asks for them.
+            ScentTextField(
                 value = email,
                 onValueChange = { email = it },
                 label = "Email address",
                 modifier = Modifier.padding(bottom = 32.dp),
+                keyboardOptions = emailKeyboardOptions,
+                contentType = ContentType.NewUsername,
             )
 
-            AuthTextField(
+            ScentPasswordField(
                 value = password,
                 onValueChange = { password = it },
                 label = "Password",
-                visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.padding(bottom = 32.dp),
+                contentType = ContentType.NewPassword,
+                keyboardActions =
+                    KeyboardActions(onDone = {
+                        focusManager.clearFocus()
+                        onCreateAccountClick(username, email, displayName, password)
+                    }),
             )
 
             if (errorMessage != null) {

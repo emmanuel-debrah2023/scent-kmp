@@ -5,6 +5,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import io.mockk.unmockkAll
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -13,9 +14,9 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.scent.project.domain.error.AppError
 import org.scent.project.domain.model.AuthUser
-import org.scent.project.domain.usecase.GetCurrentUserUseCase
 import org.scent.project.domain.usecase.LoginUseCase
 import org.scent.project.domain.usecase.RegisterUseCase
+import org.scent.project.domain.util.Result
 import org.scent.project.domain.util.asLeft
 import org.scent.project.domain.util.asRight
 import ui.base.UiState
@@ -29,14 +30,13 @@ import kotlin.test.assertIs
 class AuthViewModelTest {
     private val loginUseCase = mockk<LoginUseCase>()
     private val registerUseCase = mockk<RegisterUseCase>()
-    private val getCurrentUserUseCase = mockk<GetCurrentUserUseCase>(relaxed = true)
     private lateinit var viewModel: AuthViewModel
     private val testDispatcher = UnconfinedTestDispatcher()
 
     @BeforeTest
     fun setup() {
         Dispatchers.setMain(testDispatcher)
-        viewModel = AuthViewModel(loginUseCase, registerUseCase, getCurrentUserUseCase)
+        viewModel = AuthViewModel(loginUseCase, registerUseCase)
     }
 
     @AfterTest
@@ -44,38 +44,6 @@ class AuthViewModelTest {
         Dispatchers.resetMain()
         unmockkAll()
     }
-
-    // ─────────────────────────────────────────────
-    // login — validation (Validator runs before use case)
-    // ─────────────────────────────────────────────
-
-    @Test
-    fun `login with invalid email emits Error and never calls use case`() =
-        runTest {
-            viewModel.loginState.test {
-                assertEquals(UiState.Idle, awaitItem())
-                viewModel.login("not-an-email", "password123")
-                val state = awaitItem()
-                assertIs<UiState.Error>(state)
-                assertIs<AppError.ValidationError.InvalidEmail>(state.error)
-                expectNoEvents()
-            }
-            coVerify(exactly = 0) { loginUseCase(any(), any()) }
-        }
-
-    @Test
-    fun `login with short password emits Error and never calls use case`() =
-        runTest {
-            viewModel.loginState.test {
-                assertEquals(UiState.Idle, awaitItem())
-                viewModel.login("test@example.com", "short")
-                val state = awaitItem()
-                assertIs<UiState.Error>(state)
-                assertIs<AppError.ValidationError.PasswordTooShort>(state.error)
-                expectNoEvents()
-            }
-            coVerify(exactly = 0) { loginUseCase(any(), any()) }
-        }
 
     // ─────────────────────────────────────────────
     // login — use case delegation
@@ -96,6 +64,7 @@ class AuthViewModelTest {
             viewModel.loginState.test {
                 assertEquals(UiState.Idle, awaitItem())
                 viewModel.login("alice@example.com", "password123")
+                assertEquals(UiState.Loading, awaitItem())
                 val state = awaitItem()
                 assertIs<UiState.Success<AuthUser>>(state)
                 assertEquals(user, state.data)
@@ -118,6 +87,7 @@ class AuthViewModelTest {
             viewModel.loginState.test {
                 assertEquals(UiState.Idle, awaitItem())
                 viewModel.login("alice@example.com", "password123")
+                assertEquals(UiState.Loading, awaitItem())
                 val state = awaitItem()
                 assertIs<UiState.Error>(state)
                 assertEquals(error, state.error)
@@ -134,42 +104,10 @@ class AuthViewModelTest {
             viewModel.loginState.test {
                 assertEquals(UiState.Idle, awaitItem())
                 viewModel.login("bob@example.com", "pass1234")
-                skipItems(1)
+                skipItems(2)
             }
 
             coVerify { loginUseCase("bob@example.com", "pass1234") }
-        }
-
-    // ─────────────────────────────────────────────
-    // register — validation
-    // ─────────────────────────────────────────────
-
-    @Test
-    fun `register with invalid email emits Error and never calls use case`() =
-        runTest {
-            viewModel.registerState.test {
-                assertEquals(UiState.Idle, awaitItem())
-                viewModel.register("alice", "bad-email", "Alice", "password123")
-                val state = awaitItem()
-                assertIs<UiState.Error>(state)
-                assertIs<AppError.ValidationError.InvalidEmail>(state.error)
-                expectNoEvents()
-            }
-            coVerify(exactly = 0) { registerUseCase(any(), any(), any(), any()) }
-        }
-
-    @Test
-    fun `register with short password emits Error and never calls use case`() =
-        runTest {
-            viewModel.registerState.test {
-                assertEquals(UiState.Idle, awaitItem())
-                viewModel.register("alice", "alice@example.com", "Alice", "123")
-                val state = awaitItem()
-                assertIs<UiState.Error>(state)
-                assertIs<AppError.ValidationError.PasswordTooShort>(state.error)
-                expectNoEvents()
-            }
-            coVerify(exactly = 0) { registerUseCase(any(), any(), any(), any()) }
         }
 
     // ─────────────────────────────────────────────
@@ -191,6 +129,7 @@ class AuthViewModelTest {
             viewModel.registerState.test {
                 assertEquals(UiState.Idle, awaitItem())
                 viewModel.register("alice", "alice@example.com", "Alice", "password123")
+                assertEquals(UiState.Loading, awaitItem())
                 val state = awaitItem()
                 assertIs<UiState.Success<AuthUser>>(state)
                 assertEquals(user, state.data)
@@ -213,6 +152,7 @@ class AuthViewModelTest {
             viewModel.registerState.test {
                 assertEquals(UiState.Idle, awaitItem())
                 viewModel.register("alice", "alice@example.com", "Alice", "password123")
+                assertEquals(UiState.Loading, awaitItem())
                 val state = awaitItem()
                 assertIs<UiState.Error>(state)
                 assertEquals(error, state.error)
@@ -222,13 +162,43 @@ class AuthViewModelTest {
         }
 
     // ─────────────────────────────────────────────
+    // double submit — a second tap while Loading is ignored
+    // ─────────────────────────────────────────────
+
+    @Test
+    fun `login while a login is in flight calls the use case once`() =
+        runTest {
+            val pending = CompletableDeferred<Result<AuthUser>>()
+            coEvery { loginUseCase(any(), any()) } coAnswers { pending.await() }
+
+            viewModel.login("alice@example.com", "password123")
+            viewModel.login("alice@example.com", "password123")
+            pending.complete(AppError.Unknown().asLeft())
+
+            coVerify(exactly = 1) { loginUseCase(any(), any()) }
+        }
+
+    @Test
+    fun `register while a registration is in flight calls the use case once`() =
+        runTest {
+            val pending = CompletableDeferred<Result<AuthUser>>()
+            coEvery { registerUseCase(any(), any(), any(), any()) } coAnswers { pending.await() }
+
+            viewModel.register("alice", "alice@example.com", "Alice", "password123")
+            viewModel.register("alice", "alice@example.com", "Alice", "password123")
+            pending.complete(AppError.Unknown().asLeft())
+
+            coVerify(exactly = 1) { registerUseCase(any(), any(), any(), any()) }
+        }
+
+    // ─────────────────────────────────────────────
     // resetState
     // ─────────────────────────────────────────────
 
     @Test
     fun `resetState resets both loginState and registerState to Idle`() =
         runTest {
-            // Drive loginState to Error via validation (no stub needed)
+            coEvery { loginUseCase(any(), any()) } returns AppError.ValidationError.InvalidEmail().asLeft()
             viewModel.login("not-an-email", "password123")
 
             viewModel.loginState.test {

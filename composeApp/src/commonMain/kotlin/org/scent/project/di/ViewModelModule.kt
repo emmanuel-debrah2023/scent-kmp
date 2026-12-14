@@ -28,7 +28,7 @@ import kotlin.time.Clock
 val viewModelModule =
     module {
         viewModel { AskViewModel(get(), get(), timestamp = { Clock.System.now().toString() }) }
-        viewModel { AuthViewModel(get(), get(), get()) }
+        viewModel { AuthViewModel(get(), get()) }
         viewModel { SessionViewModel(get(), get()) }
         viewModel { FeedViewModel(get(), get(), nowMillis = { Clock.System.now().toEpochMilliseconds() }) }
         viewModel { HomeFragrancesViewModel(get(), get()) }
