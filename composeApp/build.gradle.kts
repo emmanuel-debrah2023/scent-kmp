@@ -165,16 +165,25 @@ dependencies {
 }
 
 // composeApp is the only module with the compose-rules plugin, so it also loads the
-// Compose-specific config. It goes on the extension: the plugin copies the extension's
-// config onto each task after configureEach runs, so a task-level config.from is lost.
+// Compose-specific config. For the per-source-set tasks it goes on the extension: the plugin
+// copies the extension's config onto them after configureEach runs, so a task-level config.from
+// is lost there. The plain tasks below are the other way round.
 extensions.configure<io.gitlab.arturbosch.detekt.extensions.DetektExtension> {
     config.from(rootProject.files("config/detekt/detekt-compose.yml"))
 }
 
-// The plain `detekt` task has no source in a KMP module, so the gate and CI analysed nothing
-// here. Run the commonMain task with it.
+// The plain `detekt` task (what the gate and CI run) has no source in a KMP module by default, so
+// it analysed nothing here. detektMetadataCommonMain only exists on a Mac host (CI lint runs on
+// Linux), so point the plain task at commonMain directly. It has its own baseline-detekt.xml.
 // TODO(chore/ci-detekt-type-resolution-koin-verify): androidMain (type resolution), iosMain and
 // the shared module are still outside the gate.
-tasks.named("detekt") {
-    dependsOn("detektMetadataCommonMain")
+tasks.named<io.gitlab.arturbosch.detekt.Detekt>("detekt") {
+    setSource(files("src/commonMain/kotlin"))
+    // The root configureEach resets these tasks to the shared config, so add the Compose one back.
+    config.from(rootProject.files("config/detekt/detekt-compose.yml"))
+}
+tasks.named<io.gitlab.arturbosch.detekt.DetektCreateBaselineTask>("detektBaseline") {
+    setSource(files("src/commonMain/kotlin"))
+    // The root configureEach resets these tasks to the shared config, so add the Compose one back.
+    config.from(rootProject.files("config/detekt/detekt-compose.yml"))
 }

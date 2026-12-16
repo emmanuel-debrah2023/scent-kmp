@@ -1,0 +1,239 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:CreateListingScreen.kt$submitError != null &amp;&amp; submitError !is AppError.ValidationError.InvalidPrice &amp;&amp; submitError !is AppError.ValidationError.MissingNominalSize &amp;&amp; submitError !is AppError.ValidationError.MissingFillLevel &amp;&amp; submitError !is AppError.ValidationError.FillExceedsNominal</ID>
+    <ID>ComplexCondition:EditListingScreen.kt$submitError != null &amp;&amp; submitError !is AppError.ValidationError.InvalidPrice &amp;&amp; submitError !is AppError.ValidationError.MissingNominalSize &amp;&amp; submitError !is AppError.ValidationError.MissingFillLevel &amp;&amp; submitError !is AppError.ValidationError.FillExceedsNominal</ID>
+    <ID>ComposableNaming:Typography.kt$ScentTypography</ID>
+    <ID>ComposableParamOrder:EmptyState.kt$EmptyState</ID>
+    <ID>ComposableParamOrder:LoginScreen.kt$LoginScreen</ID>
+    <ID>ComposableParamOrder:RegisterScreen.kt$RegisterScreen</ID>
+    <ID>ComposableParamOrder:TopAppBar.kt$TopAppBar</ID>
+    <ID>CyclomaticComplexMethod:ScentInputFields.kt$@Composable fun ScentTextField( value: String, onValueChange: (String) -&gt; Unit, label: String, modifier: Modifier = Modifier, placeholder: String = "", accessibilityLabel: String = label, enabled: Boolean = true, error: String? = null, helperText: String? = null, singleLine: Boolean = true, minLines: Int = 1, visualTransformation: VisualTransformation = VisualTransformation.None, keyboardOptions: KeyboardOptions = KeyboardOptions.Default, keyboardActions: KeyboardActions = KeyboardActions.Default, contentType: ContentType? = null, trailingContent: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>Filename:ProfileUiModel.kt$ui.profile.ProfileUiModel.kt</ID>
+    <ID>LambdaParameterInRestartableEffect:CreateListingScreen.kt$onCreated</ID>
+    <ID>LambdaParameterInRestartableEffect:EditListingScreen.kt$onSaved</ID>
+    <ID>LambdaParameterInRestartableEffect:MarketplaceScreen.kt$onLoadNextPage</ID>
+    <ID>LambdaParameterInRestartableEffect:ScentInputFields.kt$fieldSize</ID>
+    <ID>LambdaParameterInRestartableEffect:ScentInputFields.kt$inputBottom</ID>
+    <ID>LambdaParameterInRestartableEffect:SurfaceComponents.kt$onEvent</ID>
+    <ID>LongMethod:BlendedBottomNav.kt$@Composable fun BlendedBottomNav( selectedTab: Int, onTabSelected: (Int) -&gt; Unit, modifier: Modifier = Modifier, onHeightMeasured: (Dp) -&gt; Unit = {}, )</ID>
+    <ID>LongMethod:BlendedHeader.kt$@Composable fun BlendedHeader( listState: LazyListState, selectedTab: Int, tabs: List&lt;String&gt;, onTabSelected: (Int) -&gt; Unit, modifier: Modifier = Modifier, actions: @Composable RowScope.() -&gt; Unit = {}, onHeightMeasured: (Dp) -&gt; Unit = {}, )</ID>
+    <ID>LongMethod:BottleItem.kt$@Composable fun BottleItem( entry: CollectionEntry, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:CreateListingScreen.kt$@Composable private fun CreateListingContent( formState: CreateListingFormState, submitState: UiState&lt;Listing&gt;, fragranceSuggestions: UiState&lt;List&lt;Fragrance&gt;&gt;, onBack: () -&gt; Unit, onAddPhotos: () -&gt; Unit, onEvent: (CreateListingEvent) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:EditListingScreen.kt$@Composable private fun EditListingContent( formState: EditListingFormState, submitState: UiState&lt;Listing&gt;, onBack: () -&gt; Unit, onAddPhotos: () -&gt; Unit, onEvent: (EditListingEvent) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:EditProfileScreen.kt$@Composable private fun EditProfileForm( user: User, formState: EditProfileFormState, onDisplayNameChange: (String) -&gt; Unit, onBioChange: (String) -&gt; Unit, onSave: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:ErrorState.kt$@Composable fun ErrorState( variant: ErrorStateVariant, title: String, message: String, modifier: Modifier = Modifier, actionLabel: String? = null, onAction: (() -&gt; Unit)? = null, secondaryActionLabel: String? = null, onSecondaryAction: (() -&gt; Unit)? = null, announce: Boolean = false, )</ID>
+    <ID>LongMethod:FragranceCard.kt$@Composable fun FragranceCard( card: FragranceCardUi, onClick: () -&gt; Unit, isFavourite: Boolean, onToggleFavourite: () -&gt; Unit, modifier: Modifier = Modifier, placeholderColors: List&lt;Color&gt; = FragranceCardDefaults.PlaceholderColors, )</ID>
+    <ID>LongMethod:HomeFragrancesContent.kt$@Composable private fun HeroItem( hero: HeroUi, isFavourite: Boolean, onToggleFavourite: () -&gt; Unit, onOpenFragrance: (fragranceId: Int) -&gt; Unit, onOpenVideo: (postId: String) -&gt; Unit, )</ID>
+    <ID>LongMethod:HomeFragrancesContent.kt$internal fun LazyListScope.homeFragrancesContent( state: UiState&lt;HomeFragrancesState&gt;, onOpenFragrance: (fragranceId: Int) -&gt; Unit, onOpenVideo: (postId: String) -&gt; Unit, onRetry: () -&gt; Unit, )</ID>
+    <ID>LongMethod:HomeFullBleedScreen.kt$@Composable fun HomeFullBleedScreen( onOpenVideo: (postId: String) -&gt; Unit, onOpenFragrance: (fragranceId: Int) -&gt; Unit, modifier: Modifier = Modifier, initialTab: Int = 0, onTopTabSelected: (Int) -&gt; Unit = {}, onNavTabSelected: (Int) -&gt; Unit = {}, )</ID>
+    <ID>LongMethod:HomeFullBleedScreen.kt$@Composable private fun CommunityPostCard( item: CommunityFeedItem.Video, onOpenVideo: () -&gt; Unit, )</ID>
+    <ID>LongMethod:HomeFullBleedScreen.kt$@Composable private fun PhotoPostCard(item: CommunityFeedItem.Photo)</ID>
+    <ID>LongMethod:HomeFullBleedScreen.kt$@Composable private fun TextPostCard(item: CommunityFeedItem.Text)</ID>
+    <ID>LongMethod:ListingCard.kt$@Composable private fun ListingCardScaffold( listing: Listing, onClick: () -&gt; Unit, modifier: Modifier = Modifier, customActions: List&lt;CustomAccessibilityAction&gt; = emptyList(), footer: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>LongMethod:ListingPhotoGrid.kt$@Composable private fun ListingPhotoTile( photo: ListingPhoto, index: Int, count: Int, onRemove: () -&gt; Unit, onMoveLeft: () -&gt; Unit, onMoveRight: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:LoginScreen.kt$@Composable fun LoginScreen( onSignInClick: (String, String) -&gt; Unit, onNavigateToRegister: () -&gt; Unit, isLoading: Boolean = false, errorMessage: String? = null, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:MarketplaceFilterSheet.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun MarketplaceFilterSheet( currentFilters: List&lt;ActiveFilter&gt;, onApply: (List&lt;ActiveFilter&gt;) -&gt; Unit, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, initialFocus: FilterCategory? = null, brandSuggestions: UiState&lt;List&lt;String&gt;&gt; = UiState.Idle, onBrandQueryChange: (String) -&gt; Unit = {}, onBrandSuggestionAccepted: (String) -&gt; Unit = {}, onBrandSuggestionRetry: () -&gt; Unit = {}, )</ID>
+    <ID>LongMethod:MarketplaceScreen.kt$@Composable fun MarketplaceScreen( onListingClick: (Int) -&gt; Unit, modifier: Modifier = Modifier, onSearchClick: () -&gt; Unit = {}, snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }, viewModel: MarketplaceViewModel = koinViewModel(), brandSuggestionViewModel: BrandSuggestionViewModel = koinViewModel(), )</ID>
+    <ID>LongMethod:MarketplaceScreen.kt$@Composable private fun MarketplaceBody( state: MarketplaceUiState, onListingClick: (Int) -&gt; Unit, onLoadNextPage: () -&gt; Unit, onRetryConnection: () -&gt; Unit, onClearFilters: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:PostCard.kt$@Composable fun PostCard( post: Post, onLikeClick: (String) -&gt; Unit, onVideoClick: (String) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:ProfileListingRow.kt$@Composable fun ProfileListingRow( listing: ProfileListingRowUiModel, onEdit: () -&gt; Unit, onUnlist: () -&gt; Unit, onDelete: () -&gt; Unit, onClick: () -&gt; Unit, modifier: Modifier = Modifier, showActions: Boolean = true, isActionInFlight: Boolean = false, )</ID>
+    <ID>LongMethod:ProfileScreen.kt$@Composable fun ProfileScreen( authUser: AuthUser, navActions: ProfileNavActions, modifier: Modifier = Modifier, snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }, )</ID>
+    <ID>LongMethod:ProfileScreen.kt$@Composable private fun ProfileHeader( user: User, isOwnProfile: Boolean, isFollowing: Boolean, onToggleFollow: () -&gt; Unit, onEditProfile: () -&gt; Unit, onSettings: () -&gt; Unit, onNavigateToFollowers: () -&gt; Unit, onNavigateToFollowing: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:ProfileScreen.kt$@Composable private fun ProfileLoaded( user: User, isOwnProfile: Boolean, isFollowing: Boolean, selectedTab: ProfileTab, tabState: ProfileTabState, actions: ProfileActions, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:ProfileScreen.kt$private fun LazyListScope.listingsTabContent( listings: List&lt;Listing&gt;, isOwnProfile: Boolean, actionInFlightId: Int?, actionError: AppError?, actions: ListingActions, )</ID>
+    <ID>LongMethod:RegisterScreen.kt$@Composable fun RegisterScreen( onCreateAccountClick: (String, String, String, String) -&gt; Unit, onNavigateToLogin: () -&gt; Unit, isLoading: Boolean = false, errorMessage: String? = null, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:ScentInputFields.kt$@Composable fun ScentSearchBar( value: String, onValueChange: (String) -&gt; Unit, modifier: Modifier = Modifier, placeholder: String = "Search", enabled: Boolean = true, )</ID>
+    <ID>LongMethod:ScentInputFields.kt$@Composable fun ScentTextField( value: String, onValueChange: (String) -&gt; Unit, label: String, modifier: Modifier = Modifier, placeholder: String = "", accessibilityLabel: String = label, enabled: Boolean = true, error: String? = null, helperText: String? = null, singleLine: Boolean = true, minLines: Int = 1, visualTransformation: VisualTransformation = VisualTransformation.None, keyboardOptions: KeyboardOptions = KeyboardOptions.Default, keyboardActions: KeyboardActions = KeyboardActions.Default, contentType: ContentType? = null, trailingContent: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>LongMethod:SkeletonListingCard.kt$@Composable fun SkeletonListingCard(modifier: Modifier = Modifier)</ID>
+    <ID>LongMethod:Typography.kt$@Composable fun ScentTypography(): Typography</ID>
+    <ID>LongMethod:VideoPostScreen.kt$@Composable private fun VideoPostContent( state: VideoPostUi, onToggleLike: () -&gt; Unit, onOpenAuthor: (userId: String) -&gt; Unit, )</ID>
+    <ID>LongParameterList:MarketplaceFilterSheet.kt$( minValue: String, maxValue: String, onMinChange: (String) -&gt; Unit, onMaxChange: (String) -&gt; Unit, highlighted: Boolean, minPriceError: String?, maxPriceError: String?, rangeError: String?, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:ProfileScreen.kt$( user: User, isOwnProfile: Boolean, isFollowing: Boolean, onToggleFollow: () -&gt; Unit, onEditProfile: () -&gt; Unit, onSettings: () -&gt; Unit, onNavigateToFollowers: () -&gt; Unit, onNavigateToFollowing: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>MagicNumber:CountFormat.kt$1000</ID>
+    <ID>MagicNumber:HomeFragrancesMapper.kt$10</ID>
+    <ID>MagicNumber:ListingCard.kt$10</ID>
+    <ID>MagicNumber:MarketplaceScreen.kt$0.55f</ID>
+    <ID>MagicNumber:PostCard.kt$16f</ID>
+    <ID>MagicNumber:PostCard.kt$9f</ID>
+    <ID>MagicNumber:ProfileScreen.kt$3</ID>
+    <ID>MagicNumber:ProfileScreen.kt$50</ID>
+    <ID>MagicNumber:SettingsScreen.kt$0.3f</ID>
+    <ID>MagicNumber:SettingsScreen.kt$0.5f</ID>
+    <ID>MagicNumber:SkeletonListingCard.kt$0.35f</ID>
+    <ID>MagicNumber:SkeletonListingCard.kt$0.4f</ID>
+    <ID>MagicNumber:SkeletonListingCard.kt$0.7f</ID>
+    <ID>MagicNumber:VideoPostScreen.kt$0xFF2A1F12</ID>
+    <ID>MagicNumber:VideoPostScreen.kt$0xFF55391C</ID>
+    <ID>MagicNumber:VideoPostScreen.kt$0xFF7E5700</ID>
+    <ID>MayBeConst:AskFixtures.kt$private val answerContext = """{"intent":{"path":"/answers/intent"},"family":{"path":"/answers/family"},""" + """"budget":{"path":"/answers/budget"},"size":{"path":"/answers/size"}}"""</ID>
+    <ID>MayBeConst:AskFixtures.kt$private val ratingContext = """{"rating":{"path":"/feedback/rating"},"intent":{"path":"/answers/intent"},""" + """"family":{"path":"/answers/family"},"budget":{"path":"/answers/budget"},"size":{"path":"/answers/size"}}"""</ID>
+    <ID>ModifierMissing:ExampleUsage.kt$FragranceCard</ID>
+    <ID>ModifierMissing:ExampleUsage.kt$FragranceDetailScreen</ID>
+    <ID>ModifierMissing:ExampleUsage.kt$FragranceListScreen</ID>
+    <ID>ModifierMissing:MainNavGraph.kt$MainGraph</ID>
+    <ID>ModifierMissing:VideoScreen.kt$VideoScreen</ID>
+    <ID>ParameterNaming:BlendedBottomNav.kt$onHeightMeasured</ID>
+    <ID>ParameterNaming:BlendedBottomNav.kt$onTabSelected</ID>
+    <ID>ParameterNaming:BlendedHeader.kt$onHeightMeasured</ID>
+    <ID>ParameterNaming:BlendedHeader.kt$onTabSelected</ID>
+    <ID>ParameterNaming:BlendedScaffold.kt$onHeaderTabSelected</ID>
+    <ID>ParameterNaming:BlendedScaffold.kt$onTabSelected</ID>
+    <ID>ParameterNaming:BottomNavigation.kt$onTabSelected</ID>
+    <ID>ParameterNaming:CreateListingScreen.kt$onCreated</ID>
+    <ID>ParameterNaming:EditListingScreen.kt$onSaved</ID>
+    <ID>ParameterNaming:HomeFullBleedScreen.kt$onNavTabSelected</ID>
+    <ID>ParameterNaming:HomeFullBleedScreen.kt$onTopTabSelected</ID>
+    <ID>ParameterNaming:ImagePicker.kt$onPicked</ID>
+    <ID>ParameterNaming:LabelledSlider.kt$onStopSelected</ID>
+    <ID>ParameterNaming:MainNavGraph.kt$onSubTabSelected</ID>
+    <ID>ParameterNaming:MarketplaceFilterSheet.kt$onBrandSuggestionAccepted</ID>
+    <ID>ParameterNaming:ProfileScreen.kt$onTabSelected</ID>
+    <ID>ParameterNaming:ScentHomeHost.kt$onNavTabSelected</ID>
+    <ID>ParameterNaming:ScentTabRow.kt$onTabSelected</ID>
+    <ID>ParameterNaming:TopTabs.kt$onTabSelected</ID>
+    <ID>PreviewPublic:App.kt$App</ID>
+    <ID>PreviewPublic:HomeFullBleedScreen.kt$CommunityTabPreview</ID>
+    <ID>PreviewPublic:HomeFullBleedScreen.kt$HomeFullBleedScreenPreview</ID>
+    <ID>PreviewPublic:LoginScreen.kt$LoginScreenPreview</ID>
+    <ID>PreviewPublic:RegisterScreen.kt$RegisterScreenPreview</ID>
+    <ID>PreviewPublic:ScentHomeHost.kt$ScentHomeHostHomeFeedPreview</ID>
+    <ID>PreviewPublic:ScentHomeHost.kt$ScentHomeHostVideoPostPreview</ID>
+    <ID>PreviewPublic:SplashGate.kt$SplashGatePreview</ID>
+    <ID>PreviewPublic:VideoPostScreen.kt$VideoPostScreenPreview</ID>
+    <ID>SpreadOperator:ListingPhotoGrid.kt$(*actions)</ID>
+    <ID>UnnecessaryParentheses:ProfileScreen.kt$(remaining.toFloat() / nominal)</ID>
+    <ID>UnnecessaryParentheses:SurfaceComponents.kt$({ onEvent(SurfaceEvent.ActionTriggered(surface.id, node.id)) })</ID>
+    <ID>UnstableCollections:BlendedHeader.kt$List&lt;String&gt;</ID>
+    <ID>UnstableCollections:BlendedScaffold.kt$List&lt;String&gt;</ID>
+    <ID>UnstableCollections:BottomNavigation.kt$List&lt;BottomNavItem&gt;</ID>
+    <ID>UnstableCollections:ChoiceChips.kt$List&lt;String&gt;</ID>
+    <ID>UnstableCollections:FragranceCard.kt$List&lt;Color&gt;</ID>
+    <ID>UnstableCollections:ListingCard.kt$List&lt;CustomAccessibilityAction&gt;</ID>
+    <ID>UnstableCollections:ListingPhotoGrid.kt$List&lt;ListingPhoto&gt;</ID>
+    <ID>UnstableCollections:MarketplaceFilterSheet.kt$List&lt;ActiveFilter&gt;</ID>
+    <ID>UnstableCollections:MarketplaceFilterSheet.kt$List&lt;Pair&lt;String, String&gt;&gt;</ID>
+    <ID>UnstableCollections:MarketplaceScreen.kt$List&lt;ActiveFilter&gt;</ID>
+    <ID>UnstableCollections:ProfileScreen.kt$List&lt;CollectionEntry&gt;</ID>
+    <ID>UnstableCollections:ProfileScreen.kt$List&lt;Post&gt;</ID>
+    <ID>UnstableCollections:ProfileScreen.kt$List&lt;ProfileTab&gt;</ID>
+    <ID>UnstableCollections:ProfileScreen.kt$List&lt;Review&gt;</ID>
+    <ID>UnstableCollections:RecommendationCard.kt$List&lt;String&gt;</ID>
+    <ID>UnstableCollections:ScentSurface.kt$Set&lt;String&gt;</ID>
+    <ID>UnstableCollections:ScentTabRow.kt$List&lt;String&gt;</ID>
+    <ID>UnusedParameter:Theme.kt$darkTheme: Boolean = isSystemInDarkTheme()</ID>
+    <ID>UnusedPrivateMember:AiCaption.kt$@Preview @Composable private fun AiCaptionPreview()</ID>
+    <ID>UnusedPrivateMember:AskScreen.kt$@Preview(showBackground = true) @Composable private fun AskActionFailedPreview()</ID>
+    <ID>UnusedPrivateMember:AskScreen.kt$@Preview(showBackground = true) @Composable private fun AskAskingPreview()</ID>
+    <ID>UnusedPrivateMember:AskScreen.kt$@Preview(showBackground = true) @Composable private fun AskEntryPreview()</ID>
+    <ID>UnusedPrivateMember:AskScreen.kt$@Preview(showBackground = true) @Composable private fun AskFailedPreview()</ID>
+    <ID>UnusedPrivateMember:AskScreen.kt$@Preview(showBackground = true) @Composable private fun AskQuestionsPreview()</ID>
+    <ID>UnusedPrivateMember:AskScreen.kt$@Preview(showBackground = true) @Composable private fun AskResultsPreview()</ID>
+    <ID>UnusedPrivateMember:BackButton.kt$@Preview(showBackground = true) @Composable private fun BackButtonPreview()</ID>
+    <ID>UnusedPrivateMember:BlendedBottomNav.kt$@Preview(showBackground = true, device = "spec:width=412dp,height=120dp") @Composable private fun BlendedBottomNavPreview()</ID>
+    <ID>UnusedPrivateMember:BlendedHeader.kt$@Preview(showBackground = true, device = "spec:width=412dp,height=300dp") @Composable private fun BlendedHeaderPreview()</ID>
+    <ID>UnusedPrivateMember:BlendedScaffold.kt$@Preview(device = "spec:width=412dp,height=892dp") @Composable private fun BlendedScaffoldPreview()</ID>
+    <ID>UnusedPrivateMember:BottleItem.kt$@Preview(showBackground = true) @Composable private fun BottleItemNoSizePreview()</ID>
+    <ID>UnusedPrivateMember:BottleItem.kt$@Preview(showBackground = true) @Composable private fun BottleItemPreview()</ID>
+    <ID>UnusedPrivateMember:BrandWordmark.kt$@Preview(showBackground = true) @Composable private fun BrandWordmarkDisplayPreview()</ID>
+    <ID>UnusedPrivateMember:BrandWordmark.kt$@Preview(showBackground = true) @Composable private fun BrandWordmarkMobilePreview()</ID>
+    <ID>UnusedPrivateMember:BrandWordmark.kt$@Preview(showBackground = true, widthDp = 360) @Composable private fun BrandWordmarkResponsiveNarrowPreview()</ID>
+    <ID>UnusedPrivateMember:BrandWordmark.kt$@Preview(showBackground = true, widthDp = 400) @Composable private fun BrandWordmarkResponsiveWidePreview()</ID>
+    <ID>UnusedPrivateMember:Chip.kt$@Preview @Composable private fun AppliedFilterChipPreview()</ID>
+    <ID>UnusedPrivateMember:Chip.kt$@Preview @Composable private fun SelectableChipPreview()</ID>
+    <ID>UnusedPrivateMember:ChoiceChips.kt$@Preview @Composable private fun ChoiceChipsPreview()</ID>
+    <ID>UnusedPrivateMember:CreateListingScreen.kt$@Preview(showBackground = true) @Composable private fun CreateListingEmptyPreview()</ID>
+    <ID>UnusedPrivateMember:CreateListingScreen.kt$@Preview(showBackground = true) @Composable private fun CreateListingFilledWithPhotosPreview()</ID>
+    <ID>UnusedPrivateMember:CreateListingScreen.kt$@Preview(showBackground = true) @Composable private fun CreateListingValidationErrorPreview()</ID>
+    <ID>UnusedPrivateMember:EditListingScreen.kt$@Preview(showBackground = true) @Composable private fun EditListingLoadedPreview()</ID>
+    <ID>UnusedPrivateMember:EditListingScreen.kt$@Preview(showBackground = true) @Composable private fun EditListingValidationErrorPreview()</ID>
+    <ID>UnusedPrivateMember:EditProfileScreen.kt$@Preview(showBackground = true) @Composable private fun EditProfileFormDirtyPreview()</ID>
+    <ID>UnusedPrivateMember:EditProfileScreen.kt$@Preview(showBackground = true) @Composable private fun EditProfileFormErrorPreview()</ID>
+    <ID>UnusedPrivateMember:EditProfileScreen.kt$@Preview(showBackground = true) @Composable private fun EditProfileFormPreview()</ID>
+    <ID>UnusedPrivateMember:EditProfileScreen.kt$@Preview(showBackground = true) @Composable private fun EditProfileLoadingPreview()</ID>
+    <ID>UnusedPrivateMember:EmptyState.kt$@Preview(showBackground = true) @Composable private fun EmptyStateNoActionPreview()</ID>
+    <ID>UnusedPrivateMember:EmptyState.kt$@Preview(showBackground = true) @Composable private fun EmptyStateWithActionPreview()</ID>
+    <ID>UnusedPrivateMember:ErrorState.kt$@Preview(showBackground = true) @Composable private fun ErrorStateErrorPreview()</ID>
+    <ID>UnusedPrivateMember:ErrorState.kt$@Preview(showBackground = true) @Composable private fun ErrorStateOfflinePreview()</ID>
+    <ID>UnusedPrivateMember:ErrorState.kt$@Preview(showBackground = true) @Composable private fun ErrorStateSearchPreview()</ID>
+    <ID>UnusedPrivateMember:FieldLabel.kt$@Preview @Composable private fun FieldLabelPreview()</ID>
+    <ID>UnusedPrivateMember:FilterButton.kt$@Preview @Composable private fun FilterButtonNoBadgePreview()</ID>
+    <ID>UnusedPrivateMember:FilterButton.kt$@Preview @Composable private fun FilterButtonWithBadgePreview()</ID>
+    <ID>UnusedPrivateMember:FragranceCard.kt$@Preview(showBackground = true) @Composable private fun FragranceCardPreview()</ID>
+    <ID>UnusedPrivateMember:GradientFadeEdge.kt$@Preview(showBackground = true, device = "spec:width=412dp,height=160dp") @Composable private fun GradientFadeEdgePreview()</ID>
+    <ID>UnusedPrivateMember:HomeFragrancesContent.kt$@Preview(device = "spec:width=412dp,height=892dp") @Composable private fun HomeFragrancesContentPreview()</ID>
+    <ID>UnusedPrivateMember:LabelledSlider.kt$@Preview @Composable private fun LabelledSliderPreview()</ID>
+    <ID>UnusedPrivateMember:ListingCard.kt$@Preview(showBackground = true) @Composable private fun ListingCardFirmPreview()</ID>
+    <ID>UnusedPrivateMember:ListingCard.kt$@Preview(showBackground = true) @Composable private fun ListingCardPreview()</ID>
+    <ID>UnusedPrivateMember:ListingCard.kt$@Preview(showBackground = true) @Composable private fun OwnerListingCardActivePreview()</ID>
+    <ID>UnusedPrivateMember:ListingCard.kt$@Preview(showBackground = true) @Composable private fun OwnerListingCardUnlistedPreview()</ID>
+    <ID>UnusedPrivateMember:ListingPhotoGrid.kt$@Preview(showBackground = true) @Composable private fun ListingPhotoGridPreview()</ID>
+    <ID>UnusedPrivateMember:MarketplaceFilterSheet.kt$@Preview @Composable private fun MarketplaceFilterSheetBrandErrorPreview()</ID>
+    <ID>UnusedPrivateMember:MarketplaceFilterSheet.kt$@Preview @Composable private fun MarketplaceFilterSheetBrandNoMatchPreview()</ID>
+    <ID>UnusedPrivateMember:MarketplaceFilterSheet.kt$@Preview @Composable private fun MarketplaceFilterSheetBrandSuggestionsPreview()</ID>
+    <ID>UnusedPrivateMember:MarketplaceFilterSheet.kt$@Preview @Composable private fun MarketplaceFilterSheetEmptyPreview()</ID>
+    <ID>UnusedPrivateMember:MarketplaceFilterSheet.kt$@Preview @Composable private fun MarketplaceFilterSheetPriceFocusPreview()</ID>
+    <ID>UnusedPrivateMember:MarketplaceFilterSheet.kt$@Preview @Composable private fun MarketplaceFilterSheetWithSelectionsPreview()</ID>
+    <ID>UnusedPrivateMember:PostAuthorHeader.kt$@Preview @Composable private fun PostAuthorHeaderPreview()</ID>
+    <ID>UnusedPrivateMember:PostTile.kt$@Preview(showBackground = true) @Composable private fun PostTileImagePreview()</ID>
+    <ID>UnusedPrivateMember:PostTile.kt$@Preview(showBackground = true) @Composable private fun PostTileVideoPreview()</ID>
+    <ID>UnusedPrivateMember:PreferenceSummaryBar.kt$@Preview @Composable private fun PreferenceSummaryBarPreview()</ID>
+    <ID>UnusedPrivateMember:ProfileFollowersScreen.kt$@Preview(showBackground = true) @Composable private fun ConnectionsEmptyPreview()</ID>
+    <ID>UnusedPrivateMember:ProfileFollowersScreen.kt$@Preview(showBackground = true) @Composable private fun ConnectionsLoadedPreview()</ID>
+    <ID>UnusedPrivateMember:ProfileFollowersScreen.kt$@Preview(showBackground = true) @Composable private fun ConnectionsLoadingPreview()</ID>
+    <ID>UnusedPrivateMember:ProfileListingRow.kt$@Preview(showBackground = true) @Composable private fun ProfileListingRowEmptyStatePreview()</ID>
+    <ID>UnusedPrivateMember:ProfileListingRow.kt$@Preview(showBackground = true) @Composable private fun ProfileListingRowLiveLongNamePreview()</ID>
+    <ID>UnusedPrivateMember:ProfileListingRow.kt$@Preview(showBackground = true) @Composable private fun ProfileListingRowNewPreview()</ID>
+    <ID>UnusedPrivateMember:ProfileListingRow.kt$@Preview(showBackground = true) @Composable private fun ProfileListingRowReservedNoPhotoPreview()</ID>
+    <ID>UnusedPrivateMember:ProfileScreen.kt$@Preview(showBackground = true) @Composable private fun OtherProfilePreview()</ID>
+    <ID>UnusedPrivateMember:ProfileScreen.kt$@Preview(showBackground = true) @Composable private fun OwnProfilePreview()</ID>
+    <ID>UnusedPrivateMember:ProfileScreen.kt$@Preview(showBackground = true) @Composable private fun ProfileLoadingPreview()</ID>
+    <ID>UnusedPrivateMember:ProvenanceNote.kt$@Preview @Composable private fun ProvenanceNoteUnavailablePreview()</ID>
+    <ID>UnusedPrivateMember:ProvenanceNote.kt$@Preview @Composable private fun ProvenanceNoteWrittenPreview()</ID>
+    <ID>UnusedPrivateMember:RaisedSection.kt$@Preview @Composable private fun RaisedSectionPreview()</ID>
+    <ID>UnusedPrivateMember:RatingThumbs.kt$@Preview @Composable private fun RatingThumbsPreview()</ID>
+    <ID>UnusedPrivateMember:RecommendationCard.kt$@Preview @Composable private fun RecommendationCardClickablePreview()</ID>
+    <ID>UnusedPrivateMember:RecommendationCard.kt$@Preview @Composable private fun RecommendationCardPreview()</ID>
+    <ID>UnusedPrivateMember:ReviewCard.kt$@Preview(showBackground = true) @Composable private fun ReviewCardNoContentPreview()</ID>
+    <ID>UnusedPrivateMember:ReviewCard.kt$@Preview(showBackground = true) @Composable private fun ReviewCardWithContentPreview()</ID>
+    <ID>UnusedPrivateMember:ScentButtonRow.kt$@Preview(showBackground = true) @Composable private fun ScentButtonRowPreview()</ID>
+    <ID>UnusedPrivateMember:ScentButtons.kt$@Preview(showBackground = true) @Composable private fun ScentPrimaryButtonDisabledPreview()</ID>
+    <ID>UnusedPrivateMember:ScentButtons.kt$@Preview(showBackground = true) @Composable private fun ScentPrimaryButtonEnabledPreview()</ID>
+    <ID>UnusedPrivateMember:ScentButtons.kt$@Preview(showBackground = true) @Composable private fun ScentSecondaryButtonDisabledPreview()</ID>
+    <ID>UnusedPrivateMember:ScentButtons.kt$@Preview(showBackground = true) @Composable private fun ScentSecondaryButtonEnabledPreview()</ID>
+    <ID>UnusedPrivateMember:ScentConfirmDialog.kt$@Preview(showBackground = true) @Composable private fun ScentConfirmDialogDeletePreview()</ID>
+    <ID>UnusedPrivateMember:ScentConfirmDialog.kt$@Preview(showBackground = true) @Composable private fun ScentConfirmDialogLogoutPreview()</ID>
+    <ID>UnusedPrivateMember:ScentConfirmDialog.kt$@Preview(showBackground = true) @Composable private fun ScentConfirmDialogUnlistPreview()</ID>
+    <ID>UnusedPrivateMember:ScentDivider.kt$@Preview(showBackground = true) @Composable private fun ScentDividerPlainPreview()</ID>
+    <ID>UnusedPrivateMember:ScentDivider.kt$@Preview(showBackground = true) @Composable private fun ScentDividerWithLabelPreview()</ID>
+    <ID>UnusedPrivateMember:ScentInputFields.kt$@Preview(showBackground = true) @Composable private fun ScentSearchBarEmptyPreview()</ID>
+    <ID>UnusedPrivateMember:ScentInputFields.kt$@Preview(showBackground = true) @Composable private fun ScentSearchBarWithValuePreview()</ID>
+    <ID>UnusedPrivateMember:ScentInputFields.kt$@Preview(showBackground = true) @Composable private fun ScentTextFieldDisabledPreview()</ID>
+    <ID>UnusedPrivateMember:ScentInputFields.kt$@Preview(showBackground = true) @Composable private fun ScentTextFieldEmptyPreview()</ID>
+    <ID>UnusedPrivateMember:ScentInputFields.kt$@Preview(showBackground = true) @Composable private fun ScentTextFieldErrorPreview()</ID>
+    <ID>UnusedPrivateMember:ScentInputFields.kt$@Preview(showBackground = true) @Composable private fun ScentTextFieldHelperTextPreview()</ID>
+    <ID>UnusedPrivateMember:ScentInputFields.kt$@Preview(showBackground = true) @Composable private fun ScentTextFieldMultiLinePreview()</ID>
+    <ID>UnusedPrivateMember:ScentInputFields.kt$@Preview(showBackground = true) @Composable private fun ScentTextFieldWithValuePreview()</ID>
+    <ID>UnusedPrivateMember:ScentLinkPrompt.kt$@Preview(showBackground = true) @Composable private fun ScentLinkPromptPreview()</ID>
+    <ID>UnusedPrivateMember:ScentPasswordField.kt$@Preview(showBackground = true) @Composable private fun ScentPasswordFieldPreview()</ID>
+    <ID>UnusedPrivateMember:ScentSocialButton.kt$@Preview(showBackground = true) @Composable private fun ScentAppleSignInButtonDisabledPreview()</ID>
+    <ID>UnusedPrivateMember:ScentSocialButton.kt$@Preview(showBackground = true) @Composable private fun ScentAppleSignInButtonPreview()</ID>
+    <ID>UnusedPrivateMember:ScentSocialButton.kt$@Preview(showBackground = true) @Composable private fun ScentGoogleSignInButtonDisabledPreview()</ID>
+    <ID>UnusedPrivateMember:ScentSocialButton.kt$@Preview(showBackground = true) @Composable private fun ScentGoogleSignInButtonPreview()</ID>
+    <ID>UnusedPrivateMember:ScentSurfacePreviews.kt$@Preview(showBackground = true, heightDp = 900) @Composable private fun AskQuestionsPreview()</ID>
+    <ID>UnusedPrivateMember:ScentSurfacePreviews.kt$@Preview(showBackground = true, heightDp = 900) @Composable private fun AskResultsPreview()</ID>
+    <ID>UnusedPrivateMember:ScentTabRow.kt$@Preview(showBackground = true) @Composable private fun ScentTabRowPreview()</ID>
+    <ID>UnusedPrivateMember:SearchEntryField.kt$@Preview @Composable private fun SearchEntryFieldPreview()</ID>
+    <ID>UnusedPrivateMember:SettingsScreen.kt$@Preview(showBackground = true) @Composable private fun SettingsErrorPreview()</ID>
+    <ID>UnusedPrivateMember:SettingsScreen.kt$@Preview(showBackground = true) @Composable private fun SettingsLoadedPreview()</ID>
+    <ID>UnusedPrivateMember:SettingsScreen.kt$@Preview(showBackground = true) @Composable private fun SettingsLoadingPreview()</ID>
+    <ID>UnusedPrivateMember:SkeletonListingCard.kt$@Preview(showBackground = true) @Composable private fun SkeletonListingCardPreview()</ID>
+    <ID>UnusedPrivateMember:StackedTopBar.kt$@Preview(showBackground = true) @Composable private fun StackedTopBarPreview()</ID>
+    <ID>UnusedPrivateMember:VideoPlaybackState.kt$@Preview @Composable private fun VideoPlaybackFramePreview()</ID>
+    <ID>UseIfInsteadOfWhen:MainNavGraph.kt$when (nav.selectedTab) { Tab.HOME -&gt; { val homeRoute by nav.homeNav.current ScentHomeHost( route = homeRoute, onOpenVideo = { id -&gt; nav.homeNav.navigateTo(HomeRoute.VideoDetail(id)) }, onOpenFragrance = { id -&gt; nav.homeNav.navigateTo(HomeRoute.FragranceDetail(id)) }, onOpenUserProfile = { id -&gt; nav.homeNav.navigateTo(HomeRoute.UserProfile(id)) }, onBack = { nav.onBackPressed() }, onNavTabSelected = { nav.selectTab(Tab.entries[it]) }, ) } else -&gt; { val snackbarHostState = remember { SnackbarHostState() } BlendedScaffold( selectedTab = nav.selectedTab.ordinal, onTabSelected = { nav.selectTab(Tab.entries[it]) }, snackbarHostState = snackbarHostState, ) { innerPadding -&gt; // Consuming what the bars already pad stops imePadding() below from counting the bottom bar twice. Box(modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)) { when (nav.selectedTab) { Tab.HOME -&gt; Unit Tab.SEARCH -&gt; SearchNavHost( nav = nav.searchNav, subTab = nav.searchSubTab, onSubTabSelected = { nav.searchSubTab = it }, ) Tab.PROFILE -&gt; ProfileNavHost(nav.profileNav, user, onLogout, snackbarHostState) Tab.MARKETPLACE -&gt; MarketplaceNavHost(nav.marketplaceNav, snackbarHostState) } } } } }</ID>
+    <ID>UseIfInsteadOfWhen:MarketplaceFilterSheet.kt$when (val error = priceValidation.leftOrNull()) { is AppError.ValidationError.InvalidMaxPrice -&gt; error.message else -&gt; null }</ID>
+    <ID>UseIfInsteadOfWhen:MarketplaceFilterSheet.kt$when (val error = priceValidation.leftOrNull()) { is AppError.ValidationError.InvalidMinPrice -&gt; error.message else -&gt; null }</ID>
+    <ID>UseIfInsteadOfWhen:MarketplaceFilterSheet.kt$when (val error = priceValidation.leftOrNull()) { is AppError.ValidationError.MinPriceExceedsMax -&gt; error.message else -&gt; null }</ID>
+  </CurrentIssues>
+</SmellBaseline>
