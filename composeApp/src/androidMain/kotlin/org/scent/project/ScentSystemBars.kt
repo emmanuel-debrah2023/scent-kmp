@@ -17,7 +17,7 @@ private const val NAV_BAR_DARK_SCRIM_ALPHA = 0.5f
  * so the default auto style would switch to light icons in system dark mode and lose them on cream.
  * The dark scrim is only used on API levels that cannot draw dark navigation bar icons.
  */
-fun ComponentActivity.enableScentEdgeToEdge() {
+internal fun ComponentActivity.enableScentEdgeToEdge() {
     // TODO(fix/video-post-status-bar-icons): VideoPostScreen draws Ink behind the status bar, where
     // these dark icons are unreadable. Needs a per-screen bar appearance in commonMain (iOS side under ADR-0006).
     enableEdgeToEdge(
