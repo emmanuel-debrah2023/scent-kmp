@@ -2,8 +2,8 @@ package ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import ui.auth.AuthViewModel
@@ -19,8 +19,8 @@ fun AuthGraph(
 ) {
     val viewModel: AuthViewModel = koinViewModel()
 
-    val loginState by viewModel.loginState.collectAsState()
-    val registerState by viewModel.registerState.collectAsState()
+    val loginState by viewModel.loginState.collectAsStateWithLifecycle()
+    val registerState by viewModel.registerState.collectAsStateWithLifecycle()
 
     DisposableEffect(Unit) {
         onDispose { viewModel.resetState() }

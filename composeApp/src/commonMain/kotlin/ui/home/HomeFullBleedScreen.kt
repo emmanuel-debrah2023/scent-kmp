@@ -31,7 +31,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import ui.accessibility.collectionContainer
 import ui.base.UiState
@@ -77,9 +77,9 @@ fun HomeFullBleedScreen(
     onNavTabSelected: (Int) -> Unit = {},
 ) {
     val feedViewModel: FeedViewModel = koinViewModel()
-    val feedUiState by feedViewModel.uiState.collectAsState()
+    val feedUiState by feedViewModel.uiState.collectAsStateWithLifecycle()
     val fragrancesViewModel: HomeFragrancesViewModel = koinViewModel()
-    val fragrancesUiState by fragrancesViewModel.uiState.collectAsState()
+    val fragrancesUiState by fragrancesViewModel.uiState.collectAsStateWithLifecycle()
     val fragrances = (fragrancesUiState as? UiState.Success)?.data
     val cardCount = fragrances?.cardCount ?: 0
     val hasHero = fragrances?.hasHero ?: false

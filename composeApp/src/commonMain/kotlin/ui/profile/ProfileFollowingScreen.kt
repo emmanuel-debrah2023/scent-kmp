@@ -1,9 +1,9 @@
 package ui.profile
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -14,7 +14,7 @@ fun ProfileFollowingScreen(
     modifier: Modifier = Modifier,
 ) {
     val viewModel: ProfileFollowingViewModel = koinViewModel(parameters = { parametersOf(userId) })
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     ConnectionsScreenContent(
         title = "Following",

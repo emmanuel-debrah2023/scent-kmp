@@ -1314,7 +1314,7 @@ fun SnackbarHostState.showError(
 fun HomeScreen(
     viewModel: HomeViewModel = koinViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     
@@ -2954,6 +2954,12 @@ app/src/
 - ❌ Don't ignore failing tests
 
 ---
+
+## ViewModel State Collection
+
+- **Collect ViewModel state with `collectAsStateWithLifecycle()`**, never `collectAsState()`. It comes from `lifecycle-runtime-compose` (JetBrains KMP artifact, so it works in `commonMain`) and stops collecting when the lifecycle drops below `STARTED`, so a backgrounded app stops recomposing for state nobody can see.
+- It only stops the work upstream when the ViewModel shares that state with `stateIn(scope, SharingStarted.WhileSubscribed(5_000), initial)`. A `MutableStateFlow` holder keeps its own value whatever the UI does; that is fine, it just means lifecycle-aware collection saves recomposition there, not upstream work.
+- detekt bans the `androidx.compose.runtime.collectAsState` import in `composeApp` (`ForbiddenImport` in `config/detekt/detekt-compose.yml`).
 
 ## Window Insets Ownership
 

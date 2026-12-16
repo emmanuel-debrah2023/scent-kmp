@@ -43,7 +43,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,6 +59,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -94,11 +94,11 @@ fun ProfileScreen(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val viewModel: ProfileViewModel = koinViewModel(parameters = { parametersOf(authUser) })
-    val profileState by viewModel.profileState.collectAsState()
-    val isFollowing by viewModel.isFollowing.collectAsState()
-    val selectedTab by viewModel.selectedTab.collectAsState()
-    val wishlistState by viewModel.wishlistState.collectAsState()
-    val likesState by viewModel.likesState.collectAsState()
+    val profileState by viewModel.profileState.collectAsStateWithLifecycle()
+    val isFollowing by viewModel.isFollowing.collectAsStateWithLifecycle()
+    val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
+    val wishlistState by viewModel.wishlistState.collectAsStateWithLifecycle()
+    val likesState by viewModel.likesState.collectAsStateWithLifecycle()
 
     // ProfileScreen's composition is disposed and rebuilt fresh each time this route
     // reappears (e.g. back from Create/Edit Listing), but koinViewModel caches this

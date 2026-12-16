@@ -164,11 +164,17 @@ dependencies {
     detektPlugins(libs.detekt.compose)
 }
 
-// composeApp is the only module with the compose-rules plugin — extend its
-// detekt tasks to also load the Compose-specific config file.
-tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {
+// composeApp is the only module with the compose-rules plugin, so it also loads the
+// Compose-specific config. It goes on the extension: the plugin copies the extension's
+// config onto each task after configureEach runs, so a task-level config.from is lost.
+extensions.configure<io.gitlab.arturbosch.detekt.extensions.DetektExtension> {
     config.from(rootProject.files("config/detekt/detekt-compose.yml"))
 }
-tasks.withType<io.gitlab.arturbosch.detekt.DetektCreateBaselineTask>().configureEach {
-    config.from(rootProject.files("config/detekt/detekt-compose.yml"))
+
+// The plain `detekt` task has no source in a KMP module, so the gate and CI analysed nothing
+// here. Run the commonMain task with it.
+// TODO(chore/ci-detekt-type-resolution-koin-verify): androidMain (type resolution), iosMain and
+// the shared module are still outside the gate.
+tasks.named("detekt") {
+    dependsOn("detektMetadataCommonMain")
 }
