@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mirrors ScentBackground in ui/theme/Color.kt. Keep the two in step. -->
+    <color name="scent_background">#F9ECDC</color>
+</resources>

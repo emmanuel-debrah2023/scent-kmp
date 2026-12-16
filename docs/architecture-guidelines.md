@@ -1314,7 +1314,7 @@ fun SnackbarHostState.showError(
 fun HomeScreen(
     viewModel: HomeViewModel = koinViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     
@@ -2955,9 +2955,15 @@ app/src/
 
 ---
 
+## ViewModel State Collection
+
+- **Collect ViewModel state with `collectAsStateWithLifecycle()`**, never `collectAsState()`. It comes from `lifecycle-runtime-compose` (JetBrains KMP artifact, so it works in `commonMain`) and stops collecting when the lifecycle drops below `STARTED`, so a backgrounded app stops recomposing for state nobody can see.
+- It only stops the work upstream when the ViewModel shares that state with `stateIn(scope, SharingStarted.WhileSubscribed(5_000), initial)`. A `MutableStateFlow` holder keeps its own value whatever the UI does; that is fine, it just means lifecycle-aware collection saves recomposition there, not upstream work.
+- detekt bans the `androidx.compose.runtime.collectAsState` import in `composeApp` (`ForbiddenImport` in `config/detekt/detekt-compose.yml`).
+
 ## Window Insets Ownership
 
-The app draws edge to edge (`enableEdgeToEdge()` in `MainActivity`), so every inset is handled in Compose, and each inset has exactly one owner. The decision and its reasoning are recorded in [ADR-0005](adr/0005-window-insets-ownership.md).
+The app draws edge to edge (`enableScentEdgeToEdge()` in `MainActivity`, which calls `enableEdgeToEdge()` with dark bar icons while the theme is light only), so every inset is handled in Compose, and each inset has exactly one owner. The decision and its reasoning are recorded in [ADR-0005](adr/0005-window-insets-ownership.md).
 
 - **The root scaffold owns the system-bar and display-cutout insets.** In Scent that is `BlendedScaffold`, whose content lambda receives the measured header and bottom-nav heights as `innerPadding`. Screens never add status-bar or navigation-bar padding of their own.
 - **The content root applies the scaffold's padding and then consumes it:** `Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)`. In Scent this belongs in `MainGraph`, once for every tab. The M3 `Scaffold` (and `BlendedScaffold`, which mirrors it) hands over `innerPadding` but does not mark those insets as consumed. Without `consumeWindowInsets`, a later `imePadding()` adds the navigation-bar and bottom-bar height a second time and leaves a gap above the keyboard.

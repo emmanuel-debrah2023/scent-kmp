@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The window shows before Compose draws its first frame (and backs the Android 12+ splash),
+         so it gets the cream background instead of the platform white. -->
+    <style name="Theme.Scent" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/scent_background</item>
+    </style>
+</resources>

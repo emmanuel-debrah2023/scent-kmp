@@ -17,12 +17,12 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.scent.project.domain.error.AppError
@@ -57,9 +57,9 @@ fun EditListingScreen(
     // wrong listing's data, or a submitState left over from a prior successful save.
     val viewModel: EditListingViewModel =
         koinViewModel(key = "EditListing-$listingId", parameters = { parametersOf(listingId) })
-    val loadState by viewModel.loadState.collectAsState()
-    val formState by viewModel.formState.collectAsState()
-    val submitState by viewModel.submitState.collectAsState()
+    val loadState by viewModel.loadState.collectAsStateWithLifecycle()
+    val formState by viewModel.formState.collectAsStateWithLifecycle()
+    val submitState by viewModel.submitState.collectAsStateWithLifecycle()
 
     LaunchedEffect(submitState) {
         if (submitState is UiState.Success<Listing>) {

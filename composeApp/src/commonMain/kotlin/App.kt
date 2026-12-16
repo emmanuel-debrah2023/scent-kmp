@@ -1,8 +1,8 @@
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.scent.project.domain.model.AuthState
@@ -21,7 +21,7 @@ fun App(startDestination: StartDestination? = null) {
     ScentTheme {
         val appNav = remember { AppNavState(startDestination) }
         val sessionViewModel: SessionViewModel = koinViewModel()
-        val authState by sessionViewModel.authState.collectAsState()
+        val authState by sessionViewModel.authState.collectAsStateWithLifecycle()
 
         when (val state = authState) {
             is AuthState.Unknown -> SplashGate()

@@ -98,3 +98,13 @@ Compose:
   # Material2 is not in use; nothing to ban.
   Material2:
     active: false
+
+# --- composeApp-only bans (style ruleset) ---
+# This file loads after detekt-idioms.yml for composeApp only, so this list
+# replaces the idioms list (whose java.* bans stay off: androidMain needs them).
+style:
+  ForbiddenImport:
+    active: true
+    imports:
+      - value: 'androidx.compose.runtime.collectAsState'
+        reason: 'Collect ViewModel state with collectAsStateWithLifecycle() so it stops below STARTED (ADS-STE100 "ViewModel State Collection")'

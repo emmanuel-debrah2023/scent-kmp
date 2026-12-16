@@ -14,12 +14,12 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import org.scent.project.domain.error.AppError
 import org.scent.project.domain.model.Fragrance
@@ -54,9 +54,9 @@ fun CreateListingScreen(
     modifier: Modifier = Modifier,
 ) {
     val viewModel: CreateListingViewModel = koinViewModel()
-    val formState by viewModel.formState.collectAsState()
-    val submitState by viewModel.submitState.collectAsState()
-    val fragranceSuggestions by viewModel.fragranceSuggestions.collectAsState()
+    val formState by viewModel.formState.collectAsStateWithLifecycle()
+    val submitState by viewModel.submitState.collectAsStateWithLifecycle()
+    val fragranceSuggestions by viewModel.fragranceSuggestions.collectAsStateWithLifecycle()
 
     LaunchedEffect(submitState) {
         val success = submitState as? UiState.Success<Listing> ?: return@LaunchedEffect
