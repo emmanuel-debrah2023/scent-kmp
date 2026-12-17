@@ -95,6 +95,7 @@ kotlin {
             dependencies {
                 implementation(libs.kotlin.testJunit)
                 implementation(libs.mockk)
+                implementation(libs.koin.test)
                 implementation(libs.robolectric)
                 implementation(libs.androidx.compose.ui.test.junit4)
             }
