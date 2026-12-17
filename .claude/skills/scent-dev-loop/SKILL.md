@@ -55,6 +55,7 @@ Run Gradle compile for every target you touched:
 
 ```bash
 # For changes to shared module (commonMain)
+# TODO(fix/scent-dev-loop-compile-task): ambiguous in KMP, Gradle rejects it; use compileKotlinMetadata (see AGENTS.md)
 ./gradlew :shared:compileKotlin
 
 # For Android-specific code
