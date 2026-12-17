@@ -2,7 +2,174 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>ComplexCondition:CreateListingScreen.kt$submitError != null &amp;&amp; submitError !is AppError.ValidationError.InvalidPrice &amp;&amp; submitError !is AppError.ValidationError.MissingNominalSize &amp;&amp; submitError !is AppError.ValidationError.MissingFillLevel &amp;&amp; submitError !is AppError.ValidationError.FillExceedsNominal</ID>
+    <ID>ComplexCondition:EditListingScreen.kt$submitError != null &amp;&amp; submitError !is AppError.ValidationError.InvalidPrice &amp;&amp; submitError !is AppError.ValidationError.MissingNominalSize &amp;&amp; submitError !is AppError.ValidationError.MissingFillLevel &amp;&amp; submitError !is AppError.ValidationError.FillExceedsNominal</ID>
+    <ID>ComposableNaming:Typography.kt$ScentTypography</ID>
+    <ID>ComposableParamOrder:EmptyState.kt$EmptyState</ID>
+    <ID>ComposableParamOrder:LoginScreen.kt$LoginScreen</ID>
+    <ID>ComposableParamOrder:RegisterScreen.kt$RegisterScreen</ID>
+    <ID>ComposableParamOrder:TopAppBar.kt$TopAppBar</ID>
+    <ID>CyclomaticComplexMethod:ScentInputFields.kt$@Composable fun ScentTextField( value: String, onValueChange: (String) -&gt; Unit, label: String, modifier: Modifier = Modifier, placeholder: String = "", accessibilityLabel: String = label, enabled: Boolean = true, error: String? = null, helperText: String? = null, singleLine: Boolean = true, minLines: Int = 1, visualTransformation: VisualTransformation = VisualTransformation.None, keyboardOptions: KeyboardOptions = KeyboardOptions.Default, keyboardActions: KeyboardActions = KeyboardActions.Default, contentType: ContentType? = null, trailingContent: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>Filename:ProfileUiModel.kt$ui.profile.ProfileUiModel.kt</ID>
+    <ID>ImplicitUnitReturnType:BrandSuggestionViewModel.kt$BrandSuggestionViewModel$fun onQueryChange(query: String)</ID>
+    <ID>ImplicitUnitReturnType:BrandSuggestionViewModel.kt$BrandSuggestionViewModel$fun onRetry()</ID>
+    <ID>ImplicitUnitReturnType:BrandSuggestionViewModel.kt$BrandSuggestionViewModel$fun onSuggestionAccepted(brand: String)</ID>
+    <ID>ImplicitUnitReturnType:BrandSuggestionViewModel.kt$BrandSuggestionViewModel$fun reset()</ID>
+    <ID>ImplicitUnitReturnType:CreateListingViewModel.kt$CreateListingViewModel$fun onConditionChange(condition: String)</ID>
+    <ID>ImplicitUnitReturnType:CreateListingViewModel.kt$CreateListingViewModel$fun onFragranceSuggestionRetry()</ID>
+    <ID>ImplicitUnitReturnType:CreateListingViewModel.kt$CreateListingViewModel$fun onKindChange(kind: ListingKind)</ID>
+    <ID>ImplicitUnitReturnType:CreateListingViewModel.kt$CreateListingViewModel$fun onNegotiableChange(value: Boolean)</ID>
+    <ID>ImplicitUnitReturnType:CreateListingViewModel.kt$CreateListingViewModel$fun onNominalSizeChange(value: String)</ID>
+    <ID>ImplicitUnitReturnType:CreateListingViewModel.kt$CreateListingViewModel$fun onPriceChange(price: String)</ID>
+    <ID>ImplicitUnitReturnType:CreateListingViewModel.kt$CreateListingViewModel$fun onRemainingMlChange(value: String)</ID>
+    <ID>ImplicitUnitReturnType:CreateListingViewModel.kt$CreateListingViewModel$fun onStockQuantityChange(value: String)</ID>
+    <ID>ImplicitUnitReturnType:EditListingViewModel.kt$EditListingViewModel$fun onActiveChange(value: Boolean)</ID>
+    <ID>ImplicitUnitReturnType:EditListingViewModel.kt$EditListingViewModel$fun onConditionChange(condition: String)</ID>
+    <ID>ImplicitUnitReturnType:EditListingViewModel.kt$EditListingViewModel$fun onKindChange(kind: ListingKind)</ID>
+    <ID>ImplicitUnitReturnType:EditListingViewModel.kt$EditListingViewModel$fun onNegotiableChange(value: Boolean)</ID>
+    <ID>ImplicitUnitReturnType:EditListingViewModel.kt$EditListingViewModel$fun onNominalSizeChange(value: String)</ID>
+    <ID>ImplicitUnitReturnType:EditListingViewModel.kt$EditListingViewModel$fun onPriceChange(price: String)</ID>
+    <ID>ImplicitUnitReturnType:EditListingViewModel.kt$EditListingViewModel$fun onRemainingMlChange(value: String)</ID>
+    <ID>ImplicitUnitReturnType:EditListingViewModel.kt$EditListingViewModel$fun onStockQuantityChange(value: String)</ID>
+    <ID>ImplicitUnitReturnType:EditProfileViewModel.kt$EditProfileViewModel$fun onBioChange(bio: String)</ID>
+    <ID>ImplicitUnitReturnType:EditProfileViewModel.kt$EditProfileViewModel$fun onDisplayNameChange(displayName: String)</ID>
+    <ID>ImplicitUnitReturnType:ProfileListingsViewModel.kt$ProfileListingsViewModel$fun relist(listingId: Int)</ID>
+    <ID>ImplicitUnitReturnType:ProfileListingsViewModel.kt$ProfileListingsViewModel$fun unlist(listingId: Int)</ID>
+    <ID>ImplicitUnitReturnType:SystemBarIcons.kt$SystemBarIconsRequest$fun release()</ID>
+    <ID>InjectDispatcher:E2eImageSource.kt$IO</ID>
+    <ID>InjectDispatcher:ImagePicker.android.kt$IO</ID>
     <ID>InvalidPackageDeclaration:HomeScreen.kt$package org.scent.project.ui</ID>
     <ID>InvalidPackageDeclaration:MainActivity.kt$package org.scent.project</ID>
+    <ID>LambdaParameterInRestartableEffect:CreateListingScreen.kt$onCreated</ID>
+    <ID>LambdaParameterInRestartableEffect:EditListingScreen.kt$onSaved</ID>
+    <ID>LambdaParameterInRestartableEffect:MarketplaceScreen.kt$onLoadNextPage</ID>
+    <ID>LambdaParameterInRestartableEffect:ScentInputFields.kt$fieldSize</ID>
+    <ID>LambdaParameterInRestartableEffect:ScentInputFields.kt$inputBottom</ID>
+    <ID>LambdaParameterInRestartableEffect:SurfaceComponents.kt$onEvent</ID>
+    <ID>LongMethod:BlendedBottomNav.kt$@Composable fun BlendedBottomNav( selectedTab: Int, onTabSelected: (Int) -&gt; Unit, modifier: Modifier = Modifier, onHeightMeasured: (Dp) -&gt; Unit = {}, )</ID>
+    <ID>LongMethod:BlendedHeader.kt$@Composable fun BlendedHeader( listState: LazyListState, selectedTab: Int, tabs: List&lt;String&gt;, onTabSelected: (Int) -&gt; Unit, modifier: Modifier = Modifier, actions: @Composable RowScope.() -&gt; Unit = {}, onHeightMeasured: (Dp) -&gt; Unit = {}, )</ID>
+    <ID>LongMethod:BottleItem.kt$@Composable fun BottleItem( entry: CollectionEntry, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:CreateListingScreen.kt$@Composable private fun CreateListingContent( formState: CreateListingFormState, submitState: UiState&lt;Listing&gt;, fragranceSuggestions: UiState&lt;List&lt;Fragrance&gt;&gt;, onBack: () -&gt; Unit, onAddPhotos: () -&gt; Unit, onEvent: (CreateListingEvent) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:EditListingScreen.kt$@Composable private fun EditListingContent( formState: EditListingFormState, submitState: UiState&lt;Listing&gt;, onBack: () -&gt; Unit, onAddPhotos: () -&gt; Unit, onEvent: (EditListingEvent) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:EditProfileScreen.kt$@Composable private fun EditProfileForm( user: User, formState: EditProfileFormState, onDisplayNameChange: (String) -&gt; Unit, onBioChange: (String) -&gt; Unit, onSave: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:ErrorState.kt$@Composable fun ErrorState( variant: ErrorStateVariant, title: String, message: String, modifier: Modifier = Modifier, actionLabel: String? = null, onAction: (() -&gt; Unit)? = null, secondaryActionLabel: String? = null, onSecondaryAction: (() -&gt; Unit)? = null, announce: Boolean = false, )</ID>
+    <ID>LongMethod:FragranceCard.kt$@Composable fun FragranceCard( card: FragranceCardUi, onClick: () -&gt; Unit, isFavourite: Boolean, onToggleFavourite: () -&gt; Unit, modifier: Modifier = Modifier, placeholderColors: List&lt;Color&gt; = FragranceCardDefaults.PlaceholderColors, )</ID>
+    <ID>LongMethod:HomeFragrancesContent.kt$@Composable private fun HeroItem( hero: HeroUi, isFavourite: Boolean, onToggleFavourite: () -&gt; Unit, onOpenFragrance: (fragranceId: Int) -&gt; Unit, onOpenVideo: (postId: String) -&gt; Unit, )</ID>
+    <ID>LongMethod:HomeFragrancesContent.kt$internal fun LazyListScope.homeFragrancesContent( state: UiState&lt;HomeFragrancesState&gt;, onOpenFragrance: (fragranceId: Int) -&gt; Unit, onOpenVideo: (postId: String) -&gt; Unit, onRetry: () -&gt; Unit, )</ID>
+    <ID>LongMethod:HomeFullBleedScreen.kt$@Composable fun HomeFullBleedScreen( onOpenVideo: (postId: String) -&gt; Unit, onOpenFragrance: (fragranceId: Int) -&gt; Unit, modifier: Modifier = Modifier, initialTab: Int = 0, onTopTabSelected: (Int) -&gt; Unit = {}, onNavTabSelected: (Int) -&gt; Unit = {}, )</ID>
+    <ID>LongMethod:HomeFullBleedScreen.kt$@Composable private fun CommunityPostCard( item: CommunityFeedItem.Video, onOpenVideo: () -&gt; Unit, )</ID>
+    <ID>LongMethod:HomeFullBleedScreen.kt$@Composable private fun PhotoPostCard(item: CommunityFeedItem.Photo)</ID>
+    <ID>LongMethod:HomeFullBleedScreen.kt$@Composable private fun TextPostCard(item: CommunityFeedItem.Text)</ID>
+    <ID>LongMethod:ListingCard.kt$@Composable private fun ListingCardScaffold( listing: Listing, onClick: () -&gt; Unit, modifier: Modifier = Modifier, customActions: List&lt;CustomAccessibilityAction&gt; = emptyList(), footer: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>LongMethod:ListingPhotoGrid.kt$@Composable private fun ListingPhotoTile( photo: ListingPhoto, index: Int, count: Int, onRemove: () -&gt; Unit, onMoveLeft: () -&gt; Unit, onMoveRight: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:LoginScreen.kt$@Composable fun LoginScreen( onSignInClick: (String, String) -&gt; Unit, onNavigateToRegister: () -&gt; Unit, isLoading: Boolean = false, errorMessage: String? = null, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:MarketplaceFilterSheet.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun MarketplaceFilterSheet( currentFilters: List&lt;ActiveFilter&gt;, onApply: (List&lt;ActiveFilter&gt;) -&gt; Unit, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, initialFocus: FilterCategory? = null, brandSuggestions: UiState&lt;List&lt;String&gt;&gt; = UiState.Idle, onBrandQueryChange: (String) -&gt; Unit = {}, onBrandSuggestionAccepted: (String) -&gt; Unit = {}, onBrandSuggestionRetry: () -&gt; Unit = {}, )</ID>
+    <ID>LongMethod:MarketplaceScreen.kt$@Composable fun MarketplaceScreen( onListingClick: (Int) -&gt; Unit, modifier: Modifier = Modifier, onSearchClick: () -&gt; Unit = {}, snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }, viewModel: MarketplaceViewModel = koinViewModel(), brandSuggestionViewModel: BrandSuggestionViewModel = koinViewModel(), )</ID>
+    <ID>LongMethod:MarketplaceScreen.kt$@Composable private fun MarketplaceBody( state: MarketplaceUiState, onListingClick: (Int) -&gt; Unit, onLoadNextPage: () -&gt; Unit, onRetryConnection: () -&gt; Unit, onClearFilters: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:PostCard.kt$@Composable fun PostCard( post: Post, onLikeClick: (String) -&gt; Unit, onVideoClick: (String) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:ProfileListingRow.kt$@Composable fun ProfileListingRow( listing: ProfileListingRowUiModel, onEdit: () -&gt; Unit, onUnlist: () -&gt; Unit, onDelete: () -&gt; Unit, onClick: () -&gt; Unit, modifier: Modifier = Modifier, showActions: Boolean = true, isActionInFlight: Boolean = false, )</ID>
+    <ID>LongMethod:ProfileScreen.kt$@Composable fun ProfileScreen( authUser: AuthUser, navActions: ProfileNavActions, modifier: Modifier = Modifier, snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }, )</ID>
+    <ID>LongMethod:ProfileScreen.kt$@Composable private fun ProfileHeader( user: User, isOwnProfile: Boolean, isFollowing: Boolean, onToggleFollow: () -&gt; Unit, onEditProfile: () -&gt; Unit, onSettings: () -&gt; Unit, onNavigateToFollowers: () -&gt; Unit, onNavigateToFollowing: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:ProfileScreen.kt$@Composable private fun ProfileLoaded( user: User, isOwnProfile: Boolean, isFollowing: Boolean, selectedTab: ProfileTab, tabState: ProfileTabState, actions: ProfileActions, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:ProfileScreen.kt$private fun LazyListScope.listingsTabContent( listings: List&lt;Listing&gt;, isOwnProfile: Boolean, actionInFlightId: Int?, actionError: AppError?, actions: ListingActions, )</ID>
+    <ID>LongMethod:RegisterScreen.kt$@Composable fun RegisterScreen( onCreateAccountClick: (String, String, String, String) -&gt; Unit, onNavigateToLogin: () -&gt; Unit, isLoading: Boolean = false, errorMessage: String? = null, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:ScentInputFields.kt$@Composable fun ScentSearchBar( value: String, onValueChange: (String) -&gt; Unit, modifier: Modifier = Modifier, placeholder: String = "Search", enabled: Boolean = true, )</ID>
+    <ID>LongMethod:ScentInputFields.kt$@Composable fun ScentTextField( value: String, onValueChange: (String) -&gt; Unit, label: String, modifier: Modifier = Modifier, placeholder: String = "", accessibilityLabel: String = label, enabled: Boolean = true, error: String? = null, helperText: String? = null, singleLine: Boolean = true, minLines: Int = 1, visualTransformation: VisualTransformation = VisualTransformation.None, keyboardOptions: KeyboardOptions = KeyboardOptions.Default, keyboardActions: KeyboardActions = KeyboardActions.Default, contentType: ContentType? = null, trailingContent: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>LongMethod:SkeletonListingCard.kt$@Composable fun SkeletonListingCard(modifier: Modifier = Modifier)</ID>
+    <ID>LongMethod:Typography.kt$@Composable fun ScentTypography(): Typography</ID>
+    <ID>LongMethod:VideoPostScreen.kt$@Composable private fun VideoPostContent( state: VideoPostUi, onToggleLike: () -&gt; Unit, onOpenAuthor: (userId: String) -&gt; Unit, bottomPadding: Dp, )</ID>
+    <ID>LongParameterList:MarketplaceFilterSheet.kt$( minValue: String, maxValue: String, onMinChange: (String) -&gt; Unit, onMaxChange: (String) -&gt; Unit, highlighted: Boolean, minPriceError: String?, maxPriceError: String?, rangeError: String?, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:ProfileScreen.kt$( user: User, isOwnProfile: Boolean, isFollowing: Boolean, onToggleFollow: () -&gt; Unit, onEditProfile: () -&gt; Unit, onSettings: () -&gt; Unit, onNavigateToFollowers: () -&gt; Unit, onNavigateToFollowing: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>MagicNumber:CountFormat.kt$1000</ID>
+    <ID>MagicNumber:HomeFragrancesMapper.kt$10</ID>
+    <ID>MagicNumber:ListingCard.kt$10</ID>
+    <ID>MagicNumber:MarketplaceScreen.kt$0.55f</ID>
+    <ID>MagicNumber:PostCard.kt$16f</ID>
+    <ID>MagicNumber:PostCard.kt$9f</ID>
+    <ID>MagicNumber:ProfileScreen.kt$3</ID>
+    <ID>MagicNumber:ProfileScreen.kt$50</ID>
+    <ID>MagicNumber:SettingsScreen.kt$0.3f</ID>
+    <ID>MagicNumber:SettingsScreen.kt$0.5f</ID>
+    <ID>MagicNumber:SkeletonListingCard.kt$0.35f</ID>
+    <ID>MagicNumber:SkeletonListingCard.kt$0.4f</ID>
+    <ID>MagicNumber:SkeletonListingCard.kt$0.7f</ID>
+    <ID>MagicNumber:VideoPostScreen.kt$0xFF2A1F12</ID>
+    <ID>MagicNumber:VideoPostScreen.kt$0xFF55391C</ID>
+    <ID>MagicNumber:VideoPostScreen.kt$0xFF7E5700</ID>
+    <ID>MayBeConst:AskFixtures.kt$private val answerContext = """{"intent":{"path":"/answers/intent"},"family":{"path":"/answers/family"},""" + """"budget":{"path":"/answers/budget"},"size":{"path":"/answers/size"}}"""</ID>
+    <ID>MayBeConst:AskFixtures.kt$private val ratingContext = """{"rating":{"path":"/feedback/rating"},"intent":{"path":"/answers/intent"},""" + """"family":{"path":"/answers/family"},"budget":{"path":"/answers/budget"},"size":{"path":"/answers/size"}}"""</ID>
+    <ID>ModifierMissing:ExampleUsage.kt$FragranceCard</ID>
+    <ID>ModifierMissing:ExampleUsage.kt$FragranceDetailScreen</ID>
+    <ID>ModifierMissing:ExampleUsage.kt$FragranceListScreen</ID>
+    <ID>ModifierMissing:HomeScreen.kt$HomeScreen</ID>
+    <ID>ModifierMissing:MainNavGraph.kt$MainGraph</ID>
+    <ID>ModifierMissing:VideoScreen.kt$VideoScreen</ID>
+    <ID>MultilineLambdaItParameter:AskViewModel.kt$AskViewModel${ if (error is AppError.ValidationError) { // A rejected query is a problem with the field, not with the screen: nothing was asked. it.copy(queryError = error, phase = before) } else { // Deliberate: a new ask is a fresh top-level request, so its failure replaces any surface // on screen. The query is kept, so retry() asks again. it.copy(phase = AskPhase.Failed(error)) } }</ID>
+    <ID>MultilineLambdaItParameter:AskViewModel.kt$AskViewModel${ it.copy( actionError = AppError.SurfaceError.Invalid( action.surfaceId, "/components/${action.sourceComponentId}", ), ) }</ID>
+    <ID>MultilineLambdaItParameter:HomeFullBleedScreen.kt${ navTab = it onNavTabSelected(it) }</ID>
+    <ID>MultilineLambdaItParameter:HomeFullBleedScreen.kt${ topTab = it onTopTabSelected(it) }</ID>
+    <ID>MultilineLambdaItParameter:MarketplaceFilterSheet.kt${ brand = it onBrandQueryChange(it) }</ID>
+    <ID>MutableStateAutoboxing:HomeScreen.kt$mutableStateOf(0)</ID>
+    <ID>ParameterNaming:BlendedBottomNav.kt$onHeightMeasured</ID>
+    <ID>ParameterNaming:BlendedBottomNav.kt$onTabSelected</ID>
+    <ID>ParameterNaming:BlendedHeader.kt$onHeightMeasured</ID>
+    <ID>ParameterNaming:BlendedHeader.kt$onTabSelected</ID>
+    <ID>ParameterNaming:BlendedScaffold.kt$onHeaderTabSelected</ID>
+    <ID>ParameterNaming:BlendedScaffold.kt$onTabSelected</ID>
+    <ID>ParameterNaming:BottomNavigation.kt$onTabSelected</ID>
+    <ID>ParameterNaming:CreateListingScreen.kt$onCreated</ID>
+    <ID>ParameterNaming:EditListingScreen.kt$onSaved</ID>
+    <ID>ParameterNaming:HomeFullBleedScreen.kt$onNavTabSelected</ID>
+    <ID>ParameterNaming:HomeFullBleedScreen.kt$onTopTabSelected</ID>
+    <ID>ParameterNaming:ImagePicker.android.kt$onPicked</ID>
+    <ID>ParameterNaming:ImagePicker.kt$onPicked</ID>
+    <ID>ParameterNaming:LabelledSlider.kt$onStopSelected</ID>
+    <ID>ParameterNaming:MainNavGraph.kt$onSubTabSelected</ID>
+    <ID>ParameterNaming:MarketplaceFilterSheet.kt$onBrandSuggestionAccepted</ID>
+    <ID>ParameterNaming:ProfileScreen.kt$onTabSelected</ID>
+    <ID>ParameterNaming:ScentHomeHost.kt$onNavTabSelected</ID>
+    <ID>ParameterNaming:ScentTabRow.kt$onTabSelected</ID>
+    <ID>ParameterNaming:TopTabs.kt$onTabSelected</ID>
+    <ID>PreviewPublic:App.kt$App</ID>
+    <ID>PreviewPublic:HomeFullBleedScreen.kt$CommunityTabPreview</ID>
+    <ID>PreviewPublic:HomeFullBleedScreen.kt$HomeFullBleedScreenPreview</ID>
+    <ID>PreviewPublic:LoginScreen.kt$LoginScreenPreview</ID>
+    <ID>PreviewPublic:MainActivity.kt$AppAndroidPreview</ID>
+    <ID>PreviewPublic:RegisterScreen.kt$RegisterScreenPreview</ID>
+    <ID>PreviewPublic:ScentHomeHost.kt$ScentHomeHostHomeFeedPreview</ID>
+    <ID>PreviewPublic:ScentHomeHost.kt$ScentHomeHostVideoPostPreview</ID>
+    <ID>PreviewPublic:SplashGate.kt$SplashGatePreview</ID>
+    <ID>PreviewPublic:VideoPostScreen.kt$VideoPostScreenPreview</ID>
+    <ID>SpreadOperator:ListingPhotoGrid.kt$(*actions)</ID>
+    <ID>UnnecessaryAbstractClass:BaseViewModel.kt$BaseViewModel$BaseViewModel</ID>
+    <ID>UnnecessaryParentheses:ProfileScreen.kt$(remaining.toFloat() / nominal)</ID>
+    <ID>UnnecessaryParentheses:SurfaceComponents.kt$({ onEvent(SurfaceEvent.ActionTriggered(surface.id, node.id)) })</ID>
+    <ID>UnnecessarySafeCall:MarketplaceFilterSheet.kt$priceFilter?.secondaryValue</ID>
+    <ID>UnnecessarySafeCall:MarketplaceFilterSheet.kt$priceFilter?.value</ID>
+    <ID>UnreachableCode:E2eLaunchArguments.kt$return e2eRoutes[route]?.asRight() ?: AppError.ValidationError.InvalidInput(E2E_ROUTE_EXTRA).asLeft()</ID>
+    <ID>UnreachableCode:E2eLaunchArguments.kt$val route = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null.asRight()</ID>
+    <ID>UnstableCollections:BlendedHeader.kt$List&lt;String&gt;</ID>
+    <ID>UnstableCollections:BlendedScaffold.kt$List&lt;String&gt;</ID>
+    <ID>UnstableCollections:BottomNavigation.kt$List&lt;BottomNavItem&gt;</ID>
+    <ID>UnstableCollections:ChoiceChips.kt$List&lt;String&gt;</ID>
+    <ID>UnstableCollections:FragranceCard.kt$List&lt;Color&gt;</ID>
+    <ID>UnstableCollections:ListingCard.kt$List&lt;CustomAccessibilityAction&gt;</ID>
+    <ID>UnstableCollections:ListingPhotoGrid.kt$List&lt;ListingPhoto&gt;</ID>
+    <ID>UnstableCollections:MarketplaceFilterSheet.kt$List&lt;ActiveFilter&gt;</ID>
+    <ID>UnstableCollections:MarketplaceFilterSheet.kt$List&lt;Pair&lt;String, String&gt;&gt;</ID>
+    <ID>UnstableCollections:MarketplaceScreen.kt$List&lt;ActiveFilter&gt;</ID>
+    <ID>UnstableCollections:ProfileScreen.kt$List&lt;CollectionEntry&gt;</ID>
+    <ID>UnstableCollections:ProfileScreen.kt$List&lt;Post&gt;</ID>
+    <ID>UnstableCollections:ProfileScreen.kt$List&lt;ProfileTab&gt;</ID>
+    <ID>UnstableCollections:ProfileScreen.kt$List&lt;Review&gt;</ID>
+    <ID>UnstableCollections:RecommendationCard.kt$List&lt;String&gt;</ID>
+    <ID>UnstableCollections:ScentSurface.kt$Set&lt;String&gt;</ID>
+    <ID>UnstableCollections:ScentTabRow.kt$List&lt;String&gt;</ID>
+    <ID>UnusedParameter:Theme.kt$darkTheme: Boolean = isSystemInDarkTheme()</ID>
+    <ID>UseIfInsteadOfWhen:MarketplaceFilterSheet.kt$when (val error = priceValidation.leftOrNull()) { is AppError.ValidationError.InvalidMaxPrice -&gt; error.message else -&gt; null }</ID>
+    <ID>UseIfInsteadOfWhen:MarketplaceFilterSheet.kt$when (val error = priceValidation.leftOrNull()) { is AppError.ValidationError.InvalidMinPrice -&gt; error.message else -&gt; null }</ID>
+    <ID>UseIfInsteadOfWhen:MarketplaceFilterSheet.kt$when (val error = priceValidation.leftOrNull()) { is AppError.ValidationError.MinPriceExceedsMax -&gt; error.message else -&gt; null }</ID>
+    <ID>UseOrEmpty:EditListingViewModel.kt$EditListingViewModel$nominalSizeMl?.toString() ?: ""</ID>
+    <ID>UseOrEmpty:EditListingViewModel.kt$EditListingViewModel$remainingMl?.toString() ?: ""</ID>
   </CurrentIssues>
 </SmellBaseline>

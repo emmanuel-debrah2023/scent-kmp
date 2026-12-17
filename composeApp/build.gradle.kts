@@ -95,6 +95,7 @@ kotlin {
             dependencies {
                 implementation(libs.kotlin.testJunit)
                 implementation(libs.mockk)
+                implementation(libs.koin.test)
                 implementation(libs.robolectric)
                 implementation(libs.androidx.compose.ui.test.junit4)
             }
@@ -172,18 +173,11 @@ extensions.configure<io.gitlab.arturbosch.detekt.extensions.DetektExtension> {
     config.from(rootProject.files("config/detekt/detekt-compose.yml"))
 }
 
-// The plain `detekt` task (what the gate and CI run) has no source in a KMP module by default, so
-// it analysed nothing here. detektMetadataCommonMain only exists on a Mac host (CI lint runs on
-// Linux), so point the plain task at commonMain directly. It has its own baseline-detekt.xml.
-// TODO(chore/ci-detekt-type-resolution-koin-verify): androidMain (type resolution), iosMain and
-// the shared module are still outside the gate.
+// The plain `detekt` task (iosMain; the root build sets its source) is the other way round: the
+// root configureEach resets it to the shared config, so add the Compose one back on the task.
 tasks.named<io.gitlab.arturbosch.detekt.Detekt>("detekt") {
-    setSource(files("src/commonMain/kotlin"))
-    // The root configureEach resets these tasks to the shared config, so add the Compose one back.
     config.from(rootProject.files("config/detekt/detekt-compose.yml"))
 }
 tasks.named<io.gitlab.arturbosch.detekt.DetektCreateBaselineTask>("detektBaseline") {
-    setSource(files("src/commonMain/kotlin"))
-    // The root configureEach resets these tasks to the shared config, so add the Compose one back.
     config.from(rootProject.files("config/detekt/detekt-compose.yml"))
 }

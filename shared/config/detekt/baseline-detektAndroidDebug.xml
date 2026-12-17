@@ -2,8 +2,61 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>MagicNumber:HttpClientFactory.android.kt$30_000</ID>
+    <ID>CanBeNonNullable:SurfaceBindings.kt$ChoicePickerBinding$/** Where [selected] sits in [options], or null while nothing is chosen. */ val selectedIndex: Int? get() = options.indexOfFirst { it.value == selected }.takeIf { it &gt;= 0 }</ID>
+    <ID>ComplexCondition:SurfaceBindings.kt$SurfaceBindings$min == null || max == null || step == null || step &lt;= 0.0 || min &gt;= max</ID>
+    <ID>ComplexCondition:SurfaceReducer.kt$SurfaceReducer$surface != null &amp;&amp; note != null &amp;&amp; path != null &amp;&amp; SurfaceBindings.provenanceNote(surface, note).canRate</ID>
+    <ID>Filename:Navigation.kt$utils.Navigation.kt</ID>
+    <ID>InjectDispatcher:DatabaseModule.kt$Default</ID>
+    <ID>LongMethod:SharedModule.kt$fun sharedModule( baseUrl: String, isDebug: Boolean, tokenStorageFactory: TokenStorageFactory, )</ID>
+    <ID>MagicNumber:A2uiMessageMapper.kt$A2uiMessageMapper$3</ID>
+    <ID>MagicNumber:ListingRepositoryImpl.kt$ListingRepositoryImpl$401</ID>
+    <ID>MagicNumber:ListingRepositoryImpl.kt$ListingRepositoryImpl$403</ID>
+    <ID>MagicNumber:ListingRepositoryImpl.kt$ListingRepositoryImpl$404</ID>
+    <ID>MagicNumber:MediaRepositoryImpl.kt$MediaRepositoryImpl$401</ID>
+    <ID>MagicNumber:MediaRepositoryImpl.kt$MediaRepositoryImpl$403</ID>
+    <ID>MagicNumber:MediaRepositoryImpl.kt$MediaRepositoryImpl$404</ID>
+    <ID>MagicNumber:Validator.kt$Validator$100</ID>
+    <ID>MagicNumber:Validator.kt$Validator$8</ID>
+    <ID>RedundantSuspendModifier:AskSurfaceApi.kt$AskSurfaceApiImpl$suspend</ID>
+    <ID>ReturnCount:AuthRepositoryImpl.kt$AuthRepositoryImpl$override suspend fun register( email: String, password: String, username: String, displayName: String, ): Result&lt;AuthUser&gt;</ID>
+    <ID>SwallowedException:AuthRepositoryImpl.kt$AuthRepositoryImpl$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:AuthRepositoryImpl.kt$AuthRepositoryImpl$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SafeApiCall.kt$e: Exception</ID>
     <ID>TooGenericExceptionCaught:TokenStorageFactory.android.kt$TokenStorageFactory.&lt;no name provided&gt;$e: Exception</ID>
     <ID>TooGenericExceptionCaught:TokenStorageImpl.kt$TokenStorageImpl$e: Exception</ID>
+    <ID>UnnecessaryParentheses:AppError.kt$AppError.NetworkError.ParseError$(if (fieldName != null) ": $fieldName" else "")</ID>
+    <ID>UnnecessaryParentheses:SurfaceBindings.kt$SurfaceBindings$(element as? JsonArray)</ID>
+    <ID>UnreachableCatchBlock:SafeApiCall.kt$catch (e: IOException) { if (e.isConnectionRefused()) { AppError.NetworkError.ServerUnreachable(cause = e).asLeft() } else { AppError.NetworkError.NoConnection(cause = e).asLeft() } }</ID>
+    <ID>UnreachableCode:CollectionEntryEntityMapper.kt$CollectionEntryEntityMapper$FragranceNoteEntity( fragranceId = fragranceId, position = index, note = note, noteType = type.name, )</ID>
+    <ID>UnreachableCode:CollectionEntryEntityMapper.kt$CollectionEntryEntityMapper$val note = dto.note?.takeIf { it.isNotBlank() } ?: return@mapIndexedNotNull null</ID>
+    <ID>UnreachableCode:CollectionEntryEntityMapper.kt$CollectionEntryEntityMapper$val type = NoteType.fromString(dto.noteType) ?: return@mapIndexedNotNull null</ID>
+    <ID>UnreachableCode:ListingEntityMapper.kt$ListingEntityMapper$FragranceNoteEntity( fragranceId = fragranceId, position = index, note = note, noteType = type.name, )</ID>
+    <ID>UnreachableCode:ListingEntityMapper.kt$ListingEntityMapper$val note = dto.note?.takeIf { it.isNotBlank() } ?: return@mapIndexedNotNull null</ID>
+    <ID>UnreachableCode:ListingEntityMapper.kt$ListingEntityMapper$val type = NoteType.fromString(dto.noteType) ?: return@mapIndexedNotNull null</ID>
+    <ID>UnreachableCode:PostEntityMapper.kt$PostEntityMapper$PostListingEntity( postId = postId, position = index, fragranceId = dto.fragranceId ?: return@mapIndexedNotNull null, price = dto.price ?: return@mapIndexedNotNull null, condition = dto.condition ?: return@mapIndexedNotNull null, isNegotiable = dto.isNegotiable ?: false, )</ID>
+    <ID>UnreachableCode:ReviewEntityMapper.kt$ReviewEntityMapper$FragranceNoteEntity( fragranceId = fragranceId, position = index, note = note, noteType = type.name, )</ID>
+    <ID>UnreachableCode:ReviewEntityMapper.kt$ReviewEntityMapper$val note = dto.note?.takeIf { it.isNotBlank() } ?: return@mapIndexedNotNull null</ID>
+    <ID>UnreachableCode:ReviewEntityMapper.kt$ReviewEntityMapper$val type = NoteType.fromString(dto.noteType) ?: return@mapIndexedNotNull null</ID>
+    <ID>UnreachableCode:Validator.kt$Validator$return if (parsed &lt;= 0.0) { AppError.ValidationError.InvalidPrice(rawValue = raw).asLeft() } else { parsed.asRight() }</ID>
+    <ID>UnreachableCode:Validator.kt$Validator$val parsed = trimmed.toDoubleOrNull() ?: return AppError.ValidationError.InvalidPrice(rawValue = raw).asLeft()</ID>
+    <ID>UnusedPrivateProperty:SocialRepositoryImpl.kt$SocialRepositoryImpl$private val api: SocialApi</ID>
+    <ID>UseIfInsteadOfWhen:AuthRepositoryImpl.kt$AuthRepositoryImpl$when (status) { 401 -&gt; AppError.AuthError.InvalidCredentials().asLeft() else -&gt; AppError.NetworkError.ServerError(statusCode = status).asLeft() }</ID>
+    <ID>UseIfInsteadOfWhen:AuthRepositoryImpl.kt$AuthRepositoryImpl$when (status) { 409 -&gt; AppError.AuthError.UserAlreadyExists().asLeft() else -&gt; AppError.NetworkError.ServerError(statusCode = status).asLeft() }</ID>
+    <ID>UseIfInsteadOfWhen:ListingRepositoryImpl.kt$ListingRepositoryImpl$when (status) { 404 -&gt; AppError.NetworkError.NotFound().asLeft() else -&gt; AppError.NetworkError.ServerError(statusCode = status).asLeft() }</ID>
+    <ID>UseIfInsteadOfWhen:PostRepositoryImpl.kt$PostRepositoryImpl$when (status) { 401 -&gt; AppError.AuthError.Unauthorized().asLeft() else -&gt; AppError.NetworkError.ServerError(statusCode = status).asLeft() }</ID>
+    <ID>UseOrEmpty:A2uiMessageMapper.kt$A2uiMessageMapper$path ?: ""</ID>
+    <ID>UseOrEmpty:CollectionEntryEntityMapper.kt$CollectionEntryEntityMapper$description ?: ""</ID>
+    <ID>UseOrEmpty:CollectionEntryEntityMapper.kt$CollectionEntryEntityMapper$personalNotes ?: ""</ID>
+    <ID>UseOrEmpty:ListingEntityMapper.kt$ListingEntityMapper$description ?: ""</ID>
+    <ID>UseOrEmpty:ListingEntityMapper.kt$ListingEntityMapper$sellerUsername ?: ""</ID>
+    <ID>UseOrEmpty:PostEntityMapper.kt$PostEntityMapper$contentFormat ?: ""</ID>
+    <ID>UseOrEmpty:PostEntityMapper.kt$PostEntityMapper$textContent ?: ""</ID>
+    <ID>UseOrEmpty:PostEntityMapper.kt$PostEntityMapper$username ?: ""</ID>
+    <ID>UseOrEmpty:PostMapper.kt$PostMapper$textContent ?: ""</ID>
+    <ID>UseOrEmpty:PostMapper.kt$PostMapper$username ?: ""</ID>
+    <ID>UseOrEmpty:ProfileMapper.kt$ProfileMapper$content ?: ""</ID>
+    <ID>UseOrEmpty:ProfileMapper.kt$ProfileMapper$personalNotes ?: ""</ID>
+    <ID>UseOrEmpty:ReviewEntityMapper.kt$ReviewEntityMapper$content ?: ""</ID>
+    <ID>UseOrEmpty:ReviewEntityMapper.kt$ReviewEntityMapper$description ?: ""</ID>
   </CurrentIssues>
 </SmellBaseline>

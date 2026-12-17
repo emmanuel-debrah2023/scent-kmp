@@ -17,8 +17,9 @@
 #   1. Rule IDs move between majors. Run `./gradlew detekt` once — detekt fails
 #      loudly on an unknown rule ID, so a clean run means the IDs resolved.
 #   2. Rules marked [TR] below need **type resolution**. They only fire on the
-#      typed tasks (`detektMain` / `detektMetadataCommonMain`), not the plain
-#      `detekt` task. If you're running bare `detekt`, they silently do nothing.
+#      typed tasks (`detektAndroidDebug`, `detektJvmMain`), not a plain task.
+#      In the KMP modules the plain `detekt` task depends on those, so running
+#      `./gradlew detekt` gets type resolution over commonMain and androidMain.
 
 style:
   active: true

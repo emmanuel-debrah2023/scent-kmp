@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CastToNullableType:TokenStorageImpl.kt$TokenStorageImpl$as</ID>
+    <ID>MagicNumber:TokenStorageImpl.kt$TokenStorageImpl$25300</ID>
+    <ID>TooGenericExceptionCaught:TokenStorageFactory.ios.kt$TokenStorageFactory.&lt;no name provided&gt;$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:TokenStorageImpl.kt$TokenStorageImpl$e: Exception</ID>
+  </CurrentIssues>
+</SmellBaseline>
