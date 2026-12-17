@@ -58,7 +58,7 @@ These apply on both platforms because both render Material components.
 6. **Dialogs are for decisions that block the user** (destructive confirm, unsaved changes). Never for information that a snackbar or inline message can carry.
 7. **Snackbars:** one at a time, short copy, at most one action, never the only place critical information appears.
 8. **Bottom sheets** for contextual actions and choices. Modal sheets get a visible drag handle and dismiss on scrim tap or swipe down.
-9. **Edge-to-edge** on Android: content draws behind system bars, padded by insets. Apps targeting Android 15+ get it enforced anyway.
+9. **Edge-to-edge** on Android: content draws behind system bars, padded by insets. Apps targeting Android 15+ get it enforced anyway. Bar icons are dark by default (the theme is light only); a screen that draws a dark background under the status bar calls `SystemBarIconsEffect(SystemBarIcons.Light)` ([ADR-0008](adr/0008-per-screen-system-bar-icons.md)).
 10. **Predictive back is never blocked**, except for an unsaved-changes confirm on task flows.
 11. **Contrast:** text ≥ 4.5:1, large text and non-text UI (icons, borders, focus) ≥ 3:1, in every state.
 12. **States are visible:** focused, pressed, selected, disabled and error each look different, and don't rely on colour alone.
@@ -73,10 +73,11 @@ These apply on iOS even though the components are Material.
 4. **Modality is for focused tasks.** Full-screen task flows (create post, checkout) have explicit Cancel and a primary Done/Post/Pay. Discarding unsaved work asks first.
 5. **Alerts are rare.** Destructive actions are labelled with the verb ("Delete listing"), not "OK", and there's always a Cancel.
 6. **No hamburger menus.** Everything top-level is in the tab bar; everything else is reachable from a tab.
-7. **Respect system settings:** Dynamic Type, Bold Text, Reduce Motion, Reduce Transparency, Increase Contrast, Smart Invert.
-8. **Liquid Glass belongs to the control layer.** HIG puts glass on navigation and controls (tab bars, toolbars, sheets), not on content. Scent's video overlay controls follow this; the fragrance notes cards are a deliberate deviation (section 5).
-9. **Haptics mean something:** confirmation, toggles, errors. Never decoration.
-10. **Search lives where users expect it.** Scent's dedicated Search tab matches iOS 26's search-in-tab-bar pattern.
+7. **Status bar style follows the screen, not the system theme.** Dark content by default, light content on dark full-bleed screens, through the same `SystemBarIconsEffect` ([ADR-0008](adr/0008-per-screen-system-bar-icons.md)).
+8. **Respect system settings:** Dynamic Type, Bold Text, Reduce Motion, Reduce Transparency, Increase Contrast, Smart Invert.
+9. **Liquid Glass belongs to the control layer.** HIG puts glass on navigation and controls (tab bars, toolbars, sheets), not on content. Scent's video overlay controls follow this; the fragrance notes cards are a deliberate deviation (section 5).
+10. **Haptics mean something:** confirmation, toggles, errors. Never decoration.
+11. **Search lives where users expect it.** Scent's dedicated Search tab matches iOS 26's search-in-tab-bar pattern.
 
 ---
 
@@ -269,6 +270,7 @@ Adapt-or-share calls and changes to this doc are recorded as ADRs in `docs/adr/`
 |---|---|---|
 | Material 3 on both platforms; iOS adapts behaviour only | *To record* (**ADR-0004 is reserved** for the server-driven Fragrance Detail ADR; next free number is 0005) | Accepted 2026-11-08 |
 | Native UIKit on iOS for system chrome and presented UI (tab bar, confirm dialog, more-actions menu, text input); everything embedded stays Material | [ADR-0006](adr/0006-native-ios-components.md) | Accepted 2026-12-10 |
+| Per-screen status bar icons through a shared request stack; iOS answers from a parent view controller | [ADR-0008](adr/0008-per-screen-system-bar-icons.md) | Accepted 2026-12-17 |
 
 ## 12. Keeping current
 
