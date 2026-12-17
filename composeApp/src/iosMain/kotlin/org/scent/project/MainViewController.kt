@@ -4,5 +4,6 @@ package org.scent.project
 
 import App
 import androidx.compose.ui.window.ComposeUIViewController
+import platform.UIKit.UIViewController
 
-fun MainViewController() = ComposeUIViewController { App() }
+fun MainViewController(): UIViewController = ScentRootViewController(ComposeUIViewController { App() })

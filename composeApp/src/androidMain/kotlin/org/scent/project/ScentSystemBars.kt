@@ -15,11 +15,10 @@ private const val NAV_BAR_DARK_SCRIM_ALPHA = 0.5f
 /**
  * Draws edge to edge with dark bar icons whatever the system theme is. `ScentTheme` is light only,
  * so the default auto style would switch to light icons in system dark mode and lose them on cream.
- * The dark scrim is only used on API levels that cannot draw dark navigation bar icons.
+ * The dark scrim is only used on API levels that cannot draw dark navigation bar icons. A screen that
+ * needs light status bar icons asks through `SystemBarIconsEffect` (ADR-0008).
  */
 internal fun ComponentActivity.enableScentEdgeToEdge() {
-    // TODO(fix/video-post-status-bar-icons): VideoPostScreen draws Ink behind the status bar, where
-    // these dark icons are unreadable. Needs a per-screen bar appearance in commonMain (iOS side under ADR-0006).
     enableEdgeToEdge(
         statusBarStyle = SystemBarStyle.light(scrim = Color.TRANSPARENT, darkScrim = Color.TRANSPARENT),
         navigationBarStyle =

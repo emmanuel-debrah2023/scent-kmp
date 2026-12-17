@@ -1,5 +1,6 @@
 package ui.home
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -22,6 +23,7 @@ fun ScentHomeHost(
     onOpenUserProfile: (userId: String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
     onNavTabSelected: (Int) -> Unit = {},
 ) {
     var topTab by remember { mutableIntStateOf(0) }
@@ -32,6 +34,7 @@ fun ScentHomeHost(
                 onBack = onBack,
                 onOpenAuthor = onOpenUserProfile,
                 modifier = modifier,
+                contentPadding = contentPadding,
             )
         // TODO(feature/get-profile-by-id-endpoint): another user's profile can't be loaded yet, so the
         // author row from VideoPostScreen lands on a placeholder.

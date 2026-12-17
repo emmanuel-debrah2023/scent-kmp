@@ -4,18 +4,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -42,6 +39,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -58,6 +56,8 @@ import ui.components.BackButton
 import ui.components.ErrorState
 import ui.components.ErrorStateVariant
 import ui.components.VideoPlayer
+import ui.systembars.SystemBarIcons
+import ui.systembars.SystemBarIconsEffect
 import ui.theme.ScentTheme
 import ui.theme.ScentThemeExtras
 
@@ -83,7 +83,10 @@ fun VideoPostScreen(
     onBack: () -> Unit,
     onOpenAuthor: (userId: String) -> Unit,
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
 ) {
+    // Ink fills the status bar area, where the theme's dark icons would vanish.
+    SystemBarIconsEffect(SystemBarIcons.Light)
     val viewModel: VideoPostViewModel = koinViewModel(parameters = { parametersOf(postId) })
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -118,6 +121,7 @@ fun VideoPostScreen(
                     state = state.data,
                     onToggleLike = viewModel::toggleLike,
                     onOpenAuthor = onOpenAuthor,
+                    bottomPadding = contentPadding.calculateBottomPadding(),
                 )
         }
 
@@ -127,15 +131,13 @@ fun VideoPostScreen(
             modifier =
                 Modifier
                     .align(Alignment.TopStart)
-                    // TODO(fix/video-post-status-bar-icons): ADR-0005 gives bar insets to the root
-                    // scaffold, but VideoDetail renders outside BlendedScaffold, so the screen pads itself.
-                    .windowInsetsPadding(WindowInsets.statusBars)
+                    .padding(top = contentPadding.calculateTopPadding())
                     .padding(horizontal = 12.dp),
         )
 
         SnackbarHost(
             hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter),
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = contentPadding.calculateBottomPadding()),
         )
     }
 }
@@ -149,6 +151,7 @@ private fun VideoPostContent(
     state: VideoPostUi,
     onToggleLike: () -> Unit,
     onOpenAuthor: (userId: String) -> Unit,
+    bottomPadding: Dp,
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         VideoSurface(state)
@@ -203,8 +206,7 @@ private fun VideoPostContent(
             modifier =
                 Modifier
                     .align(Alignment.BottomStart)
-                    // TODO(fix/video-post-status-bar-icons): screen-level navigation-bar padding, as above.
-                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .padding(bottom = bottomPadding)
                     .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
@@ -445,7 +447,7 @@ private val previewPost =
 fun VideoPostScreenPreview() {
     ScentTheme {
         Box(modifier = Modifier.fillMaxSize().background(Ink)) {
-            VideoPostContent(state = previewPost, onToggleLike = {}, onOpenAuthor = {})
+            VideoPostContent(state = previewPost, onToggleLike = {}, onOpenAuthor = {}, bottomPadding = 0.dp)
         }
     }
 }
