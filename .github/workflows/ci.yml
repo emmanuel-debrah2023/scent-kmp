@@ -86,7 +86,9 @@ jobs:
       - name: Run ktlintCheck
         run: ./gradlew ktlintCheck
 
-      - name: Run detekt
+      # In the KMP modules `detekt` also runs detektAndroidDebug/detektJvmMain, which compile the
+      # module for type resolution (UnsafeCallOnNullableType and other [TR] rules need it).
+      - name: Run detekt (with type resolution)
         run: ./gradlew detekt
 
   android:

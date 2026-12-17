@@ -40,14 +40,51 @@ subprojects {
 
     // Give each source-set-specific detekt task (created by the KMP plugin) its own
     // per-module baseline so that runs don't overwrite each other.
+    // Generated code (KSP/Room under build/generated) is registered as a source directory, so
+    // exclude it by absolute path, as ktlint does above. It stays on the type-resolution
+    // classpath either way.
+    val generatedSources = org.gradle.api.specs.Spec<FileTreeElement> {
+        it.file.absolutePath.contains("${File.separator}build${File.separator}")
+    }
     tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {
         config.setFrom(rootProject.files("config/detekt/detekt.yml", "config/detekt/detekt-idioms.yml"))
         buildUponDefaultConfig = true
-        baseline.set(project.file("config/detekt/baseline-${name}.xml"))
+        // A task with no findings has no baseline file, and a missing one fails the task.
+        project.file("config/detekt/baseline-${name}.xml").takeIf { it.exists() }?.let { baseline.set(it) }
+        exclude(generatedSources)
+    }
+    // detektAndroidDebug only analyses the Android source sets: the plugin takes the compilation's
+    // own kotlinSourceSets, which leave out the commonMain they depend on, so an `!!` there passed.
+    // commonMain is compiled into the Android variant and resolves against the same classpath, so
+    // add it. Unlike detektMetadataCommonMain this runs on a Linux host. Ordering matters: the
+    // plugin's register action calls setSource, wiping a source added by an earlier configureEach,
+    // and AGP only creates the variants (and so these tasks) in its own afterEvaluate. Registering
+    // ours once AGP is applied queues it after AGP's.
+    pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
+        // The plain `detekt` task is what CI, gates.sh and the pre-push gate run. In a KMP module
+        // it has no source by default, so give it iosMain (type resolution there needs a Mac host,
+        // CI lint runs on Linux) and make it run the type-resolution tasks, which cover
+        // commonMain, androidMain and, in shared, jvmMain.
+        val iosMainSource = file("src/iosMain/kotlin")
+        tasks.named<io.gitlab.arturbosch.detekt.Detekt>("detekt") {
+            setSource(iosMainSource)
+            dependsOn(tasks.matching { it.name == "detektAndroidDebug" || it.name == "detektJvmMain" })
+        }
+        tasks.named<io.gitlab.arturbosch.detekt.DetektCreateBaselineTask>("detektBaseline") {
+            setSource(iosMainSource)
+        }
+        pluginManager.withPlugin("com.android.base") {
+            afterEvaluate {
+                tasks
+                    .matching { it.name == "detektAndroidDebug" || it.name == "detektBaselineAndroidDebug" }
+                    .configureEach { (this as SourceTask).source(project.file("src/commonMain/kotlin")) }
+            }
+        }
     }
     tasks.withType<io.gitlab.arturbosch.detekt.DetektCreateBaselineTask>().configureEach {
         config.setFrom(rootProject.files("config/detekt/detekt.yml", "config/detekt/detekt-idioms.yml"))
         buildUponDefaultConfig = true
+        exclude(generatedSources)
         // Map baseline task name (e.g. detektBaselineMetadataCommonMain) to the matching
         // check task name (e.g. detektMetadataCommonMain) so both tasks share one baseline file.
         val checkTaskName = name.replace("detektBaseline", "detekt")

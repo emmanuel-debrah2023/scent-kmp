@@ -172,5 +172,10 @@ style:
     max: 3
   UnusedImports:
     active: false  # handled by ktlint
+  UnusedPrivateMember:
+    active: true
+    # A private @Preview composable is only called by the IDE.
+    ignoreAnnotated:
+      - 'Preview'
   WildcardImport:
     active: false  # handled by ktlint
