@@ -78,6 +78,16 @@ subprojects {
                 tasks
                     .matching { it.name == "detektAndroidDebug" || it.name == "detektBaselineAndroidDebug" }
                     .configureEach { (this as SourceTask).source(project.file("src/commonMain/kotlin")) }
+                // Fail loudly if a detekt upgrade changes that ordering: otherwise commonMain would
+                // quietly drop out of type resolution again.
+                tasks.matching { it.name == "detektAndroidDebug" }.configureEach {
+                    val commonMain = "${File.separator}src${File.separator}commonMain${File.separator}"
+                    doFirst {
+                        check((this as SourceTask).source.files.any { commonMain in it.path }) {
+                            "$path no longer analyses commonMain; see the root build.gradle.kts"
+                        }
+                    }
+                }
             }
         }
     }
