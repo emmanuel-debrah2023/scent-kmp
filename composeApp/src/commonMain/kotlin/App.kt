@@ -12,6 +12,7 @@ import ui.navigation.AppNavState
 import ui.navigation.AuthGraph
 import ui.navigation.MainGraph
 import ui.navigation.StartDestination
+import ui.systembars.ProvideSystemBarIcons
 import ui.theme.ScentTheme
 
 @OptIn(KoinExperimentalAPI::class)
@@ -19,23 +20,25 @@ import ui.theme.ScentTheme
 @Preview
 fun App(startDestination: StartDestination? = null) {
     ScentTheme {
-        val appNav = remember { AppNavState(startDestination) }
-        val sessionViewModel: SessionViewModel = koinViewModel()
-        val authState by sessionViewModel.authState.collectAsStateWithLifecycle()
+        ProvideSystemBarIcons {
+            val appNav = remember { AppNavState(startDestination) }
+            val sessionViewModel: SessionViewModel = koinViewModel()
+            val authState by sessionViewModel.authState.collectAsStateWithLifecycle()
 
-        when (val state = authState) {
-            is AuthState.Unknown -> SplashGate()
-            is AuthState.Unauthenticated ->
-                AuthGraph(
-                    backStack = appNav.authNav,
-                    onAuthSuccess = { /* authState flow updates automatically on login */ },
-                )
-            is AuthState.Authenticated ->
-                MainGraph(
-                    user = state.user,
-                    nav = appNav.mainNav,
-                    onLogout = { sessionViewModel.logout() },
-                )
+            when (val state = authState) {
+                is AuthState.Unknown -> SplashGate()
+                is AuthState.Unauthenticated ->
+                    AuthGraph(
+                        backStack = appNav.authNav,
+                        onAuthSuccess = { /* authState flow updates automatically on login */ },
+                    )
+                is AuthState.Authenticated ->
+                    MainGraph(
+                        user = state.user,
+                        nav = appNav.mainNav,
+                        onLogout = { sessionViewModel.logout() },
+                    )
+            }
         }
     }
 }

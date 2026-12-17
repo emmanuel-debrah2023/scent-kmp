@@ -2,9 +2,12 @@ package ui.navigation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -38,39 +41,39 @@ fun MainGraph(
     onLogout: () -> Unit,
 ) {
     MainBackHandler(nav)
-    when (nav.selectedTab) {
-        Tab.HOME -> {
-            val homeRoute by nav.homeNav.current
-            ScentHomeHost(
-                route = homeRoute,
-                onOpenVideo = { id -> nav.homeNav.navigateTo(HomeRoute.VideoDetail(id)) },
-                onOpenFragrance = { id -> nav.homeNav.navigateTo(HomeRoute.FragranceDetail(id)) },
-                onOpenUserProfile = { id -> nav.homeNav.navigateTo(HomeRoute.UserProfile(id)) },
-                onBack = { nav.onBackPressed() },
-                onNavTabSelected = { nav.selectTab(Tab.entries[it]) },
-            )
-        }
-        else -> {
-            val snackbarHostState = remember { SnackbarHostState() }
-            BlendedScaffold(
-                selectedTab = nav.selectedTab.ordinal,
-                onTabSelected = { nav.selectTab(Tab.entries[it]) },
-                snackbarHostState = snackbarHostState,
-            ) { innerPadding ->
-                // Consuming what the bars already pad stops imePadding() below from counting the bottom bar twice.
-                Box(modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)) {
-                    when (nav.selectedTab) {
-                        Tab.HOME -> Unit
-                        Tab.SEARCH ->
-                            SearchNavHost(
-                                nav = nav.searchNav,
-                                subTab = nav.searchSubTab,
-                                onSubTabSelected = { nav.searchSubTab = it },
-                            )
-                        Tab.PROFILE ->
-                            ProfileNavHost(nav.profileNav, user, onLogout, snackbarHostState)
-                        Tab.MARKETPLACE -> MarketplaceNavHost(nav.marketplaceNav, snackbarHostState)
-                    }
+    if (nav.selectedTab == Tab.HOME) {
+        val homeRoute by nav.homeNav.current
+        // Home draws its own BlendedScaffold; screens it pushes with no chrome (VideoDetail) take the
+        // system bar insets from here instead of padding for them themselves (ADR-0005).
+        ScentHomeHost(
+            route = homeRoute,
+            contentPadding = WindowInsets.systemBars.asPaddingValues(),
+            onOpenVideo = { id -> nav.homeNav.navigateTo(HomeRoute.VideoDetail(id)) },
+            onOpenFragrance = { id -> nav.homeNav.navigateTo(HomeRoute.FragranceDetail(id)) },
+            onOpenUserProfile = { id -> nav.homeNav.navigateTo(HomeRoute.UserProfile(id)) },
+            onBack = { nav.onBackPressed() },
+            onNavTabSelected = { nav.selectTab(Tab.entries[it]) },
+        )
+    } else {
+        val snackbarHostState = remember { SnackbarHostState() }
+        BlendedScaffold(
+            selectedTab = nav.selectedTab.ordinal,
+            onTabSelected = { nav.selectTab(Tab.entries[it]) },
+            snackbarHostState = snackbarHostState,
+        ) { innerPadding ->
+            // Consuming what the bars already pad stops imePadding() below from counting the bottom bar twice.
+            Box(modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)) {
+                when (nav.selectedTab) {
+                    Tab.HOME -> Unit
+                    Tab.SEARCH ->
+                        SearchNavHost(
+                            nav = nav.searchNav,
+                            subTab = nav.searchSubTab,
+                            onSubTabSelected = { nav.searchSubTab = it },
+                        )
+                    Tab.PROFILE ->
+                        ProfileNavHost(nav.profileNav, user, onLogout, snackbarHostState)
+                    Tab.MARKETPLACE -> MarketplaceNavHost(nav.marketplaceNav, snackbarHostState)
                 }
             }
         }
