@@ -60,6 +60,13 @@ class ProfileTabRowTest {
     }
 
     @Test
+    fun `the tabs are one selectable group`() {
+        show()
+
+        composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.SelectableGroup)).assertExists()
+    }
+
+    @Test
     fun `every tab is at least 48dp in both dimensions`() {
         show()
 
