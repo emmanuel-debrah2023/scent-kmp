@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import ui.accessibility.accessibleSelectable
 import ui.accessibility.accessibleSelectableGroup
 import ui.theme.ScentTheme
 import ui.theme.ScentThemeExtras
@@ -55,7 +55,7 @@ fun ScentTabRow(
                 modifier =
                     Modifier
                         .weight(1f)
-                        .selectable(selected = selected, role = Role.Tab, onClick = { onTabSelected(index) }),
+                        .accessibleSelectable(selected = selected, onClick = { onTabSelected(index) }),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Box(
