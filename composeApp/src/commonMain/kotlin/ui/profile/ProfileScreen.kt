@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -72,6 +73,8 @@ import org.scent.project.domain.model.Post
 import org.scent.project.domain.model.Review
 import org.scent.project.domain.model.User
 import ui.accessibility.accessibleClickable
+import ui.accessibility.accessibleSelectable
+import ui.accessibility.accessibleSelectableGroup
 import ui.accessibility.mergedGroup
 import ui.base.UiState
 import ui.components.BottleItem
@@ -785,7 +788,7 @@ private fun deriveInitials(displayName: String): String {
 }
 
 @Composable
-private fun ProfileTabRow(
+internal fun ProfileTabRow(
     tabs: List<ProfileTab>,
     selected: ProfileTab,
     onTabSelected: (ProfileTab) -> Unit,
@@ -801,52 +804,63 @@ private fun ProfileTabRow(
             modifier =
                 Modifier
                     .horizontalScroll(rememberScrollState())
+                    .accessibleSelectableGroup()
                     .padding(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(22.dp),
         ) {
-            // TODO(fix/profile-tab-semantics): these tabs are plain clickables with no Role.Tab, selected
-            // state or selectable group, and are under 48dp tall; use accessibleSelectable as BlendedHeader does.
             tabs.forEach { tab ->
-                val isSelected = tab == selected
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier =
-                        Modifier.clickable(
-                            indication = null,
-                            interactionSource = remember { MutableInteractionSource() },
-                            onClick = { onTabSelected(tab) },
-                        ),
-                ) {
-                    Text(
-                        text = tab.label.uppercase(),
-                        style =
-                            MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = FontWeight.SemiBold,
-                                letterSpacing = 1.1.sp,
-                            ),
-                        color =
-                            if (isSelected) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                        modifier = Modifier.padding(top = 12.dp),
-                    )
-                    Spacer(Modifier.height(9.dp))
-                    Box(
-                        modifier =
-                            Modifier
-                                .height(2.dp)
-                                .width(24.dp)
-                                .clip(RoundedCornerShape(2.dp))
-                                .background(if (isSelected) ScentThemeExtras.accent else Color.Transparent),
-                    )
-                }
+                ProfileTabItem(tab = tab, isSelected = tab == selected, onClick = { onTabSelected(tab) })
             }
         }
         HorizontalDivider(
             color = MaterialTheme.colorScheme.outlineVariant,
             thickness = 1.dp,
+        )
+    }
+}
+
+@Composable
+private fun ProfileTabItem(
+    tab: ProfileTab,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        // Bottom-aligned so the underline stays on the divider when the minimum height adds space.
+        verticalArrangement = Arrangement.Bottom,
+        modifier =
+            modifier
+                .accessibleSelectable(selected = isSelected, onClick = onClick)
+                .sizeIn(
+                    minWidth = ScentThemeExtras.spacing.inlineActionMinTouchTarget,
+                    minHeight = ScentThemeExtras.spacing.inlineActionMinTouchTarget,
+                ),
+    ) {
+        Text(
+            text = tab.label.uppercase(),
+            style =
+                MaterialTheme.typography.labelSmall.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 1.1.sp,
+                ),
+            color =
+                if (isSelected) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            modifier = Modifier.padding(top = 12.dp),
+        )
+        Spacer(Modifier.height(ScentThemeExtras.spacing.xs))
+        Box(
+            modifier =
+                Modifier
+                    .height(2.dp)
+                    .width(24.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(if (isSelected) ScentThemeExtras.accent else Color.Transparent),
         )
     }
 }

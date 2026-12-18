@@ -37,12 +37,23 @@ class ScentTabRowTest {
         MaterialTheme { ScentTabRow(listOf("Search", "Ask"), selectedIndex, onTabSelected) }
     }
 
+    private fun hasStateDescription(description: String) =
+        SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, description)
+
     @Test
     fun `only the selected tab is selected`() {
         show(selectedIndex = 1)
 
         composeRule.onNodeWithText("Ask").assertIsSelected()
         composeRule.onNodeWithText("Search").assertIsNotSelected()
+    }
+
+    @Test
+    fun `each tab describes whether it is selected`() {
+        show(selectedIndex = 1)
+
+        composeRule.onNodeWithText("Ask").assert(hasStateDescription("Selected"))
+        composeRule.onNodeWithText("Search").assert(hasStateDescription("Not selected"))
     }
 
     @Test
