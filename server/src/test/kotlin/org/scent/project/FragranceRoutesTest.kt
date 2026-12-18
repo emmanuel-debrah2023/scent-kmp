@@ -36,10 +36,12 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.SchemaUtils
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.insertAndGetId
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.jetbrains.exposed.v1.jdbc.update
 import org.mindrot.jbcrypt.BCrypt
 import org.scent.project.data.remote.api.FragranceQueryParams
 import routing.fragranceRoutes
@@ -276,6 +278,25 @@ class FragranceRoutesTest {
 
             assertEquals(listOf("100% Love"), search("%"))
             assertEquals(emptyList(), search("_"))
+        }
+
+    @Test
+    fun `GET fragrances search leaves out inactive fragrances`() =
+        testApplication {
+            application {
+                install(ContentNegotiation) { json() }
+                configureTestSecurity()
+                routing { fragranceRoutes() }
+            }
+
+            val userId = seedUser()
+            seedFragrance(userId, "Sauvage", "Dior")
+            val inactiveId = seedFragrance(userId, "Sauvage Elixir", "Dior")
+            transaction {
+                FragrancesTable.update({ FragrancesTable.id eq inactiveId }) { it[isActive] = false }
+            }
+
+            assertEquals(listOf("Sauvage"), search("sauvage"))
         }
 
     @Test

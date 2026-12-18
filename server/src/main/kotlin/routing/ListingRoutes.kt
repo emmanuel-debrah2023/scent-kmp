@@ -120,7 +120,8 @@ fun Route.listingRoutes() {
                                 } else {
                                     Op.TRUE
                                 }
-                            // TODO(fix/brand-suggestions-accent-folding): an exact accented brand match only; see foldForSearch.
+                            // TODO(fix/brand-suggestions-accent-folding): accents must match exactly here;
+                            // see foldForSearch.
                             val brandFilter: Op<Boolean> =
                                 if (brand != null) {
                                     FragrancesTable.brand.lowerCase() eq brand.lowercase()
