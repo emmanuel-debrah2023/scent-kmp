@@ -26,13 +26,11 @@ import kotlinx.datetime.toLocalDateTime
 import models.CreateFragranceRequest
 import models.FragranceCreatedResponse
 import org.jetbrains.exposed.v1.core.Op
+import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.less
-import org.jetbrains.exposed.v1.core.like
-import org.jetbrains.exposed.v1.core.lowerCase
-import org.jetbrains.exposed.v1.core.or
 import org.jetbrains.exposed.v1.core.plus
 import org.jetbrains.exposed.v1.jdbc.batchInsert
 import org.jetbrains.exposed.v1.jdbc.insertAndGetId
@@ -51,40 +49,25 @@ fun Route.fragranceRoutes() {
         get {
             val query =
                 this.call.request.queryParameters[FragranceQueryParams.QUERY]
-                    ?.lowercase()
+                    ?.foldForSearch()
+                    .orEmpty()
             val cursor =
                 this.call.request.queryParameters[FragranceQueryParams.CURSOR]
                     ?.toIntOrNull()
+            // TODO(fix/fragrance-search-like-escape): the limit is not clamped, so a negative one
+            // is a 500 and a huge one returns the whole catalogue.
             val limit =
                 this.call.request.queryParameters[FragranceQueryParams.LIMIT]
                     ?.toIntOrNull() ?: 20
 
             val result =
                 dbQuery {
-                    val dbQueryBuilder =
-                        FragrancesTable.selectAll().where {
-                            val activeFilter: Op<Boolean> = FragrancesTable.isActive eq true
-                            val searchFilter: Op<Boolean> =
-                                if (query != null) {
-                                    FragrancesTable.name.lowerCase() like "%$query%" or
-                                        (FragrancesTable.brand.lowerCase() like "%$query%")
-                                } else {
-                                    Op.TRUE
-                                }
-                            val cursorFilter: Op<Boolean> =
-                                if (cursor != null) {
-                                    FragrancesTable.id less cursor
-                                } else {
-                                    Op.TRUE
-                                }
-                            activeFilter and searchFilter and cursorFilter
-                        }
-
                     val rows =
-                        dbQueryBuilder
-                            .orderBy(FragrancesTable.id, SortOrder.DESC)
-                            .limit(limit)
-                            .toList()
+                        if (query.isEmpty()) {
+                            latestFragranceRows(cursor, limit)
+                        } else {
+                            searchFragranceRows(query, cursor, limit)
+                        }
 
                     rows.map { row -> buildFragranceDto(row[FragrancesTable.id].value, row) }
                 }
@@ -213,10 +196,29 @@ fun Route.fragranceRoutes() {
     }
 }
 
+private fun latestFragranceRows(
+    cursor: Int?,
+    limit: Int,
+): List<ResultRow> =
+    FragrancesTable
+        .selectAll()
+        .where {
+            val activeFilter: Op<Boolean> = FragrancesTable.isActive eq true
+            val cursorFilter: Op<Boolean> =
+                if (cursor != null) {
+                    FragrancesTable.id less cursor
+                } else {
+                    Op.TRUE
+                }
+            activeFilter and cursorFilter
+        }.orderBy(FragrancesTable.id, SortOrder.DESC)
+        .limit(limit)
+        .toList()
+
 @OptIn(kotlin.time.ExperimentalTime::class)
 private fun buildFragranceDto(
     id: Int,
-    row: org.jetbrains.exposed.v1.core.ResultRow,
+    row: ResultRow,
     viewCountIncrement: Int = 0,
 ): FragranceResponse {
     val notes =
