@@ -23,6 +23,16 @@ case "$CMD" in
   *) exit 0 ;;
 esac
 
+# Deleting a remote branch pushes no code, so there is nothing for the gates to verify. The whole
+# command must be one plain deletion: chained commands, substitutions, mixed refspecs and anything
+# naming main fall through to the gate check.
+REF='[A-Za-z0-9_][A-Za-z0-9._/-]*'
+DELETE_ONLY="^git push ((--delete|-d) $REF|$REF (--delete|-d))( $REF)+\$|^git push $REF( :$REF)+\$"
+NAMES_MAIN='[ :/](main|master)( |$)'
+if [[ "$CMD" =~ $DELETE_ONLY && ! "$CMD" =~ $NAMES_MAIN ]]; then
+  exit 0
+fi
+
 # Escape hatch for genuine emergencies — deliberately noisy and explicit.
 if [[ "$CMD" == *"SCENT_SKIP_GATES=1"* ]]; then
   echo "WARNING: pushing with gates bypassed." >&2
