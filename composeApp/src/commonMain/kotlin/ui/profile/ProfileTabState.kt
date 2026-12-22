@@ -3,7 +3,7 @@ package ui.profile
 import org.scent.project.domain.model.CollectionEntry
 import org.scent.project.domain.model.Review
 import ui.base.UiState
-import ui.components.PostTileUi
+import ui.components.PostTileUiModel
 
 /**
  * Per-tab read-model bundle for [ProfileScreen]'s per-tab ViewModel design. Re-applies the
@@ -14,10 +14,10 @@ import ui.components.PostTileUi
  * visually distinct at the call site.
  */
 data class ProfileTabState(
-    val postsState: UiState<List<PostTileUi>>?,
+    val postsState: UiState<List<PostTileUiModel>>?,
     val collectionState: UiState<List<CollectionEntry>>?,
     val wishlistState: UiState<List<CollectionEntry>>,
     val listingsState: UiState<ProfileListingsUiState>?,
     val reviewsState: UiState<List<Review>>?,
-    val likesState: UiState<List<PostTileUi>>,
+    val likesState: UiState<List<PostTileUiModel>>,
 )

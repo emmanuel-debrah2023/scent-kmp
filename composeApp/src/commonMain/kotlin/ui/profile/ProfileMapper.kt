@@ -2,25 +2,25 @@ package ui.profile
 
 import org.scent.project.domain.model.ContentFormat
 import org.scent.project.domain.model.Post
-import ui.components.PostTileUi
+import ui.components.PostTileUiModel
 
 // Comfortably more than four lines of a three-column tile, and short enough to listen to.
 private const val EXCERPT_MAX_CHARS = 140
 private val whitespace = Regex("\\s+")
 
-internal fun Post.toPostTileUi(): PostTileUi {
+internal fun Post.toPostTileUiModel(): PostTileUiModel {
     val excerpt = textContent.toExcerpt()
     val likes = likeCount.takeIf { it > 0 }?.toString()
     return when (contentFormat) {
         ContentFormat.TEXT ->
-            PostTileUi.Text(
+            PostTileUiModel.Text(
                 id = id,
                 likeCountLabel = likes,
                 accessibilityDescription = tileDescription("Post", excerpt),
                 excerpt = excerpt,
             )
         ContentFormat.PHOTO ->
-            PostTileUi.Media(
+            PostTileUiModel.Media(
                 id = id,
                 likeCountLabel = likes,
                 accessibilityDescription = tileDescription("Photo post", excerpt),
@@ -28,7 +28,7 @@ internal fun Post.toPostTileUi(): PostTileUi {
                 isVideo = false,
             )
         ContentFormat.VIDEO ->
-            PostTileUi.Media(
+            PostTileUiModel.Media(
                 id = id,
                 likeCountLabel = likes,
                 accessibilityDescription = tileDescription("Video post", excerpt),

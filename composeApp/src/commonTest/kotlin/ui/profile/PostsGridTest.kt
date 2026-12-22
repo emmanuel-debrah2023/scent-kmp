@@ -8,7 +8,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.v2.runComposeUiTest
-import ui.components.PostTileUi
+import ui.components.PostTileUiModel
 import ui.theme.ScentTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -19,7 +19,7 @@ import kotlin.test.assertTrue
 abstract class PostsGridTest {
     private val tiles =
         List(5) { index ->
-            PostTileUi.Text(
+            PostTileUiModel.Text(
                 id = "p$index",
                 likeCountLabel = "156",
                 accessibilityDescription = "Post: note $index, 156 likes",

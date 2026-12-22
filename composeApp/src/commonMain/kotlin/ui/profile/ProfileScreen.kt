@@ -83,7 +83,7 @@ import ui.components.BottleItem
 import ui.components.EmptyState
 import ui.components.ListingRowPillStatus
 import ui.components.PostTile
-import ui.components.PostTileUi
+import ui.components.PostTileUiModel
 import ui.components.ProfileListingRow
 import ui.components.ProfileListingRowUiModel
 import ui.components.ReviewCard
@@ -146,7 +146,7 @@ fun ProfileScreen(
             // of this screen's lifetime, so switching away and back doesn't reload it.
             // Resolved here, not inside ProfileLoaded, so that composable stays a pure
             // function of already-loaded state and remains @Preview-safe.
-            var postsState: UiState<List<PostTileUi>>? by remember { mutableStateOf(null) }
+            var postsState: UiState<List<PostTileUiModel>>? by remember { mutableStateOf(null) }
             var collectionState: UiState<List<CollectionEntry>>? by remember { mutableStateOf(null) }
             var reviewsState: UiState<List<Review>>? by remember { mutableStateOf(null) }
             var listingsState: UiState<ProfileListingsUiState>? by remember { mutableStateOf(null) }
@@ -533,6 +533,8 @@ private fun ProfileHeader(
         Row(
             horizontalArrangement = Arrangement.spacedBy(22.dp),
         ) {
+            // TODO(chore/search-profile-accessibility): the row does not reflow, so at large text sizes
+            // "FOLLOWING" is squeezed until it breaks mid-word.
             ProfileStat(count = user.postCount, label = "Posts", onClick = null)
             ProfileStat(count = user.followerCount, label = "Followers", onClick = onNavigateToFollowers)
             ProfileStat(count = user.followingCount, label = "Following", onClick = onNavigateToFollowing)
@@ -1318,7 +1320,7 @@ private fun ReviewsList(reviews: List<Review>) {
 }
 
 // Likes — same grid as Posts
-private fun LazyListScope.likesTabContent(likes: List<PostTileUi>) {
+private fun LazyListScope.likesTabContent(likes: List<PostTileUiModel>) {
     if (likes.isEmpty()) {
         item {
             EmptyState(

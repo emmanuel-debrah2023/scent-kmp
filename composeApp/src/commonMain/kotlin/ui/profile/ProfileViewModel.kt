@@ -14,7 +14,7 @@ import org.scent.project.domain.usecase.GetUserWishlistUseCase
 import org.scent.project.domain.usecase.ToggleFollowUseCase
 import ui.base.BaseViewModel
 import ui.base.UiState
-import ui.components.PostTileUi
+import ui.components.PostTileUiModel
 
 /**
  * Cross-tab profile state: the user (via [UserRepository.getProfileFlow]), follow
@@ -44,8 +44,8 @@ class ProfileViewModel(
     private val _wishlistState = MutableStateFlow<UiState<List<CollectionEntry>>>(UiState.Loading)
     val wishlistState: StateFlow<UiState<List<CollectionEntry>>> = _wishlistState.asStateFlow()
 
-    private val _likesState = MutableStateFlow<UiState<List<PostTileUi>>>(UiState.Loading)
-    val likesState: StateFlow<UiState<List<PostTileUi>>> = _likesState.asStateFlow()
+    private val _likesState = MutableStateFlow<UiState<List<PostTileUiModel>>>(UiState.Loading)
+    val likesState: StateFlow<UiState<List<PostTileUiModel>>> = _likesState.asStateFlow()
 
     init {
         viewModelScope.launch {
@@ -109,7 +109,7 @@ class ProfileViewModel(
         viewModelScope.launch {
             _likesState.value = UiState.Loading
             getUserLikes(userId).handleResult(
-                onSuccess = { posts -> _likesState.value = UiState.Success(posts.map { it.toPostTileUi() }) },
+                onSuccess = { posts -> _likesState.value = UiState.Success(posts.map { it.toPostTileUiModel() }) },
                 onError = { error -> _likesState.value = UiState.Error(error) },
             )
         }

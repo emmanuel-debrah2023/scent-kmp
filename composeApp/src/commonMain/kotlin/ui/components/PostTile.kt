@@ -33,34 +33,10 @@ import ui.theme.ScentThemeExtras
 
 private const val EXCERPT_MAX_LINES = 4
 
-/** What a [PostTile] shows. The caller's mapper picks the variant and formats every string. */
-sealed interface PostTileUi {
-    val id: String
-
-    /** Null hides the count. */
-    val likeCountLabel: String?
-    val accessibilityDescription: String
-
-    data class Text(
-        override val id: String,
-        override val likeCountLabel: String?,
-        override val accessibilityDescription: String,
-        val excerpt: String,
-    ) : PostTileUi
-
-    data class Media(
-        override val id: String,
-        override val likeCountLabel: String?,
-        override val accessibilityDescription: String,
-        val thumbnailUrl: String?,
-        val isVideo: Boolean,
-    ) : PostTileUi
-}
-
 /** Square grid tile for a post, announced as a single node. */
 @Composable
 fun PostTile(
-    tile: PostTileUi,
+    tile: PostTileUiModel,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -72,14 +48,14 @@ fun PostTile(
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
         when (tile) {
-            is PostTileUi.Text -> TextTileContent(tile)
-            is PostTileUi.Media -> MediaTileContent(tile)
+            is PostTileUiModel.Text -> TextTileContent(tile)
+            is PostTileUiModel.Media -> MediaTileContent(tile)
         }
     }
 }
 
 @Composable
-private fun TextTileContent(tile: PostTileUi.Text) {
+private fun TextTileContent(tile: PostTileUiModel.Text) {
     Column(modifier = Modifier.fillMaxSize().padding(ScentThemeExtras.spacing.xs)) {
         // The weight bounds the height, so at large font scales the excerpt loses lines
         // instead of pushing the like count out of the tile.
@@ -96,7 +72,7 @@ private fun TextTileContent(tile: PostTileUi.Text) {
 }
 
 @Composable
-private fun BoxScope.MediaTileContent(tile: PostTileUi.Media) {
+private fun BoxScope.MediaTileContent(tile: PostTileUiModel.Media) {
     if (tile.thumbnailUrl != null) {
         AsyncImage(
             model = tile.thumbnailUrl,
@@ -155,7 +131,7 @@ private fun PostTileTextPreview() {
     ScentTheme {
         PostTile(
             tile =
-                PostTileUi.Text(
+                PostTileUiModel.Text(
                     id = "1",
                     likeCountLabel = "156",
                     accessibilityDescription = "",
@@ -171,7 +147,7 @@ private fun PostTileVideoPreview() {
     ScentTheme {
         PostTile(
             tile =
-                PostTileUi.Media(
+                PostTileUiModel.Media(
                     id = "2",
                     likeCountLabel = "12",
                     accessibilityDescription = "",

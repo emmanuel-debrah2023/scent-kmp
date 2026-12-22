@@ -8,7 +8,7 @@ import kotlinx.coroutines.launch
 import org.scent.project.domain.repository.PostRepository
 import ui.base.BaseViewModel
 import ui.base.UiState
-import ui.components.PostTileUi
+import ui.components.PostTileUiModel
 
 /**
  * Maps [PostRepository.getUserPostsFlow] into [UiState] for the Profile screen's
@@ -23,14 +23,14 @@ class ProfilePostsViewModel(
     private val userId: Int,
     private val postRepository: PostRepository,
 ) : BaseViewModel() {
-    private val _uiState = MutableStateFlow<UiState<List<PostTileUi>>>(UiState.Loading)
-    val uiState: StateFlow<UiState<List<PostTileUi>>> = _uiState.asStateFlow()
+    private val _uiState = MutableStateFlow<UiState<List<PostTileUiModel>>>(UiState.Loading)
+    val uiState: StateFlow<UiState<List<PostTileUiModel>>> = _uiState.asStateFlow()
 
     init {
         viewModelScope.launch {
             postRepository.getUserPostsFlow(userId.toString()).collect { result ->
                 result.handleResult(
-                    onSuccess = { posts -> _uiState.value = UiState.Success(posts.map { it.toPostTileUi() }) },
+                    onSuccess = { posts -> _uiState.value = UiState.Success(posts.map { it.toPostTileUiModel() }) },
                     onError = { error -> _uiState.value = UiState.Error(error) },
                 )
             }
