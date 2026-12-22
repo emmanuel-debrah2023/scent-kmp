@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -69,18 +70,20 @@ import org.scent.project.domain.model.AuthUser
 import org.scent.project.domain.model.CollectionEntry
 import org.scent.project.domain.model.CollectionStatus
 import org.scent.project.domain.model.Listing
-import org.scent.project.domain.model.Post
 import org.scent.project.domain.model.Review
 import org.scent.project.domain.model.User
 import ui.accessibility.accessibleClickable
 import ui.accessibility.accessibleSelectable
 import ui.accessibility.accessibleSelectableGroup
+import ui.accessibility.collectionContainer
+import ui.accessibility.collectionItem
 import ui.accessibility.mergedGroup
 import ui.base.UiState
 import ui.components.BottleItem
 import ui.components.EmptyState
 import ui.components.ListingRowPillStatus
 import ui.components.PostTile
+import ui.components.PostTileUi
 import ui.components.ProfileListingRow
 import ui.components.ProfileListingRowUiModel
 import ui.components.ReviewCard
@@ -88,6 +91,8 @@ import ui.components.ScentConfirmDialog
 import ui.theme.ScentTheme
 import ui.theme.ScentThemeExtras
 import kotlin.math.roundToInt
+
+private const val POST_GRID_COLUMNS = 3
 
 @Composable
 fun ProfileScreen(
@@ -141,7 +146,7 @@ fun ProfileScreen(
             // of this screen's lifetime, so switching away and back doesn't reload it.
             // Resolved here, not inside ProfileLoaded, so that composable stays a pure
             // function of already-loaded state and remains @Preview-safe.
-            var postsState: UiState<List<Post>>? by remember { mutableStateOf(null) }
+            var postsState: UiState<List<PostTileUi>>? by remember { mutableStateOf(null) }
             var collectionState: UiState<List<CollectionEntry>>? by remember { mutableStateOf(null) }
             var reviewsState: UiState<List<Review>>? by remember { mutableStateOf(null) }
             var listingsState: UiState<ProfileListingsUiState>? by remember { mutableStateOf(null) }
@@ -937,7 +942,7 @@ private fun LazyListScope.profileTabContent(
 }
 
 @Composable
-private fun PostsGrid(posts: List<Post>) {
+internal fun PostsGrid(posts: List<PostTileUi>) {
     if (posts.isEmpty()) {
         // TODO(feature/profile-empty-state-post-cta): no create-post flow exists yet to
         // route this to, so the CTA is dropped rather than left as a no-op button.
@@ -950,26 +955,35 @@ private fun PostsGrid(posts: List<Post>) {
         )
         return
     }
-    Column {
-        posts.chunked(3).forEach { row ->
-            PostGridRow(posts = row, modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp))
+    val rows = posts.chunked(POST_GRID_COLUMNS)
+    Column(modifier = Modifier.collectionContainer(rowCount = rows.size, columnCount = POST_GRID_COLUMNS)) {
+        rows.forEachIndexed { rowIndex, row ->
+            PostGridRow(
+                posts = row,
+                rowIndex = rowIndex,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+            )
         }
     }
 }
 
 @Composable
 private fun PostGridRow(
-    posts: List<Post>,
+    posts: List<PostTileUi>,
+    rowIndex: Int,
     modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        posts.forEach { post ->
-            PostTile(post = post, modifier = Modifier.weight(1f))
+        posts.forEachIndexed { columnIndex, post ->
+            PostTile(
+                tile = post,
+                modifier = Modifier.weight(1f).collectionItem(rowIndex = rowIndex, columnIndex = columnIndex),
+            )
         }
-        repeat(3 - posts.size) {
+        repeat(POST_GRID_COLUMNS - posts.size) {
             Box(modifier = Modifier.weight(1f).aspectRatio(1f))
         }
     }
@@ -1304,7 +1318,7 @@ private fun ReviewsList(reviews: List<Review>) {
 }
 
 // Likes — same grid as Posts
-private fun LazyListScope.likesTabContent(likes: List<Post>) {
+private fun LazyListScope.likesTabContent(likes: List<PostTileUi>) {
     if (likes.isEmpty()) {
         item {
             EmptyState(
@@ -1315,9 +1329,12 @@ private fun LazyListScope.likesTabContent(likes: List<Post>) {
         }
         return
     }
-    val rows = likes.chunked(3)
-    items(rows) { row ->
-        PostGridRow(posts = row, modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp))
+    itemsIndexed(likes.chunked(POST_GRID_COLUMNS)) { rowIndex, row ->
+        PostGridRow(
+            posts = row,
+            rowIndex = rowIndex,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+        )
     }
 }
 

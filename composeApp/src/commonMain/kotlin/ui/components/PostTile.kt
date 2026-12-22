@@ -3,6 +3,8 @@ package ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,104 +21,160 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import org.scent.project.domain.model.ContentFormat
-import org.scent.project.domain.model.Post
+import ui.accessibility.clearedDescription
 import ui.theme.ScentTheme
+import ui.theme.ScentThemeExtras
 
+private const val EXCERPT_MAX_LINES = 4
+
+/** What a [PostTile] shows. The caller's mapper picks the variant and formats every string. */
+sealed interface PostTileUi {
+    val id: String
+
+    /** Null hides the count. */
+    val likeCountLabel: String?
+    val accessibilityDescription: String
+
+    data class Text(
+        override val id: String,
+        override val likeCountLabel: String?,
+        override val accessibilityDescription: String,
+        val excerpt: String,
+    ) : PostTileUi
+
+    data class Media(
+        override val id: String,
+        override val likeCountLabel: String?,
+        override val accessibilityDescription: String,
+        val thumbnailUrl: String?,
+        val isVideo: Boolean,
+    ) : PostTileUi
+}
+
+/** Square grid tile for a post, announced as a single node. */
 @Composable
 fun PostTile(
-    post: Post,
+    tile: PostTileUi,
     modifier: Modifier = Modifier,
 ) {
     Box(
         modifier =
             modifier
+                .clearedDescription(tile.accessibilityDescription)
                 .aspectRatio(1f)
                 .clip(RoundedCornerShape(4.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
-        val imageUrl = post.mediaUrls.firstOrNull()
-        if (imageUrl != null) {
-            AsyncImage(
-                model = imageUrl,
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-            )
-        }
-        if (post.contentFormat == ContentFormat.VIDEO) {
-            Icon(
-                imageVector = Icons.Default.PlayArrow,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimary,
-                modifier =
-                    Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(4.dp)
-                        .size(16.dp),
-            )
-        }
-        if (post.likeCount > 0) {
-            Row(
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Favorite,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.size(12.dp),
-                )
-                Text(
-                    text = post.likeCount.toString(),
-                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 10.sp),
-                    color = MaterialTheme.colorScheme.onPrimary,
-                )
-            }
+        when (tile) {
+            is PostTileUi.Text -> TextTileContent(tile)
+            is PostTileUi.Media -> MediaTileContent(tile)
         }
     }
 }
 
-@Preview(showBackground = true)
 @Composable
-private fun PostTileImagePreview() {
+private fun TextTileContent(tile: PostTileUi.Text) {
+    Column(modifier = Modifier.fillMaxSize().padding(ScentThemeExtras.spacing.xs)) {
+        // The weight bounds the height, so at large font scales the excerpt loses lines
+        // instead of pushing the like count out of the tile.
+        Text(
+            text = tile.excerpt,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = EXCERPT_MAX_LINES,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        tile.likeCountLabel?.let { LikeCount(label = it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    }
+}
+
+@Composable
+private fun BoxScope.MediaTileContent(tile: PostTileUi.Media) {
+    if (tile.thumbnailUrl != null) {
+        AsyncImage(
+            model = tile.thumbnailUrl,
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop,
+        )
+    }
+    if (tile.isVideo) {
+        Icon(
+            imageVector = Icons.Default.PlayArrow,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onPrimary,
+            modifier =
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(ScentThemeExtras.spacing.xxs)
+                    .size(ScentThemeExtras.spacing.iconSizeSmall),
+        )
+    }
+    tile.likeCountLabel?.let {
+        LikeCount(
+            label = it,
+            color = MaterialTheme.colorScheme.onPrimary,
+            modifier = Modifier.align(Alignment.BottomStart).padding(ScentThemeExtras.spacing.xxs),
+        )
+    }
+}
+
+@Composable
+private fun LikeCount(
+    label: String,
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(ScentThemeExtras.spacing.xxs),
+    ) {
+        Icon(
+            imageVector = Icons.Default.Favorite,
+            contentDescription = null,
+            tint = color,
+            modifier = Modifier.size(12.dp),
+        )
+        Text(text = label, style = MaterialTheme.typography.labelSmall, color = color)
+    }
+}
+
+@Preview(showBackground = true, widthDp = 120)
+@Composable
+private fun PostTileTextPreview() {
     ScentTheme {
         PostTile(
-            post =
-                Post(
+            tile =
+                PostTileUi.Text(
                     id = "1",
-                    userId = "1",
-                    contentFormat = ContentFormat.PHOTO,
-                    fragranceIds = emptyList(),
-                    likeCount = 12,
-                    createdAt = 0L,
+                    likeCountLabel = "156",
+                    accessibilityDescription = "",
+                    excerpt = "Tested 12 ouds this weekend so you don't have to. Black Iris still wins by a mile.",
                 ),
         )
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, widthDp = 120)
 @Composable
 private fun PostTileVideoPreview() {
     ScentTheme {
         PostTile(
-            post =
-                Post(
+            tile =
+                PostTileUi.Media(
                     id = "2",
-                    userId = "1",
-                    contentFormat = ContentFormat.VIDEO,
-                    fragranceIds = emptyList(),
-                    createdAt = 0L,
+                    likeCountLabel = "12",
+                    accessibilityDescription = "",
+                    thumbnailUrl = null,
+                    isVideo = true,
                 ),
         )
     }

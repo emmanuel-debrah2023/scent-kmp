@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.scent.project.domain.model.AuthUser
 import org.scent.project.domain.model.CollectionEntry
-import org.scent.project.domain.model.Post
 import org.scent.project.domain.model.User
 import org.scent.project.domain.repository.UserRepository
 import org.scent.project.domain.usecase.GetUserLikesUseCase
@@ -15,6 +14,7 @@ import org.scent.project.domain.usecase.GetUserWishlistUseCase
 import org.scent.project.domain.usecase.ToggleFollowUseCase
 import ui.base.BaseViewModel
 import ui.base.UiState
+import ui.components.PostTileUi
 
 /**
  * Cross-tab profile state: the user (via [UserRepository.getProfileFlow]), follow
@@ -44,8 +44,8 @@ class ProfileViewModel(
     private val _wishlistState = MutableStateFlow<UiState<List<CollectionEntry>>>(UiState.Loading)
     val wishlistState: StateFlow<UiState<List<CollectionEntry>>> = _wishlistState.asStateFlow()
 
-    private val _likesState = MutableStateFlow<UiState<List<Post>>>(UiState.Loading)
-    val likesState: StateFlow<UiState<List<Post>>> = _likesState.asStateFlow()
+    private val _likesState = MutableStateFlow<UiState<List<PostTileUi>>>(UiState.Loading)
+    val likesState: StateFlow<UiState<List<PostTileUi>>> = _likesState.asStateFlow()
 
     init {
         viewModelScope.launch {
@@ -109,7 +109,7 @@ class ProfileViewModel(
         viewModelScope.launch {
             _likesState.value = UiState.Loading
             getUserLikes(userId).handleResult(
-                onSuccess = { posts -> _likesState.value = UiState.Success(posts) },
+                onSuccess = { posts -> _likesState.value = UiState.Success(posts.map { it.toPostTileUi() }) },
                 onError = { error -> _likesState.value = UiState.Error(error) },
             )
         }

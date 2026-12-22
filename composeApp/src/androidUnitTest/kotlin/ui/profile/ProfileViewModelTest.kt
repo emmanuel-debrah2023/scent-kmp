@@ -28,6 +28,7 @@ import org.scent.project.domain.util.Result
 import org.scent.project.domain.util.asLeft
 import org.scent.project.domain.util.asRight
 import ui.base.UiState
+import ui.components.PostTileUi
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -175,7 +176,7 @@ class ProfileViewModelTest {
 
             viewModel.likesState.test {
                 val likesState = awaitItem()
-                assertIs<UiState.Success<List<Post>>>(likesState)
+                assertIs<UiState.Success<List<PostTileUi>>>(likesState)
                 assertEquals(listOf("p1"), likesState.data.map { it.id })
             }
         }
@@ -222,7 +223,7 @@ class ProfileViewModelTest {
 
             viewModel.likesState.test {
                 val state = awaitItem()
-                assertIs<UiState.Success<List<Post>>>(state)
+                assertIs<UiState.Success<List<PostTileUi>>>(state)
             }
         }
 

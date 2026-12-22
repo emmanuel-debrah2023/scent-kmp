@@ -17,6 +17,7 @@ import org.scent.project.domain.util.Result
 import org.scent.project.domain.util.asLeft
 import org.scent.project.domain.util.asRight
 import ui.base.UiState
+import ui.components.PostTileUi
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -58,7 +59,7 @@ class ProfilePostsViewModelTest {
             postsFlow.emit(listOf(makePost("p1"), makePost("p2")).asRight())
 
             val state = viewModel.uiState.value
-            assertIs<UiState.Success<List<Post>>>(state)
+            assertIs<UiState.Success<List<PostTileUi>>>(state)
             assertEquals(listOf("p1", "p2"), state.data.map { it.id })
         }
 
