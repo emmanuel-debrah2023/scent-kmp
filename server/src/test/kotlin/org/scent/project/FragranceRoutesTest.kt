@@ -10,8 +10,10 @@ import data.schema.MediaItemsTable
 import data.schema.NoteType
 import data.schema.ReviewsTable
 import data.schema.UsersTable
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.get
+import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
@@ -34,10 +36,12 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.SchemaUtils
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.insertAndGetId
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.jetbrains.exposed.v1.jdbc.update
 import org.mindrot.jbcrypt.BCrypt
 import org.scent.project.data.remote.api.FragranceQueryParams
 import routing.fragranceRoutes
@@ -155,6 +159,144 @@ class FragranceRoutesTest {
             assertEquals(3, all.size)
             assertTrue(filtered.size < all.size)
             assertEquals(listOf("Baccarat Rouge 540"), filtered)
+        }
+
+    @Test
+    fun `GET fragrances search ignores accents in the stored name and in the query`() =
+        testApplication {
+            application {
+                install(ContentNegotiation) { json() }
+                configureTestSecurity()
+                routing { fragranceRoutes() }
+            }
+
+            val userId = seedUser()
+            seedFragrance(userId, "Néroli Portofino", "Tom Ford")
+            seedFragrance(userId, "Neroli Sauvage", "Creed")
+            seedFragrance(userId, "Aventus", "Creed")
+
+            assertEquals(listOf("Neroli Sauvage", "Néroli Portofino"), search("Neroli"))
+            assertEquals(listOf("Neroli Sauvage", "Néroli Portofino"), search("néroli"))
+        }
+
+    @Test
+    fun `GET fragrances search returns no rows and no cursor when nothing matches`() =
+        testApplication {
+            application {
+                install(ContentNegotiation) { json() }
+                configureTestSecurity()
+                routing { fragranceRoutes() }
+            }
+
+            seedFragrance(seedUser(), "Sauvage", "Dior")
+
+            val response = client.get("/api/v1/fragrances") { parameter(FragranceQueryParams.QUERY, "vetiver") }
+            val body = Json.parseToJsonElement(response.bodyAsText()).jsonObject
+
+            assertEquals(0, body["fragrances"]?.jsonArray?.size)
+            assertEquals(JsonNull, body["nextCursor"])
+        }
+
+    @Test
+    fun `GET fragrances search puts an exact name above newer partial matches`() =
+        testApplication {
+            application {
+                install(ContentNegotiation) { json() }
+                configureTestSecurity()
+                routing { fragranceRoutes() }
+            }
+
+            val userId = seedUser()
+            seedFragrance(userId, "Néroli", "Tom Ford")
+            seedFragrance(userId, "Neroli Portofino", "Tom Ford")
+            seedFragrance(userId, "Fleur de Neroli", "Dior")
+
+            assertEquals(listOf("Néroli", "Fleur de Neroli", "Neroli Portofino"), search("neroli"))
+        }
+
+    @Test
+    fun `GET fragrances search matches brand and name typed together and ranks that exact match first`() =
+        testApplication {
+            application {
+                install(ContentNegotiation) { json() }
+                configureTestSecurity()
+                routing { fragranceRoutes() }
+            }
+
+            val userId = seedUser()
+            seedFragrance(userId, "Aventus", "Creed")
+            seedFragrance(userId, "Aventus Cologne", "Creed")
+
+            assertEquals(listOf("Aventus", "Aventus Cologne"), search("  creed   AVENTUS "))
+        }
+
+    @Test
+    fun `GET fragrances search keeps its ranked order across pages`() =
+        testApplication {
+            application {
+                install(ContentNegotiation) { json() }
+                configureTestSecurity()
+                routing { fragranceRoutes() }
+            }
+
+            val userId = seedUser()
+            val exactId = seedFragrance(userId, "Oud", "Dior")
+            seedFragrance(userId, "Oud Wood", "Tom Ford")
+            val newestId = seedFragrance(userId, "Oud Satin", "Kurkdjian")
+
+            assertEquals(listOf("Oud", "Oud Satin"), search("oud", limit = 2))
+            assertEquals(listOf("Oud Wood"), search("oud", limit = 2, cursor = newestId))
+            assertEquals(listOf("Oud Satin", "Oud Wood"), search("oud", cursor = exactId))
+        }
+
+    @Test
+    fun `GET fragrances search returns nothing for a cursor that is not among the matches`() =
+        testApplication {
+            application {
+                install(ContentNegotiation) { json() }
+                configureTestSecurity()
+                routing { fragranceRoutes() }
+            }
+
+            seedFragrance(seedUser(), "Sauvage", "Dior")
+
+            assertEquals(emptyList(), search("sauvage", cursor = 9999))
+        }
+
+    @Test
+    fun `GET fragrances search treats wildcard characters as ordinary text`() =
+        testApplication {
+            application {
+                install(ContentNegotiation) { json() }
+                configureTestSecurity()
+                routing { fragranceRoutes() }
+            }
+
+            val userId = seedUser()
+            seedFragrance(userId, "Sauvage", "Dior")
+            seedFragrance(userId, "100% Love", "S-Perfume")
+
+            assertEquals(listOf("100% Love"), search("%"))
+            assertEquals(emptyList(), search("_"))
+        }
+
+    @Test
+    fun `GET fragrances search leaves out inactive fragrances`() =
+        testApplication {
+            application {
+                install(ContentNegotiation) { json() }
+                configureTestSecurity()
+                routing { fragranceRoutes() }
+            }
+
+            val userId = seedUser()
+            seedFragrance(userId, "Sauvage", "Dior")
+            val inactiveId = seedFragrance(userId, "Sauvage Elixir", "Dior")
+            transaction {
+                FragrancesTable.update({ FragrancesTable.id eq inactiveId }) { it[isActive] = false }
+            }
+
+            assertEquals(listOf("Sauvage"), search("sauvage"))
         }
 
     @Test
@@ -278,8 +420,22 @@ class FragranceRoutesTest {
         }
     }
 
-    private suspend fun ApplicationTestBuilder.fetchNames(path: String): List<String> {
-        val response = client.get(path)
+    private suspend fun ApplicationTestBuilder.search(
+        query: String,
+        limit: Int? = null,
+        cursor: Int? = null,
+    ): List<String> =
+        fetchNames("/api/v1/fragrances") {
+            parameter(FragranceQueryParams.QUERY, query)
+            limit?.let { parameter(FragranceQueryParams.LIMIT, it) }
+            cursor?.let { parameter(FragranceQueryParams.CURSOR, it) }
+        }
+
+    private suspend fun ApplicationTestBuilder.fetchNames(
+        path: String,
+        block: HttpRequestBuilder.() -> Unit = {},
+    ): List<String> {
+        val response = client.get(path, block)
         assertEquals(HttpStatusCode.OK, response.status)
         return Json
             .parseToJsonElement(response.bodyAsText())

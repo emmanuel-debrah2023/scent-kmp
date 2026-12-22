@@ -120,6 +120,8 @@ fun Route.listingRoutes() {
                                 } else {
                                     Op.TRUE
                                 }
+                            // TODO(fix/brand-suggestions-accent-folding): accents must match exactly here;
+                            // see foldForSearch.
                             val brandFilter: Op<Boolean> =
                                 if (brand != null) {
                                     FragrancesTable.brand.lowerCase() eq brand.lowercase()
@@ -173,6 +175,8 @@ fun Route.listingRoutes() {
             )
         }
 
+        // TODO(fix/brand-suggestions-accent-folding): the typeahead below ignores case but not
+        // accents, so "hermes" does not suggest "Hermès"; see foldForSearch.
         get("/brands") {
             // '%' and '_' are LIKE wildcards; a user typing them into a typeahead would
             // otherwise match the whole table. Stripped rather than escaped so we don't
