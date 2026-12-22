@@ -21,6 +21,21 @@ earlier migrations (see **Testing migrations locally** below) and compare it
 with your Exposed table definitions. Exposed defines what the code expects;
 the migration defines what the database is.
 
+**Every new table needs row level security.** Supabase can expose the `public` schema
+through its Data API, so add this line after each `CREATE TABLE`, with no policies:
+
+```sql
+ALTER TABLE public.<table> ENABLE ROW LEVEL SECURITY;
+```
+
+Only Ktor should read these tables, and it connects as their owner, which row level
+security does not restrict. Never use `FORCE`, which would lock Ktor out.
+`DatabaseMigrationTest` fails if a table is missed.
+
+Never alter `flyway_schema_history` in a versioned migration: Flyway holds a lock on it
+from another connection, so startup hangs. `afterMigrate__Protect_flyway_history.sql`
+runs once that lock is released, and covers it there.
+
 ### 3. Name your migration file
 
 Flyway migrations follow a strict naming convention:
