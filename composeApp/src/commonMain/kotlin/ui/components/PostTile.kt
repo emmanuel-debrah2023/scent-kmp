@@ -105,6 +105,8 @@ private fun BoxScope.MediaTileContent(tile: PostTileUi.Media) {
             contentScale = ContentScale.Crop,
         )
     }
+    // TODO(fix/video-post-tile-thumbnail): the white badge and count have no scrim, so they are close to
+    // invisible whenever the thumbnail is missing or pale.
     if (tile.isVideo) {
         Icon(
             imageVector = Icons.Default.PlayArrow,

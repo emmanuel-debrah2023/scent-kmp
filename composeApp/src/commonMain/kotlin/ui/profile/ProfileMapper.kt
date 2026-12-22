@@ -32,6 +32,8 @@ internal fun Post.toPostTileUi(): PostTileUi {
                 id = id,
                 likeCountLabel = likes,
                 accessibilityDescription = tileDescription("Video post", excerpt),
+                // TODO(fix/video-post-tile-thumbnail): this is the video file, which Coil cannot decode, so
+                // the tile stays blank. The server stores a thumbnail URL but does not send it with the post.
                 thumbnailUrl = mediaUrls.firstOrNull(),
                 isVideo = true,
             )
@@ -55,6 +57,10 @@ private fun String.toExcerpt(): String {
     val singleLine = trim().replace(whitespace, " ")
     if (singleLine.length <= EXCERPT_MAX_CHARS) return singleLine
     // One extra character, so a word ending exactly at the limit is kept.
-    val cut = singleLine.take(EXCERPT_MAX_CHARS + 1).substringBeforeLast(' ', singleLine.take(EXCERPT_MAX_CHARS))
+    val cut =
+        singleLine
+            .take(EXCERPT_MAX_CHARS + 1)
+            .substringBeforeLast(' ', missingDelimiterValue = singleLine.take(EXCERPT_MAX_CHARS))
+            .dropLastWhile { it.isHighSurrogate() } // Half an emoji
     return "$cut…"
 }

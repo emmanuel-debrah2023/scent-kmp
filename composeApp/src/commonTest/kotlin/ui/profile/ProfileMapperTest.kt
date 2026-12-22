@@ -123,4 +123,11 @@ class ProfileMapperTest {
 
         assertEquals("a".repeat(140) + "…", tile.excerpt)
     }
+
+    @Test
+    fun `the cut never splits an emoji`() {
+        val tile = assertIs<PostTileUi.Text>(post(textContent = "a".repeat(139) + "🌹".repeat(10)).toPostTileUi())
+
+        assertEquals("a".repeat(139) + "…", tile.excerpt)
+    }
 }

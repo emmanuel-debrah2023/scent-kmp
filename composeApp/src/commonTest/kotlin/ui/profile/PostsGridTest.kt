@@ -27,7 +27,7 @@ abstract class PostsGridTest {
             )
         }
 
-    private fun ComposeUiTest.show() = setContent { ScentTheme { PostsGrid(posts = tiles) } }
+    private fun ComposeUiTest.show() = setContent { ScentTheme { PostsGrid(posts = PostTiles(tiles)) } }
 
     private fun ComposeUiTest.tileNode(index: Int): SemanticsNode =
         onNodeWithContentDescription("Post: note $index, 156 likes").fetchSemanticsNode()

@@ -1,5 +1,14 @@
 package ui.profile
 
+import androidx.compose.runtime.Immutable
+import ui.components.PostTileUi
+
+/** Wraps the tiles so Compose treats them as stable; a bare `List` parameter never is. */
+@Immutable
+internal data class PostTiles(
+    val items: List<PostTileUi>,
+)
+
 enum class ProfileTab(
     val label: String,
 ) {
