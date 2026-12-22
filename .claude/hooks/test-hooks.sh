@@ -79,6 +79,20 @@ echo "block-unverified-push.sh"
 rm -f .claude/.scent-gates.json
 check "blocks push, no record"  block-unverified-push.sh 2 '{"tool_name":"Bash","tool_input":{"command":"git push origin main"}}'
 check "ignores non-push bash"   block-unverified-push.sh 0 '{"tool_name":"Bash","tool_input":{"command":"git status"}}'
+# Deleting a remote branch pushes no code, so it needs no gates. These all run with no gate record.
+push() { printf '{"tool_name":"Bash","tool_input":{"command":"%s"}}' "$1"; }
+check "allows --delete"             block-unverified-push.sh 0 "$(push 'git push origin --delete fix/old')"
+check "allows --delete first"       block-unverified-push.sh 0 "$(push 'git push --delete origin fix/old')"
+check "allows -d, two branches"     block-unverified-push.sh 0 "$(push 'git push -d origin fix/one chore/two')"
+check "allows :branch"              block-unverified-push.sh 0 "$(push 'git push origin :fix/old')"
+check "blocks delete && push"       block-unverified-push.sh 2 "$(push 'git push origin --delete fix/old && git push origin fix/new')"
+check "blocks delete, newline push" block-unverified-push.sh 2 "$(push 'git push origin --delete fix/old\ngit push origin fix/new')"
+check "blocks delete; open PR"      block-unverified-push.sh 2 "$(push 'git push origin --delete fix/old; gh pr create')"
+check "blocks substitution"         block-unverified-push.sh 2 "$(push 'git push origin --delete $(git push origin fix/new)')"
+check "blocks mixed refspecs"       block-unverified-push.sh 2 "$(push 'git push origin :fix/old fix/new')"
+check "blocks src:dst push"         block-unverified-push.sh 2 "$(push 'git push origin HEAD:fix/new')"
+check "blocks deleting main"        block-unverified-push.sh 2 "$(push 'git push origin --delete fix/old main')"
+check "blocks deleting :main ref"   block-unverified-push.sh 2 "$(push 'git push origin :refs/heads/main')"
 printf '{"gate1":"pass","gate2":"pass","gate3":"pass","gate4":"pass","gate5":"pass"}' > .claude/.scent-gates.json
 check "allows push when green"  block-unverified-push.sh 0 '{"tool_name":"Bash","tool_input":{"command":"git push origin main"}}'
 printf '{"gate1":"pass","gate2":"fail","gate3":"pass","gate4":"pass","gate5":"pass"}' > .claude/.scent-gates.json
