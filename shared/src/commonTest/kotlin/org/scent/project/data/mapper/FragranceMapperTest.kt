@@ -4,10 +4,12 @@ import org.scent.project.data.mapper.FragranceMapper.toFragrance
 import org.scent.project.data.remote.dto.FragranceNoteDto
 import org.scent.project.data.remote.dto.FragranceResponse
 import org.scent.project.domain.error.AppError
+import org.scent.project.domain.model.Concentration
 import org.scent.project.domain.model.NoteType
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class FragranceMapperTest {
@@ -52,7 +54,7 @@ class FragranceMapperTest {
         assertEquals(listOf("https://example.com/bleu.jpg"), fragrance.imageUrls)
         assertEquals(120.0, fragrance.price)
         assertEquals(100, fragrance.volume)
-        assertEquals("EAU_DE_PARFUM", fragrance.concentration)
+        assertEquals(Concentration.EAU_DE_PARFUM, fragrance.concentration)
         assertEquals("NEW", fragrance.condition)
         assertEquals(2, fragrance.notes.size)
         assertEquals("Bergamot", fragrance.notes[0].note)
@@ -271,5 +273,26 @@ class FragranceMapperTest {
         validDtos.forEach { dto ->
             assertTrue(dto.toFragrance().isRight, "Expected Right for dto: $dto")
         }
+    }
+
+    // -------------------------------------------------------------------------
+    // Concentration
+    // -------------------------------------------------------------------------
+
+    @Test
+    fun `toFragrance reads the concentration name whatever its case`() {
+        val dto = FragranceResponse(id = 3, name = "N°5", brand = "Chanel", concentration = "eau_de_toilette")
+
+        assertEquals(Concentration.EAU_DE_TOILETTE, dto.toFragrance().getOrNull()?.concentration)
+    }
+
+    @Test
+    fun `toFragrance keeps the fragrance and drops a concentration it does not recognise`() {
+        val dto = FragranceResponse(id = 3, name = "N°5", brand = "Chanel", concentration = "HAIR_OIL")
+
+        val fragrance = dto.toFragrance().getOrNull()
+
+        assertEquals("N°5", fragrance?.name)
+        assertNull(fragrance?.concentration)
     }
 }

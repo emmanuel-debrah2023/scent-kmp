@@ -9,6 +9,7 @@ import org.scent.project.data.remote.dto.CollectionEntryDto
 import org.scent.project.data.remote.dto.FragranceResponse
 import org.scent.project.domain.error.AppError
 import org.scent.project.domain.model.CollectionEntry
+import org.scent.project.domain.model.Concentration
 import org.scent.project.domain.model.FragranceNote
 import org.scent.project.domain.model.NoteType
 import org.scent.project.domain.util.Result
@@ -85,7 +86,7 @@ object CollectionEntryEntityMapper {
             imageUrls = fragrance.imageUrls,
             price = fragrance.price,
             volume = fragrance.volume,
-            concentration = fragrance.concentration,
+            concentration = Concentration.fromString(fragrance.concentration),
             condition = fragrance.condition,
             notes =
                 notes

@@ -11,6 +11,7 @@ import org.scent.project.data.remote.dto.FragranceResponse
 import org.scent.project.data.remote.dto.ListingListResponseDto
 import org.scent.project.data.remote.dto.ListingResponse
 import org.scent.project.domain.error.AppError
+import org.scent.project.domain.model.Concentration
 import org.scent.project.domain.model.CreateListingParams
 import org.scent.project.domain.model.ListingQuery
 import org.scent.project.domain.model.UpdateListingParams
@@ -36,6 +37,7 @@ class ListingRepositoryImplTest {
             id = id,
             name = "Aventus",
             brand = "Creed",
+            concentration = "EAU_DE_PARFUM",
             notes = listOf(FragranceNoteDto(note = "Pineapple", noteType = "TOP")),
         )
 
@@ -344,6 +346,7 @@ class ListingRepositoryImplTest {
                         .fragrance
                 assertEquals("Aventus", fragrance.name)
                 assertEquals("Creed", fragrance.brand)
+                assertEquals(Concentration.EAU_DE_PARFUM, fragrance.concentration)
                 assertEquals(listOf("Pineapple"), fragrance.notes.map { it.note })
                 cancelAndIgnoreRemainingEvents()
             }

@@ -367,7 +367,7 @@ private fun MarketplaceBody(
 
             itemsIndexed(state.listings, key = { _, listing -> listing.id }) { index, listing ->
                 ListingCardWithOffer(
-                    listing = listing,
+                    listing = listing.toListingCardUi(),
                     onClick = { onListingClick(listing.id) },
                     onBuyNow = {},
                     onMakeOffer = {},
