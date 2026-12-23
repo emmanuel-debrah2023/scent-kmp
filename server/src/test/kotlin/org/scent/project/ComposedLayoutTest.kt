@@ -188,6 +188,14 @@ class ComposedLayoutTest {
     }
 
     @Test
+    fun `a component the app could not draw is rejected`() {
+        val rule = "the app could not draw a component"
+
+        assertRejected(rule, questions + Text(text = "No id"))
+        assertRejected(rule, replaced("size", ChoicePicker("size", "Size", DataBinding("/options/size"))))
+    }
+
+    @Test
     fun `an unsound tree is rejected`() {
         assertRejected("duplicate id", questions + Button("go", "Again"))
         assertRejected("no root column", questions.drop(1))
@@ -291,6 +299,18 @@ class ComposedLayoutTest {
                 AgentComposedLayout(
                     NoteVocabulary { AppError.StorageError.ReadFailed().asLeft() },
                     NameVocabulary { emptySet<String>().asRight() },
+                )
+
+            assertEquals(questionScreen, broken.compose(questionScreen, encoded(questions), null))
+        }
+
+    @Test
+    fun `names that cannot be read keep the planner's screen`() =
+        runTest {
+            val broken =
+                AgentComposedLayout(
+                    NoteVocabulary { emptySet<String>().asRight() },
+                    NameVocabulary { AppError.StorageError.ReadFailed().asLeft() },
                 )
 
             assertEquals(questionScreen, broken.compose(questionScreen, encoded(questions), null))
