@@ -356,7 +356,17 @@ class AskLayoutEvalLiveTest {
                         .map { "${it.first}: ${it.second.problem}" }
                 }.groupingBy { it }
                 .eachCount()
-        val times = runs.flatMap { listOf(it.askMs, it.resultsMs) }.sorted()
+        // A run with no results call has no results latency to count.
+        val times =
+            runs
+                .flatMap {
+                    listOfNotNull(
+                        it.askMs,
+                        it.resultsMs.takeIf { _ ->
+                            it.picks.isNotEmpty()
+                        },
+                    )
+                }.sorted()
 
         fun ofRuns(count: (Run) -> Boolean) = "${runs.count(count)}/${runs.size}"
         val checked = case.expected != null

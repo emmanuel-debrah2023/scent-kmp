@@ -12,6 +12,11 @@ class AskLayoutEvalClaimsTest {
     ) = EvalPick(name, has.toList(), price = 50.0)
 
     @Test
+    fun `every expectation still names an eval prompt`() {
+        assertEquals(emptySet(), expectations.keys - askEvalQueries.toSet())
+    }
+
+    @Test
     fun `calling a strong listing light is flagged and calling another light is not`() {
         val strong = reasonClaims("Soft and understated.", pick("Oud Wood", "oud"), notes)
         val mild = reasonClaims("Soft and understated.", pick("Light Blue", "lemon"), notes)

@@ -261,6 +261,8 @@ unchanged by it. It is still one model call per screen, so the daily limits coun
     strong in 4 of 5, and the same prompt without "£50" in none. 35 runs showed one fragrance more than
     once, which the five listings per fragrance in this catalogue make easy.
   - No listing id off the shortlist was returned.
+  - An earlier single pass over the 22 prompts, on a fixed shortlist, is in
+    `docs/evals/ask-layout-composed-haiku-5.5.csv`.
 - **Preference accuracy:** the longer first prompt scored 29 of 50 against the planner prompt's 33 over ten
   queries run five times each (`docs/evals/ask-layout-preference-compare-haiku-5.5.csv`). The gap is one
   query, "what's good under £40?", read as `EXPLORE` instead of no intent, which changes nothing on screen.

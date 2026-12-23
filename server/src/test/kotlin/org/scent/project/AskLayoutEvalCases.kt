@@ -19,7 +19,7 @@ private val floral = anyNote("rose", "jasmine", "iris", "violet", "orange blosso
 private val gourmand = anyNote("vanilla", "chocolate", "caramel", "honey", "tonka bean")
 private val spicy = anyNote("black pepper", "cardamom", "cinnamon", "clove", "ginger", "nutmeg", "saffron")
 
-private val expectations: Map<String, (EvalPick) -> Boolean> =
+internal val expectations: Map<String, (EvalPick) -> Boolean> =
     mapOf(
         "something fresh for summer" to fresh,
         "a birthday present for my mum, she loves roses" to anyNote("rose"),
