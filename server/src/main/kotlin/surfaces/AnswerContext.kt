@@ -1,5 +1,6 @@
 package surfaces
 
+import askback.withoutPersonalDetails
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -27,7 +28,11 @@ object AskPaths {
     const val BUDGET_STEP = "/budget/step"
     const val SUMMARY = "/summary"
     const val RESULTS = "/results"
+    const val QUESTION = "/question"
 }
+
+/** The longest question accepted, from the shopper or carried back by their screen. */
+const val MAX_QUERY_LENGTH = 500
 
 /**
  * Reads the answers a client echoes back in an action's context. The client is untrusted: every value
@@ -47,6 +52,21 @@ object AnswerContext {
                     budgetField(values, priceRange).map { budget -> ScentPreferences(intent, family, budget, size) }
                 }
             }
+        }
+    }
+
+    /**
+     * The shopper's question, carried back by a composed screen. It is the client's to change, so its
+     * length is checked and it is cleaned again. Null when the screen carried none.
+     */
+    fun question(context: JsonObject?): Result<String?> {
+        val raw = context?.get("question")
+        if (raw == null || raw is JsonNull) return null.asRight()
+        val text = (raw as? JsonPrimitive)?.takeIf { it.isString }?.content
+        return if (text == null || text.length > MAX_QUERY_LENGTH) {
+            invalid("question")
+        } else {
+            text.withoutPersonalDetails().ifEmpty { null }.asRight()
         }
     }
 

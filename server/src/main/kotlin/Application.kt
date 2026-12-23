@@ -40,6 +40,7 @@ import routing.listingRoutes
 import routing.mediaRoutes
 import routing.postRoutes
 import routing.userRoutes
+import surfaces.AskLayout
 
 fun main(args: Array<String>) {
     val dotEnv =
@@ -116,6 +117,7 @@ fun Application.configureApp(serverConfig: ServerConfig) {
                 budgetMillis = System.getProperty("ASK_BACK_BUDGET_MS"),
                 userDailyLimit = System.getProperty("ASK_USER_DAILY_LIMIT"),
                 globalDailyLimit = System.getProperty("ASK_GLOBAL_DAILY_LIMIT"),
+                layoutMode = System.getProperty("ASK_LAYOUT_MODE"),
             ),
         )
     }
@@ -126,13 +128,14 @@ fun Application.configureApp(serverConfig: ServerConfig) {
     val agentLlm: AgentLlm = get()
     val askBackAgent: AskBackAgent = get()
     val candidateSource: ListingCandidateSource = get()
+    val askLayout: AskLayout = get()
 
     routing {
         get("/") {
             call.respondText("Scent API is running")
         }
         agentRoutes(agentLlm)
-        askSurfaceRoutes(askBackAgent, candidateSource)
+        askSurfaceRoutes(askBackAgent, candidateSource, layout = askLayout)
         authRoutes(tokens)
         collectionStatusRoutes()
         fragranceRoutes()

@@ -3,6 +3,7 @@ package org.scent.project
 import askback.AskBack
 import askback.AskBackAgent
 import askback.AskBackValidator
+import askback.Explanation
 import askback.FakeAskBackAgent
 import askback.FallbackAskBackAgent
 import askback.RULES_BUTTON
@@ -72,7 +73,7 @@ class AskBackAgentsTest {
                     preferences,
                     candidates,
                 )
-            }.getOrNull().orEmpty()
+            }.getOrNull()?.lines.orEmpty()
 
         val asOutput = WhyOutput(lines.map { WhyLineOutput(it.listingId, it.text) })
         val vocabulary = setOf("cedar", "vanilla", "rose", "oud", "no.5 note")
@@ -100,7 +101,8 @@ class AskBackAgentsTest {
             callerId: Int,
             preferences: ScentPreferences,
             candidates: List<ListingCandidate>,
-        ): Result<List<WhyLine>> = explain.also { calls++ }
+            question: String?,
+        ): Result<Explanation> = explain.map { Explanation(candidates, it) }.also { calls++ }
     }
 
     private val good = AskBack(ScentPreferences(), emptyList(), "primary", "Show")
@@ -131,7 +133,7 @@ class AskBackAgentsTest {
             )
             assertEquals(
                 fallbackWhy,
-                runBlocking { agent.explain(TEST_CALLER_ID, preferences, emptyList()) }.getOrNull(),
+                runBlocking { agent.explain(TEST_CALLER_ID, preferences, emptyList()) }.getOrNull()?.lines,
                 "explain after $error",
             )
         }
@@ -143,7 +145,10 @@ class AskBackAgentsTest {
         val agent = FallbackAskBackAgent(Scripted(good.asRight(), goodWhy.asRight()), fallback)
 
         assertEquals("primary", runBlocking { agent.ask(TEST_CALLER_ID, "q", range) }.getOrNull()?.heading)
-        assertEquals(goodWhy, runBlocking { agent.explain(TEST_CALLER_ID, preferences, emptyList()) }.getOrNull())
+        assertEquals(
+            goodWhy,
+            runBlocking { agent.explain(TEST_CALLER_ID, preferences, emptyList()) }.getOrNull()?.lines,
+        )
         assertEquals(0, fallback.calls)
     }
 
@@ -154,7 +159,7 @@ class AskBackAgentsTest {
                 val agent = decorated(failing(AppError.AgentError.QuotaExceeded(scope)))
 
                 val askBack = runBlocking { agent.ask(TEST_CALLER_ID, "q", range) }.getOrNull()
-                val why = runBlocking { agent.explain(TEST_CALLER_ID, preferences, emptyList()) }.getOrNull()
+                val why = runBlocking { agent.explain(TEST_CALLER_ID, preferences, emptyList()) }.getOrNull()?.lines
 
                 assertEquals("fallback", askBack?.heading)
                 assertEquals(WordedBy.RULES_OVER_LIMIT, askBack?.wordedBy, "ask over $scope")
@@ -169,7 +174,13 @@ class AskBackAgentsTest {
         assertEquals(WordedBy.RULES, runBlocking { agent.ask(TEST_CALLER_ID, "q", range) }.getOrNull()?.wordedBy)
         assertEquals(
             listOf(WordedBy.RULES),
-            runBlocking { agent.explain(TEST_CALLER_ID, preferences, emptyList()) }.getOrNull()?.map { it.wordedBy },
+            runBlocking {
+                agent.explain(
+                    TEST_CALLER_ID,
+                    preferences,
+                    emptyList(),
+                )
+            }.getOrNull()?.lines?.map { it.wordedBy },
         )
     }
 

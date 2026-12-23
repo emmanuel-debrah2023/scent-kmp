@@ -2,6 +2,7 @@ package org.scent.project
 
 import askback.AskBack
 import askback.AskBackAgent
+import askback.Explanation
 import askback.FallbackAskBackAgent
 import askback.WhyLine
 import askback.askBackBudget
@@ -38,10 +39,11 @@ class FallbackBudgetTest {
             callerId: Int,
             preferences: ScentPreferences,
             candidates: List<ListingCandidate>,
-        ): Result<List<WhyLine>> {
+            question: String?,
+        ): Result<Explanation> {
             delay(takes)
             finished = true
-            return listOf(WhyLine(1, label)).asRight()
+            return Explanation(candidates, listOf(WhyLine(1, label))).asRight()
         }
     }
 
@@ -83,6 +85,7 @@ class FallbackBudgetTest {
                 slow
                     .explain(TEST_CALLER_ID, ScentPreferences(), emptyList())
                     .getOrNull()
+                    ?.lines
                     ?.single()
                     ?.text,
             )
@@ -91,6 +94,7 @@ class FallbackBudgetTest {
                 fast
                     .explain(TEST_CALLER_ID, ScentPreferences(), emptyList())
                     .getOrNull()
+                    ?.lines
                     ?.single()
                     ?.text,
             )

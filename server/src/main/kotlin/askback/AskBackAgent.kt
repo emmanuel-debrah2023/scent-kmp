@@ -1,5 +1,6 @@
 package askback
 
+import kotlinx.serialization.json.JsonElement
 import org.scent.project.domain.util.Result
 import preferences.ListingCandidate
 import preferences.PriceRange
@@ -19,6 +20,17 @@ data class AskBack(
     val heading: String,
     val buttonLabel: String,
     val wordedBy: WordedBy = WordedBy.RULES,
+    val components: JsonElement? = null,
+)
+
+/**
+ * The results step: the listings to show, in order, and why. [components] is the model's layout for
+ * them, null when it was not asked for one.
+ */
+data class Explanation(
+    val shown: List<ListingCandidate>,
+    val lines: List<WhyLine>,
+    val components: JsonElement? = null,
 )
 
 /** One reason a listing fits. [wordedBy] means the same as on [AskBack]. */
@@ -44,5 +56,6 @@ interface AskBackAgent {
         callerId: Int,
         preferences: ScentPreferences,
         candidates: List<ListingCandidate>,
-    ): Result<List<WhyLine>>
+        question: String? = null,
+    ): Result<Explanation>
 }

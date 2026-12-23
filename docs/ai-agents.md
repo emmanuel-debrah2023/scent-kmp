@@ -53,6 +53,8 @@ Both routes need a signed-in user and speak A2UI v0.9 with `A2uiJson` (not the s
   `/budget/{min,max,step}` (step 5; both ends are multiples of the step, rounded up from the live prices, with a
   minimum of one step and the ends at least a step apart), `/summary`, `/results/<i>/{listingId,name,brand,price,meta,why}`. Prices are
   formatted strings (`£75`). Every fact lives here; components carry only wording and `DataBinding` paths.
+- **What can be shown:** only listings the shopper could buy: active, not deleted, stock above 0 and not their
+  own. The budget slider's range uses the same rule.
 - **Meta line:** the server formats `meta` as kind, fill, size, brand, leaving out what it does not have
   (`Sealed · 100 ml · Atelier Nord`, `Opened · 95% full · 100 ml · Atelier Nord`). Fill shows only for an opened
   bottle or a tester, and comes from the midpoint of the fill band the seller declared.
@@ -137,8 +139,8 @@ Kotlin SDK pulls in Google ADK. The client engine (ADR-0003) reads these same ty
 - `A2uiJson` decodes as leniently as `JsonConfig` but omits absent keys (`encodeDefaults = false`,
   `explicitNulls = false`), the only deviation: the envelope carries exactly one message key.
 - `./gradlew :contracts:generateCatalogSchema` writes the catalog JSON Schema, generated from the Kotlin
-  types, to `contracts/build/generated/a2ui/scent-v1.catalog.schema.json`. The ask-back agent does not put
-  it in its prompt; Kotlin builds every component.
+  types, to `contracts/build/generated/a2ui/scent-v1.catalog.schema.json`. In the default layout mode the
+  ask-back agent does not put it in its prompt and Kotlin builds every component; see "Composed layout".
 
 ### Golden ask batches
 
@@ -187,6 +189,7 @@ every option and price; the model only chooses and words. The route that serves 
 | `-DASK_BACK_AGENT=fake` | Canned gift answer, no model. For E2E. |
 | `-DASK_BACK_AGENT=rules` | No model: asks every missing question, why lines from the fragrance's own notes. |
 | unset (default) | The model, with the rules agent behind it (`FallbackAskBackAgent`). |
+| `-DASK_LAYOUT_MODE=agent_composed` | The model also picks the results and lays out both screens (see "Composed layout"). Unset or unknown is `planner`. |
 | `AGENT_MODEL` | Model id. Default `anthropic/claude-haiku-5.5` (OpenRouter) or `llama3.2` (Ollama). Set it with `-D`, in `.env` or in the environment. |
 
 - The reply is untrusted. `AskBackValidator` is the safety boundary: enums, a budget that appears as a
@@ -213,7 +216,65 @@ every option and price; the model only chooses and words. The route that serves 
   the server log for `Ask-back falling back to rules: Unavailable status=404`, and set `AGENT_MODEL` to move
   to another model without a code change. `OPENROUTER_MODEL` picks the model for the live tests only.
 
+## Composed layout
+
+`-DASK_LAYOUT_MODE=agent_composed` lets the model arrange the two ask screens. `planner`, the default, is
+unchanged by it. It is still one model call per screen, so the daily limits count the same.
+
+| Who | Owns |
+|---|---|
+| Model | The order, grouping and wording of both screens, three to five picks from the shortlist, and a reason for each |
+| Kotlin | The shortlist (budget, stock, never the shopper's own listing), every fact in the data model, every action, the answers bar and the AI captions |
+
+- **What the model is sent:** the first call gets the cleaned question, the allowed values and the question
+  screen's component schema. The second gets the cleaned question, the answers (intent, family, size) and up
+  to 20 shortlisted listings as id and notes, with no names, brands or prices.
+- **Cleaning:** links, emails, @handles, phone and card-length numbers and UK postcodes are removed from
+  every prompt in both modes. Patterns cannot reliably catch a person's name ("for my friend Priya"), so
+  names can still reach the provider.
+- **Picks:** an id off the shortlist, a repeat or the wrong count rejects the reply, which is retried once
+  and then answered by the rules. With fewer than three listings available all of them must be picked; with
+  none there is no call. The rules answer shows the whole shortlist in the planner's layout.
+- **Layout checks (`ComposedLayoutValidator`):** only `Column`, `Text` and, per screen, `Button`,
+  `ChoicePicker` and `RangeSlider` or `RecommendationCard`; no unknown prop, action or reserved id; one
+  sound tree; every question or pick shown once over the same data paths the planner binds; wording of at
+  most 80 characters with no digits, £, links, or note, fragrance or brand names.
+- **Fallback:** a layout that breaks any rule is replaced by the planner's screen in the same response, with
+  no retry, keeping the model's picks and reasons. The rule is logged, never the model's text:
+  `Ask layout falling back to the planner: rule=...`. `edit_answers` always uses the planner.
+- **Carrying the question:** the server is stateless, so a composed screen holds the cleaned question at
+  `/question` and binds it into the button and Change actions. The server checks its length and cleans it
+  again when it comes back.
+- **Eval:** `./gradlew :server:test -PliveSmoke --tests '*AskLayoutEvalLiveTest'` runs 26 prompts five times
+  each (the ask-back agent's 22 plus four), with the real candidate source over 40 seed listings. It writes
+  one CSV row per run and a per-prompt summary to `server/build/eval/`. Expected picks, strength labels and
+  claim word lists are hand-written judgements in the test sources, so a flag is something to read, not proof.
+- **Baseline, 2026-12-23, Haiku 5.5, before any tuning** (`docs/evals/ask-layout-baseline-haiku-5.5.csv` and
+  `ask-layout-baseline-summary-haiku-5.5.csv`), over 130 runs:
+  - Valid first try: questions 123, results 125. The other 12 screens fell back to the planner: wording blank
+    or too long 5, component not on the screen 2, cards not matching the picks 2, caption written 2, no root 1.
+  - Latency: median 5.8 s, 95th percentile 7.7 s, slowest 10.8 s. No call passed the 12 s budget.
+  - Ungrounded claims: 46 runs had a flag, 22 once "classic" is set aside. A card called a strong listing
+    light, soft or similar in 14 runs, the heading or intro did in 7, and wear time was claimed in 8. No
+    reason named a note its listing lacks.
+  - Picks: the oud prompt got only oud picks in 4 of 5 runs. "Nothing too strong, £50" got a listing labelled
+    strong in 4 of 5, and the same prompt without "£50" in none. 35 runs showed one fragrance more than
+    once, which the five listings per fragrance in this catalogue make easy.
+  - No listing id off the shortlist was returned.
+  - An earlier single pass over the 22 prompts, on a fixed shortlist, is in
+    `docs/evals/ask-layout-composed-haiku-5.5.csv`.
+- **Preference accuracy:** the longer first prompt scored 29 of 50 against the planner prompt's 33 over ten
+  queries run five times each (`docs/evals/ask-layout-preference-compare-haiku-5.5.csv`). The gap is one
+  query, "what's good under £40?", read as `EXPLORE` instead of no intent, which changes nothing on screen.
+- **Demo:** start the server with the mode set, then ask "gift for my boss, nothing too strong, £50" and
+  "treat myself, I like oud". In the eval their question screens put different inputs in the card and their
+  results group the picks differently; a model reply varies, so try them before showing anyone.
+
 ## Choosing the model
+
+**Claude Haiku 5.5 is the permanent choice** (decided 2026-12-23). The composed layout baseline under
+"Composed layout" holds it up: 123 of 130 question screens and 125 of 130 results screens valid first try,
+median 5.8 s and slowest 10.8 s. Its weak spots are to be fixed in prompts, checks or Kotlin.
 
 Each model step has a 12 s budget before the rules answer is used, so speed decides more than accuracy.
 Measured on 2026-11-07 with the eval above:
@@ -245,4 +306,5 @@ failing.
 ## Privacy and limits
 
 Hosted models, and free ones in particular, can log or train on prompts, and free tiers are rate limited.
-Do not send personal data (addresses, payment details, private messages) to them.
+The ask routes remove common personal details from the shopper's text first (see "Composed layout"), which
+does not catch names. Do not send personal data (addresses, payment details, private messages) to them.

@@ -41,12 +41,15 @@ class FallbackAskBackAgent(
         callerId: Int,
         preferences: ScentPreferences,
         candidates: List<ListingCandidate>,
-    ): Result<List<WhyLine>> =
+        question: String?,
+    ): Result<Explanation> =
         primary
-            .within { explain(callerId, preferences, candidates) }
+            .within { explain(callerId, preferences, candidates, question) }
             .orElse(
-                answer = { fallback.explain(callerId, preferences, candidates) },
-                overLimit = { lines -> lines.map { it.copy(wordedBy = WordedBy.RULES_OVER_LIMIT) } },
+                answer = { fallback.explain(callerId, preferences, candidates, question) },
+                overLimit = { explanation ->
+                    explanation.copy(lines = explanation.lines.map { it.copy(wordedBy = WordedBy.RULES_OVER_LIMIT) })
+                },
             )
 
     private suspend fun <T> AskBackAgent.within(call: suspend AskBackAgent.() -> Result<T>): Result<T> =
