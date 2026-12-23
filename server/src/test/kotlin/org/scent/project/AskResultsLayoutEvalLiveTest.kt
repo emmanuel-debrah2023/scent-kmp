@@ -13,9 +13,9 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.decodeFromJsonElement
 import org.junit.Assume.assumeTrue
 import org.scent.project.data.remote.a2ui.A2uiJson
+import org.scent.project.data.remote.a2ui.DataBinding
 import org.scent.project.data.remote.a2ui.JsonPointer
 import org.scent.project.data.remote.a2ui.catalog.ScentComponent
 import org.scent.project.domain.model.ListingKind
@@ -89,9 +89,9 @@ class AskResultsLayoutEvalLiveTest {
             cases.mapIndexed { index, case ->
                 if (index > 0) runBlocking { delay(PACING) }
                 val start = System.nanoTime()
-                val reply = runCatching { runBlocking { client.execute(promptFor(case), model).textContent() } }
+                val reply = replyTo(client, promptFor(case), model)
                 val latencyMs = (System.nanoTime() - start) / NANOS_PER_MS
-                replies.appendLine("## ${index + 1} ${case.query}\n${reply.getOrDefault("no reply")}\n")
+                replies.appendLine("## ${index + 1} ${case.query}\n${reply.text ?: "no reply"}\n")
                 rowFor(index + 1, case, reply, latencyMs, modelId)
             }
 
@@ -111,16 +111,27 @@ class AskResultsLayoutEvalLiveTest {
 
         assertNull(check(encoded(good), data, picks.size).problem)
         assertEquals("cards do not match the picks", check(encoded(good), data, picks.size + 1).problem)
+        val extra =
+            good.map {
+                if (it is ScentComponent.RecommendationCard) {
+                    it.copy(
+                        reasons = DataBinding("/results/9/reasons"),
+                    )
+                } else {
+                    it
+                }
+            }
+        assertEquals("a card binds reasons, which has no data", check(encoded(extra), data, picks.size).problem)
     }
 
     private fun rowFor(
         id: Int,
         case: Case,
-        result: Result<String>,
+        reply: Reply,
         latencyMs: Long,
         model: String,
     ): String {
-        val json = result.getOrNull()?.let(::objectIn)
+        val json = reply.text?.let(::objectIn)
         val lines = json?.let(::whyLines)
         val picked = lines?.mapNotNull { line -> shortlist.firstOrNull { it.listingId == line.listingId } }.orEmpty()
         val checked =
@@ -133,7 +144,7 @@ class AskResultsLayoutEvalLiveTest {
             checked != null && checked.problem == null,
             quoted(
                 if (lines == null) {
-                    result.exceptionOrNull()?.let { failureOf(result) } ?: "picks or reasons rejected"
+                    reply.failure ?: "picks or reasons rejected"
                 } else {
                     checked?.problem.orEmpty()
                 },
@@ -148,8 +159,7 @@ class AskResultsLayoutEvalLiveTest {
     // The same reason rules as production, plus the pick count. The shortlist check is inside toWhyLines.
     private fun whyLines(json: JsonObject): List<WhyLine>? {
         val output = JsonObject(mapOf("lines" to (json["picks"] ?: return null)))
-        return runCatching { lenientJson.decodeFromJsonElement<WhyOutput>(output) }
-            .getOrNull()
+        return decodeReply<WhyOutput>(output)
             ?.let { AskBackValidator.toWhyLines(it, shortlist, vocabulary).getOrNull() }
             ?.takeIf { it.size in PICKS }
     }
@@ -166,13 +176,12 @@ class AskResultsLayoutEvalLiveTest {
         data: JsonElement,
         picks: Int,
     ): String? {
-        val got =
-            components.filterIsInstance<ScentComponent.RecommendationCard>().map {
-                listOf(it.name?.path, it.price?.path, it.why?.path, it.meta?.path)
-            }
+        val cards = components.filterIsInstance<ScentComponent.RecommendationCard>()
+        val got = cards.map { listOf(it.name?.path, it.price?.path, it.why?.path, it.meta?.path) }
         val wanted =
             (0 until picks).map { index -> listOf("name", "price", "why", "meta").map { "/results/$index/$it" } }
         return when {
+            cards.any { it.reasons != null } -> "a card binds reasons, which has no data"
             got.map { it.toString() }.sorted() != wanted.map { it.toString() }.sorted() ->
                 "cards do not match the picks"
             got.flatten().any { JsonPointer.read(data, it.orEmpty()) == null } -> "a path is not in the data model"

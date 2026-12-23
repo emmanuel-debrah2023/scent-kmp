@@ -14,7 +14,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.decodeFromJsonElement
 import org.junit.Assume.assumeTrue
 import org.scent.project.data.remote.a2ui.A2uiJson
 import org.scent.project.data.remote.a2ui.JsonPointer
@@ -74,9 +73,9 @@ class AskLayoutEvalLiveTest {
             cases.mapIndexed { index, case ->
                 if (index > 0) runBlocking { delay(PACING) }
                 val start = System.nanoTime()
-                val reply = runCatching { runBlocking { client.execute(promptFor(case.query), model).textContent() } }
+                val reply = replyTo(client, promptFor(case.query), model)
                 val latencyMs = (System.nanoTime() - start) / NANOS_PER_MS
-                replies.appendLine("## ${index + 1} ${case.query}\n${reply.getOrDefault("no reply")}\n")
+                replies.appendLine("## ${index + 1} ${case.query}\n${reply.text ?: "no reply"}\n")
                 rowFor(index + 1, case, reply, latencyMs, modelId)
             }
 
@@ -106,14 +105,14 @@ class AskLayoutEvalLiveTest {
     private fun rowFor(
         id: Int,
         case: Case,
-        result: Result<String>,
+        reply: Reply,
         latencyMs: Long,
         model: String,
     ): String {
-        val json = result.getOrNull()?.let(::objectIn)
+        val json = reply.text?.let(::objectIn)
         val askBack =
             json
-                ?.let { lenientJson.decodeFromJsonElement<AskBackOutput>(it) }
+                ?.let { decodeReply<AskBackOutput>(it) }
                 ?.let { AskBackValidator.toAskBack(it, case.query, RANGE).getOrNull() }
         val checked = askBack?.let { check(json["components"], it) }
         val preferences = askBack?.preferences
@@ -129,7 +128,7 @@ class AskLayoutEvalLiveTest {
             correct,
             quoted(askBack?.questions?.joinToString(" ") { it.id.name }.orEmpty()),
             checked != null && checked.problem == null,
-            quoted(if (askBack == null) failureOf(result) else checked?.problem.orEmpty()),
+            quoted(if (askBack == null) reply.failure ?: "preferences rejected" else checked?.problem.orEmpty()),
             quoted(checked?.shape.orEmpty()),
             quoted(askBack?.let { shapeOf(plannerComponents(it)) }.orEmpty()),
             latencyMs,

@@ -1,6 +1,11 @@
 package org.scent.project
 
 import ai.koog.http.client.KoogHttpClientException
+import ai.koog.prompt.Prompt
+import ai.koog.prompt.executor.clients.LLMClient
+import ai.koog.prompt.executor.clients.LLMClientException
+import ai.koog.prompt.llm.LLModel
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -17,6 +22,7 @@ import org.scent.project.data.remote.a2ui.schema.catalogSchema
 import org.scent.project.domain.surface.SurfaceMessage
 import org.scent.project.domain.surface.SurfaceNode
 import routing.seedFragrances
+import java.io.IOException
 
 // What both screens of the go or stop check share: the rules planned for ComposedLayoutValidator.
 
@@ -180,10 +186,46 @@ internal fun objectIn(text: String): JsonObject? {
 
 internal fun quoted(text: String) = "\"${text.replace("\"", "\"\"")}\""
 
-// The type and status only: Koog puts the provider's error body in the message.
-internal fun failureOf(result: Result<String>): String {
-    val error = result.exceptionOrNull() ?: return "preferences rejected"
+/** The model's text, or why the provider gave none. */
+internal data class Reply(
+    val text: String?,
+    val failure: String?,
+)
+
+// The same exceptions KoogAskBackAgent maps. The type and status only are kept, because Koog puts the
+// provider's error body in the message.
+internal fun replyTo(
+    client: LLMClient,
+    prompt: Prompt,
+    model: LLModel,
+): Reply =
+    try {
+        Reply(runBlocking { client.execute(prompt, model).textContent() }, null)
+    } catch (e: LLMClientException) {
+        failed(e)
+    } catch (e: KoogHttpClientException) {
+        failed(e)
+    } catch (e: IOException) {
+        failed(e)
+    } catch (e: IllegalArgumentException) {
+        failed(e)
+    } catch (e: IllegalStateException) {
+        failed(e)
+    }
+
+private fun failed(error: Exception): Reply {
     val status =
-        generateSequence(error) { it.cause }.filterIsInstance<KoogHttpClientException>().firstOrNull()?.statusCode
-    return "$PROVIDER_ERROR ${error::class.simpleName} status=$status"
+        generateSequence<Throwable>(error) { it.cause }
+            .filterIsInstance<KoogHttpClientException>()
+            .firstOrNull()
+            ?.statusCode
+    return Reply(null, "$PROVIDER_ERROR ${error::class.simpleName} status=$status")
 }
+
+/** Null when the reply's fields have the wrong types, so one bad reply is a failed row, not a crash. */
+internal inline fun <reified T> decodeReply(json: JsonObject): T? =
+    try {
+        lenientJson.decodeFromJsonElement<T>(json)
+    } catch (ignored: SerializationException) {
+        null
+    }
