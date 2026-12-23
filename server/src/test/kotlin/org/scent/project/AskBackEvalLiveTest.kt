@@ -34,14 +34,14 @@ import kotlin.time.Duration.Companion.seconds
 // ask-back-explain.csv (the results step at 3, 10 and 20 cards). Free models
 // rate limit, so calls are paced and a 429 waits once before the row is recorded as rate limited.
 class AskBackEvalLiveTest {
-    private data class Case(
+    internal data class Case(
         val query: String,
         val intent: Intent?,
         val family: ScentFamily?,
         val budget: Double?,
     )
 
-    private val cases =
+    internal val cases =
         listOf(
             Case("gift for my dad, around £80", Intent.GIFT, null, 80.0),
             Case("something fresh for summer", Intent.FOR_ME, ScentFamily.FRESH, null),
@@ -281,3 +281,6 @@ class AskBackEvalLiveTest {
                 "preferences_correct,invalid_options,questions_asked,valid_first_try,retried,error,latency_ms,model"
     }
 }
+
+/** The prompts both evals run, so their rows line up. */
+internal val askEvalQueries = AskBackEvalLiveTest().cases.map { it.query }
