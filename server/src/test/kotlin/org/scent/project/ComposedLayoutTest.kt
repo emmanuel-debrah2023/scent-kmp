@@ -303,7 +303,13 @@ class ComposedLayoutTest {
 
             assertEquals("a gift", dataOf(composed).getValue("question").jsonPrimitive.content)
             val button = componentsOf(composed).filterIsInstance<Button>().single()
-            assertEquals(DataBinding("/question"), button.action?.event?.context?.get("question"))
+            assertEquals(
+                DataBinding("/question"),
+                button.action
+                    ?.event
+                    ?.context
+                    ?.get("question"),
+            )
         }
 
     @Test
@@ -312,8 +318,20 @@ class ComposedLayoutTest {
             val composed = componentsOf(layout.compose(resultsScreen, encoded(results), "a gift"))
 
             val summary = composed.filterIsInstance<ScentComponent.PreferenceSummary>().single()
-            assertEquals(DataBinding("/question"), summary.action?.event?.context?.get("question"))
+            assertEquals(
+                DataBinding("/question"),
+                summary.action
+                    ?.event
+                    ?.context
+                    ?.get("question"),
+            )
             val card = composed.filterIsInstance<RecommendationCard>().first()
-            assertEquals(setOf("listingId"), card.action?.event?.context?.keys)
+            assertEquals(
+                setOf("listingId"),
+                card.action
+                    ?.event
+                    ?.context
+                    ?.keys,
+            )
         }
 }

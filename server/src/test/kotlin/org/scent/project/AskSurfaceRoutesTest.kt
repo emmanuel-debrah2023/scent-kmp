@@ -4,6 +4,7 @@ import agent.AgentLlm
 import agent.AgentProvider
 import askback.AskBack
 import askback.AskBackAgent
+import askback.Explanation
 import askback.FallbackAskBackAgent
 import askback.KoogAskBackAgent
 import askback.RULES_HEADING
@@ -112,9 +113,10 @@ class AskSurfaceRoutesTest {
             callerId: Int,
             preferences: ScentPreferences,
             candidates: List<ListingCandidate>,
-        ): Result<List<WhyLine>> {
+            question: String?,
+        ): Result<Explanation> {
             callers += callerId
-            return candidates.map { WhyLine(it.listingId, "Has cedar") }.asRight()
+            return Explanation(candidates, candidates.map { WhyLine(it.listingId, "Has cedar") }).asRight()
         }
     }
 
@@ -148,9 +150,10 @@ class AskSurfaceRoutesTest {
             callerId: Int,
             preferences: ScentPreferences,
             candidates: List<ListingCandidate>,
-        ): Result<List<WhyLine>> {
+            question: String?,
+        ): Result<Explanation> {
             calls++
-            return emptyList<WhyLine>().asRight()
+            return Explanation(candidates, emptyList()).asRight()
         }
     }
 

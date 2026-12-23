@@ -1,6 +1,7 @@
 package routing
 
 import askback.AskBackAgent
+import askback.withoutPersonalDetails
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
@@ -29,10 +30,11 @@ import preferences.ListingCandidateSource
 import preferences.ScentPreferences
 import preferences.activeListingPriceRange
 import surfaces.AnswerContext
+import surfaces.AskLayout
 import surfaces.AskSurfaceBuilder
 import surfaces.AskSurfaceId
-
-private const val MAX_QUERY_LENGTH = 500
+import surfaces.MAX_QUERY_LENGTH
+import surfaces.PlannerLayout
 
 /**
  * The ask-back surface. Stateless: POST /ask mints a surface id and returns the first messages, and
@@ -44,16 +46,18 @@ fun Route.askSurfaceRoutes(
     agent: AskBackAgent,
     candidates: ListingCandidateSource,
     newSurfaceId: () -> String = AskSurfaceId::new,
+    layout: AskLayout = PlannerLayout,
 ) {
+    val ask = AskServices(agent, candidates, layout)
     authenticate("auth-jwt") {
         route("/api/v1/surfaces/ask") {
             post {
                 respondBatch(call) {
-                    startSurface(call.requireUserId(), call.receiveText(), agent, candidates, newSurfaceId())
+                    startSurface(call.requireUserId(), call.receiveText(), ask, newSurfaceId())
                 }
             }
             post("/actions") {
-                respondBatch(call) { answerAction(call.requireUserId(), call.receiveText(), agent, candidates) }
+                respondBatch(call) { answerAction(call.requireUserId(), call.receiveText(), ask) }
             }
         }
     }
@@ -73,11 +77,16 @@ private suspend fun respondBatch(
     }
 }
 
+private class AskServices(
+    val agent: AskBackAgent,
+    val candidates: ListingCandidateSource,
+    val layout: AskLayout,
+)
+
 private suspend fun startSurface(
     callerId: Int,
     body: String,
-    agent: AskBackAgent,
-    candidates: ListingCandidateSource,
+    ask: AskServices,
     surfaceId: String,
 ): Result<List<A2uiServerMessage>> {
     val query = decode<AskSurfaceRequest>(body).getOrNull()?.query?.trim()
@@ -86,11 +95,13 @@ private suspend fun startSurface(
         query.length > MAX_QUERY_LENGTH -> invalid("query")
         else ->
             activeListingPriceRange(callerId).flatMap { range ->
-                agent.ask(callerId, query, range).flatMap { askBack ->
+                ask.agent.ask(callerId, query, range).flatMap { askBack ->
+                    val question = query.withoutPersonalDetails()
                     if (askBack.questions.isEmpty()) {
-                        resultsFor(callerId, surfaceId, true, askBack.preferences, agent, candidates)
+                        ask.resultsFor(callerId, surfaceId, true, askBack.preferences, question)
                     } else {
-                        AskSurfaceBuilder.initial(surfaceId, askBack).asRight()
+                        val planned = AskSurfaceBuilder.initial(surfaceId, askBack)
+                        ask.layout.compose(planned, askBack.components, question).asRight()
                     }
                 }
             }
@@ -100,8 +111,7 @@ private suspend fun startSurface(
 private suspend fun answerAction(
     callerId: Int,
     body: String,
-    agent: AskBackAgent,
-    candidates: ListingCandidateSource,
+    ask: AskServices,
 ): Result<List<A2uiServerMessage>> {
     val message = decode<A2uiClientMessage>(body).getOrNull()
     val action = message?.action
@@ -115,41 +125,39 @@ private suspend fun answerAction(
         else ->
             activeListingPriceRange(callerId).flatMap { range ->
                 AnswerContext.parse(action.context, range).flatMap { preferences ->
-                    when (name) {
-                        ScentAction.EDIT_ANSWERS -> AskSurfaceBuilder.edit(surfaceId, preferences, range).asRight()
-                        ScentAction.ANSWER_QUESTIONS ->
-                            resultsFor(
-                                callerId,
-                                surfaceId,
-                                false,
-                                preferences,
-                                agent,
-                                candidates,
-                            )
-                        ScentAction.OPEN_LISTING -> invalid("action")
-                        // TODO(feature/ask-provenance-note-server): retry_ask and rate_reasons are in the
-                        //  allowlist so the app can send them, but nothing answers them yet. Safe while the
-                        //  builder sends no ProvenanceNote, since only a note carries either action.
-                        ScentAction.RETRY_ASK,
-                        ScentAction.RATE_REASONS,
-                        -> invalid("action")
+                    AnswerContext.question(action.context).flatMap { question ->
+                        when (name) {
+                            ScentAction.EDIT_ANSWERS -> {
+                                val planned = AskSurfaceBuilder.edit(surfaceId, preferences, range)
+                                ask.layout.compose(planned, null, question).asRight()
+                            }
+                            ScentAction.ANSWER_QUESTIONS ->
+                                ask.resultsFor(callerId, surfaceId, false, preferences, question)
+                            ScentAction.OPEN_LISTING -> invalid("action")
+                            // TODO(feature/ask-provenance-note-server): retry_ask and rate_reasons are in the
+                            //  allowlist so the app can send them, but nothing answers them yet. Safe while the
+                            //  builder sends no ProvenanceNote, since only a note carries either action.
+                            ScentAction.RETRY_ASK,
+                            ScentAction.RATE_REASONS,
+                            -> invalid("action")
+                        }
                     }
                 }
             }
     }
 }
 
-private suspend fun resultsFor(
+private suspend fun AskServices.resultsFor(
     callerId: Int,
     surfaceId: String,
     create: Boolean,
     preferences: ScentPreferences,
-    agent: AskBackAgent,
-    candidates: ListingCandidateSource,
+    question: String?,
 ): Result<List<A2uiServerMessage>> =
     candidates.find(preferences, callerId).flatMap { found ->
-        agent.explain(callerId, preferences, found).map { why ->
-            AskSurfaceBuilder.results(surfaceId, create, preferences, found, why)
+        agent.explain(callerId, preferences, found, question).map { why ->
+            val planned = AskSurfaceBuilder.results(surfaceId, create, preferences, why.shown, why.lines)
+            layout.compose(planned, why.components, question)
         }
     }
 

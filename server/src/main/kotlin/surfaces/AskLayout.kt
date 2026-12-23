@@ -17,18 +17,6 @@ import preferences.NoteVocabulary
 
 private const val QUESTION_KEY = "question"
 
-/** Who arranges an ask screen. [PLANNER] is Kotlin and the default. */
-enum class LayoutMode {
-    PLANNER,
-    AGENT_COMPOSED,
-    ;
-
-    companion object {
-        /** Blank, unset or unknown is [PLANNER]. */
-        fun from(raw: String?) = entries.firstOrNull { it.name == raw?.trim()?.uppercase() } ?: PLANNER
-    }
-}
-
 /**
  * The last step before an ask screen is sent. [messages] is the planner's finished screen,
  * [components] is what the model wrote for it (null when no model was asked) and [question] is the

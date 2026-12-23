@@ -38,10 +38,8 @@ class RulesAskBackAgent : AskBackAgent {
         callerId: Int,
         preferences: ScentPreferences,
         candidates: List<ListingCandidate>,
-    ): Result<List<WhyLine>> =
-        candidates
-            .map { WhyLine(it.listingId, whyFor(it)) }
-            .asRight()
+        question: String?,
+    ): Result<Explanation> = Explanation(candidates, candidates.map { WhyLine(it.listingId, whyFor(it)) }).asRight()
 
     private fun whyFor(candidate: ListingCandidate): String {
         val notes =
