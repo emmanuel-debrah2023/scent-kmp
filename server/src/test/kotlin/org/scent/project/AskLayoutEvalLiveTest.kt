@@ -1,6 +1,5 @@
 package org.scent.project
 
-import ai.koog.http.client.KoogHttpClientException
 import ai.koog.prompt.Prompt
 import ai.koog.prompt.dsl.prompt
 import ai.koog.prompt.executor.clients.openrouter.OpenRouterLLMClient
@@ -13,32 +12,19 @@ import askback.AskBackValidator
 import askback.WordedBy
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import org.junit.Assume.assumeTrue
-import org.scent.project.data.mapper.A2uiMessageMapper.toSurfaceMessage
-import org.scent.project.data.remote.a2ui.A2UI_VERSION
 import org.scent.project.data.remote.a2ui.A2uiJson
-import org.scent.project.data.remote.a2ui.A2uiServerMessage
 import org.scent.project.data.remote.a2ui.JsonPointer
-import org.scent.project.data.remote.a2ui.UpdateComponents
-import org.scent.project.data.remote.a2ui.catalog.ColumnVariant
 import org.scent.project.data.remote.a2ui.catalog.ScentComponent
-import org.scent.project.data.remote.a2ui.schema.catalogSchema
-import org.scent.project.domain.surface.SurfaceMessage
-import org.scent.project.domain.surface.SurfaceNode
 import preferences.Intent
 import preferences.PreferenceQuestionPlanner
 import preferences.PriceRange
 import preferences.QuestionId
 import preferences.ScentFamily
 import preferences.ScentPreferences
-import routing.seedFragrances
 import surfaces.AskSurfaceBuilder
 import java.io.File
 import kotlin.test.Test
@@ -127,7 +113,7 @@ class AskLayoutEvalLiveTest {
         val json = result.getOrNull()?.let(::objectIn)
         val askBack =
             json
-                ?.let { lenient.decodeFromJsonElement<AskBackOutput>(it) }
+                ?.let { lenientJson.decodeFromJsonElement<AskBackOutput>(it) }
                 ?.let { AskBackValidator.toAskBack(it, case.query, RANGE).getOrNull() }
         val checked = askBack?.let { check(json["components"], it) }
         val preferences = askBack?.preferences
@@ -151,71 +137,10 @@ class AskLayoutEvalLiveTest {
         ).joinToString(",")
     }
 
-    // The type and status only: Koog puts the provider's error body in the message.
-    private fun failureOf(result: Result<String>): String {
-        val error = result.exceptionOrNull() ?: return "preferences rejected"
-        val status =
-            generateSequence(error) { it.cause }.filterIsInstance<KoogHttpClientException>().firstOrNull()?.statusCode
-        return "$PROVIDER_ERROR ${error::class.simpleName} status=$status"
-    }
-
-    private data class Checked(
-        val problem: String?,
-        val shape: String,
-    )
-
-    // The rules planned for ComposedLayoutValidator. The first one broken is the reason.
     private fun check(
         raw: JsonElement?,
         askBack: AskBack,
-    ): Checked {
-        val list = raw as? JsonArray ?: return Checked("no components list", "")
-        val components =
-            try {
-                list.map { strict.decodeFromJsonElement<ScentComponent>(it) }
-            } catch (e: SerializationException) {
-                return Checked("does not fit the catalog: ${e.message?.lineSequence()?.first()}", "")
-            }
-        val problem =
-            catalogProblem(components)
-                ?: treeProblem(components)
-                ?: inputProblem(components, askBack)
-                ?: components.firstNotNullOfOrNull { textProblem(it) }
-        return Checked(problem, shapeOf(components))
-    }
-
-    private fun catalogProblem(components: List<ScentComponent>): String? {
-        val update = UpdateComponents("ask-eval", components)
-        val mapped = A2uiServerMessage(A2UI_VERSION, updateComponents = update).toSurfaceMessage().getOrNull()
-        val nodes = (mapped as? SurfaceMessage.UpdateComponents)?.nodes
-        return when {
-            components.any { it::class.simpleName !in ALLOWED } -> "component not allowed here"
-            components.filterIsInstance<ScentComponent.Button>().any { it.action != null } -> "button has an action"
-            nodes == null || nodes.any { it is SurfaceNode.Unsupported } -> "the app could not draw a component"
-            else -> null
-        }
-    }
-
-    private fun treeProblem(components: List<ScentComponent>): String? {
-        val byId = components.associateBy { it.id }
-        val children = components.filterIsInstance<ScentComponent.Column>().flatMap { it.children.orEmpty() }
-        val reached = mutableSetOf<String>()
-
-        fun visit(id: String) {
-            if (reached.add(id)) (byId[id] as? ScentComponent.Column)?.children?.forEach(::visit)
-        }
-        visit("root")
-        return when {
-            byId.size != components.size -> "duplicate id"
-            byId["root"] !is ScentComponent.Column -> "no root column"
-            children.any { it !in byId } -> "a child id does not exist"
-            children.size != children.toSet().size || "root" in children -> "a component is placed twice"
-            reached.size != components.size -> "a component is not on the screen"
-            components.any { it is ScentComponent.Column && it.children.isNullOrEmpty() } -> "empty column"
-            components.count { it is ScentComponent.Button } != 1 -> "needs exactly one button"
-            else -> null
-        }
-    }
+    ): Checked = checkLayout(raw, ALLOWED, buttons = 1) { inputProblem(it, askBack) }
 
     // Every asked question once, bound exactly as Kotlin's own input for it, over data that exists.
     private fun inputProblem(
@@ -240,58 +165,10 @@ class AskLayoutEvalLiveTest {
             else -> null
         }
 
-    private fun textProblem(component: ScentComponent): String? {
-        val text = wordingOf(component) ?: return null
-        val lower = text.lowercase()
-        val fact = facts.firstOrNull { Regex("(?<![a-z])${Regex.escape(it)}(?![a-z])").containsMatchIn(lower) }
-        return when {
-            text.isBlank() || text.length > MAX_TEXT -> "wording is blank or too long"
-            text.any {
-                it.isDigit() || it == '£'
-            } ||
-                "http" in lower ||
-                "www." in lower -> "wording has a digit or link"
-            fact != null -> "wording names a fact: $fact"
-            component is ScentComponent.Text && component.variant == "caption" -> "caption is Kotlin's"
-            else -> null
-        }
-    }
-
-    private fun wordingOf(component: ScentComponent): String? =
-        when (component) {
-            is ScentComponent.Text -> component.text.orEmpty()
-            is ScentComponent.Button -> component.label.orEmpty()
-            is ScentComponent.ChoicePicker -> component.label.orEmpty()
-            is ScentComponent.RangeSlider -> component.label.orEmpty()
-            else -> null
-        }
-
     private fun plannerComponents(askBack: AskBack): List<ScentComponent> =
         AskSurfaceBuilder
             .initial("ask-eval", askBack.copy(wordedBy = WordedBy.RULES))
             .firstNotNullOf { it.updateComponents?.components }
-
-    // The tree without its wording, so two layouts with different words but one structure compare equal.
-    private fun shapeOf(components: List<ScentComponent>): String {
-        val byId = components.associateBy { it.id }
-
-        fun shape(
-            id: String,
-            ancestors: Set<String>,
-        ): String =
-            when (val node = byId[id]?.takeIf { id !in ancestors }) {
-                is ScentComponent.Column -> {
-                    val name = if (node.variant == ColumnVariant.RAISED) "Card" else "Column"
-                    node.children.orEmpty().joinToString(" ", "$name[", "]") { shape(it, ancestors + id) }
-                }
-                is ScentComponent.Text -> "Text:${node.variant ?: "body"}"
-                is ScentComponent.ChoicePicker -> "Choice:${node.value?.path?.substringAfterLast('/')}"
-                is ScentComponent.RangeSlider -> "Slider:${node.value?.path?.substringAfterLast('/')}"
-                null -> "?"
-                else -> node::class.simpleName.orEmpty()
-            }
-        return shape("root", emptySet())
-    }
 
     private fun promptFor(query: String): Prompt {
         val askable = PreferenceQuestionPlanner.plan(ScentPreferences(), RANGE).map { it.id }
@@ -304,7 +181,7 @@ class AskLayoutEvalLiveTest {
         flat list of components. You are the designer: choose the order, the grouping and any short helper
         text so that the screen suits this shopper, and do not use the same arrangement for everyone.
 
-        Component schema: ${questionSchema()}
+        Component schema: ${layoutSchema(ALLOWED)}
 
         Rules:
         - One Column has the id "root". Every other component has its own id and appears once in the children
@@ -313,44 +190,9 @@ class AskLayoutEvalLiveTest {
         ${askable.joinToString("\n") { "  ${it.name}: ${INPUTS.getValue(it)}" }}
         - Include exactly one Button, with a label and no action.
         - A Text variant is "h2" for a heading or "body" for helper text.
-        - Wording has at most $MAX_TEXT characters and no digits, prices, links, fragrance names, brand names or
+        - Wording has at most $MAX_LAYOUT_TEXT characters and no digits, prices, links, fragrance names, brand names or
           names of notes such as rose or vanilla. This holds even if the shopper used them.
         """.trimIndent()
-
-    // Only what the question screen may use, without the button's action, which Kotlin adds.
-    private fun questionSchema(): String {
-        val schema = catalogSchema()
-        val components =
-            (schema.getValue("components") as JsonObject).filterKeys { it in ALLOWED }.mapValues { (name, value) ->
-                val component = value as JsonObject
-                val properties = component.getValue("properties") as JsonObject
-                if (name ==
-                    "Button"
-                ) {
-                    JsonObject(component + ("properties" to JsonObject(properties - "action")))
-                } else {
-                    value
-                }
-            }
-        val defs = (schema.getValue("\$defs") as JsonObject).filterKeys { it == "DataBinding" }
-        return JsonObject(mapOf("components" to JsonObject(components), "\$defs" to JsonObject(defs))).toString()
-    }
-
-    private fun objectIn(text: String): JsonObject? {
-        val start = text.indexOf('{')
-        val end = text.lastIndexOf('}')
-        if (start < 0 || end <= start) return null
-        return try {
-            lenient.parseToJsonElement(text.substring(start, end + 1)) as? JsonObject
-        } catch (ignored: SerializationException) {
-            null
-        }
-    }
-
-    private fun quoted(text: String) = "\"${text.replace("\"", "\"\"")}\""
-
-    private val facts: Set<String> =
-        seedFragrances.flatMap { it.notes.all + it.name + it.brand }.map { it.trim().lowercase() }.toSet()
 
     private companion object {
         val ALLOWED = setOf("Column", "Text", "Button", "ChoicePicker", "RangeSlider")
@@ -366,19 +208,9 @@ class AskLayoutEvalLiveTest {
             )
         val RANGE = PriceRange(20.0, 200.0)
         val PACING = 3.5.seconds
-        const val MAX_TEXT = 80
-        const val PROVIDER_ERROR = "provider error"
         const val NANOS_PER_MS = 1_000_000
         const val HEADER =
             "id,query,preferences_valid,preferences_correct,questions,layout_valid_first_try,layout_problem," +
                 "components_used,planner_components,latency_ms,model"
-        val lenient =
-            Json {
-                ignoreUnknownKeys = true
-                isLenient = true
-            }
-
-        // Unknown props and wrong types fail, unlike A2uiJson, which has to forgive them.
-        val strict = Json
     }
 }
