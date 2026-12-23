@@ -77,7 +77,7 @@ private suspend fun respondBatch(
     }
 }
 
-private class AskServices(
+private data class AskServices(
     val agent: AskBackAgent,
     val candidates: ListingCandidateSource,
     val layout: AskLayout,
