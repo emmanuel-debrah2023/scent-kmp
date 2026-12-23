@@ -1944,12 +1944,12 @@ one bundle doing both jobs.
 
 ```kotlin
 data class ProfileTabState(
-    val postsState: UiState<List<Post>>?,
+    val postsState: UiState<List<PostTileUiModel>>?,
     val collectionState: UiState<List<CollectionEntry>>?,
     val wishlistState: UiState<List<CollectionEntry>>,
     val listingsState: UiState<ProfileListingsUiState>?,
     val reviewsState: UiState<List<Review>>?,
-    val likesState: UiState<List<Post>>,
+    val likesState: UiState<List<PostTileUiModel>>,
 )
 
 @Composable

@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -69,18 +70,20 @@ import org.scent.project.domain.model.AuthUser
 import org.scent.project.domain.model.CollectionEntry
 import org.scent.project.domain.model.CollectionStatus
 import org.scent.project.domain.model.Listing
-import org.scent.project.domain.model.Post
 import org.scent.project.domain.model.Review
 import org.scent.project.domain.model.User
 import ui.accessibility.accessibleClickable
 import ui.accessibility.accessibleSelectable
 import ui.accessibility.accessibleSelectableGroup
+import ui.accessibility.collectionContainer
+import ui.accessibility.collectionItem
 import ui.accessibility.mergedGroup
 import ui.base.UiState
 import ui.components.BottleItem
 import ui.components.EmptyState
 import ui.components.ListingRowPillStatus
 import ui.components.PostTile
+import ui.components.PostTileUiModel
 import ui.components.ProfileListingRow
 import ui.components.ProfileListingRowUiModel
 import ui.components.ReviewCard
@@ -88,6 +91,8 @@ import ui.components.ScentConfirmDialog
 import ui.theme.ScentTheme
 import ui.theme.ScentThemeExtras
 import kotlin.math.roundToInt
+
+private const val POST_GRID_COLUMNS = 3
 
 @Composable
 fun ProfileScreen(
@@ -141,7 +146,7 @@ fun ProfileScreen(
             // of this screen's lifetime, so switching away and back doesn't reload it.
             // Resolved here, not inside ProfileLoaded, so that composable stays a pure
             // function of already-loaded state and remains @Preview-safe.
-            var postsState: UiState<List<Post>>? by remember { mutableStateOf(null) }
+            var postsState: UiState<List<PostTileUiModel>>? by remember { mutableStateOf(null) }
             var collectionState: UiState<List<CollectionEntry>>? by remember { mutableStateOf(null) }
             var reviewsState: UiState<List<Review>>? by remember { mutableStateOf(null) }
             var listingsState: UiState<ProfileListingsUiState>? by remember { mutableStateOf(null) }
@@ -528,6 +533,8 @@ private fun ProfileHeader(
         Row(
             horizontalArrangement = Arrangement.spacedBy(22.dp),
         ) {
+            // TODO(chore/search-profile-accessibility): the row does not reflow, so at large text sizes
+            // "FOLLOWING" is squeezed until it breaks mid-word.
             ProfileStat(count = user.postCount, label = "Posts", onClick = null)
             ProfileStat(count = user.followerCount, label = "Followers", onClick = onNavigateToFollowers)
             ProfileStat(count = user.followingCount, label = "Following", onClick = onNavigateToFollowing)
@@ -907,7 +914,7 @@ private fun LazyListScope.profileTabContent(
         // and measured up front — a profile with hundreds of posts composes all of them on
         // tab selection. Wishlist and Listings below keep the LazyListScope-extension form
         // that emits items(...); these three need restoring to it.
-        ProfileTab.Posts -> tabState.postsState?.let { tabResult(it) { posts -> item { PostsGrid(posts) } } }
+        ProfileTab.Posts -> tabState.postsState?.let { tabResult(it) { posts -> item { PostsGrid(PostTiles(posts)) } } }
         ProfileTab.Collection ->
             tabState.collectionState?.let {
                 tabResult(it) { entries -> item { CollectionSections(entries, onNavigateToFragrance) } }
@@ -937,8 +944,8 @@ private fun LazyListScope.profileTabContent(
 }
 
 @Composable
-private fun PostsGrid(posts: List<Post>) {
-    if (posts.isEmpty()) {
+internal fun PostsGrid(posts: PostTiles) {
+    if (posts.items.isEmpty()) {
         // TODO(feature/profile-empty-state-post-cta): no create-post flow exists yet to
         // route this to, so the CTA is dropped rather than left as a no-op button.
         EmptyState(
@@ -950,26 +957,35 @@ private fun PostsGrid(posts: List<Post>) {
         )
         return
     }
-    Column {
-        posts.chunked(3).forEach { row ->
-            PostGridRow(posts = row, modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp))
+    val rows = posts.items.chunked(POST_GRID_COLUMNS)
+    Column(modifier = Modifier.collectionContainer(rowCount = rows.size, columnCount = POST_GRID_COLUMNS)) {
+        rows.forEachIndexed { rowIndex, row ->
+            PostGridRow(
+                posts = PostTiles(row),
+                rowIndex = rowIndex,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+            )
         }
     }
 }
 
 @Composable
 private fun PostGridRow(
-    posts: List<Post>,
+    posts: PostTiles,
+    rowIndex: Int,
     modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        posts.forEach { post ->
-            PostTile(post = post, modifier = Modifier.weight(1f))
+        posts.items.forEachIndexed { columnIndex, post ->
+            PostTile(
+                tile = post,
+                modifier = Modifier.weight(1f).collectionItem(rowIndex = rowIndex, columnIndex = columnIndex),
+            )
         }
-        repeat(3 - posts.size) {
+        repeat(POST_GRID_COLUMNS - posts.items.size) {
             Box(modifier = Modifier.weight(1f).aspectRatio(1f))
         }
     }
@@ -1304,7 +1320,7 @@ private fun ReviewsList(reviews: List<Review>) {
 }
 
 // Likes — same grid as Posts
-private fun LazyListScope.likesTabContent(likes: List<Post>) {
+private fun LazyListScope.likesTabContent(likes: List<PostTileUiModel>) {
     if (likes.isEmpty()) {
         item {
             EmptyState(
@@ -1315,9 +1331,15 @@ private fun LazyListScope.likesTabContent(likes: List<Post>) {
         }
         return
     }
-    val rows = likes.chunked(3)
-    items(rows) { row ->
-        PostGridRow(posts = row, modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp))
+    // TODO(fix/profile-tabs-lazy-composition): these rows sit directly in the screen's LazyColumn, so
+    // no node can declare the grid's size with collectionContainer as PostsGrid does. Tiles still
+    // report their position. Posts meets the same question once it is lazy, so settle both together.
+    itemsIndexed(likes.chunked(POST_GRID_COLUMNS)) { rowIndex, row ->
+        PostGridRow(
+            posts = PostTiles(row),
+            rowIndex = rowIndex,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+        )
     }
 }
 
