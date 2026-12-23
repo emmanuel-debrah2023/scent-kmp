@@ -43,8 +43,8 @@ Build the engine ourselves, in `:shared`, over the `:contracts` types:
 - Seven components and a small reducer are cheaper to own than an adapter over an untyped catalog API.
 - The engine is pure Kotlin, so its tests run on JVM and iOS from `commonTest`.
 - We carry the protocol ourselves. Conformance cases from `a2ui-project` are ported (Apache-2.0,
-  attribution kept in the test file) so we notice drift, and a shared golden fixture between server and
-  client is a follow-up.
+  attribution kept in the test file) so we notice drift. The server's real ask batches are golden
+  fixtures in `contracts/src/testFixtures/a2ui/ask`, checked by both the server and `:shared` tests.
 - If `androidx.a2ui` matures and gains multiplatform support, only `ScentSurface` and the mapper change.
 - `SurfaceReducer.apply` returns a `Reduction` (state, whether the batch applied, and notes) instead of a
   `Result`, because a batch can apply while still reporting components it could not show; `setValue` returns `Result`.
