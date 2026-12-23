@@ -239,7 +239,8 @@ class AskResultsLayoutEvalLiveTest {
             Pick the ${PICKS.first} to ${PICKS.last} fragrances below that suit this shopper best, give one reason
             for each, and design the screen that shows them. Return this JSON shape:
             {"picks": [{"listingId": number, "text": "why it suits them, under $MAX_LAYOUT_TEXT characters"}],
-             "components": a flat list of components}
+             "components": [{"component": "Column", "id": "root", "children": [...]}, ...]}
+            "components" is a JSON array, never an object keyed by id.
 
             Component schema: ${layoutSchema(ALLOWED)}
 

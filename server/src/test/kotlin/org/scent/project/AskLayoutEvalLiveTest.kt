@@ -177,7 +177,8 @@ class AskLayoutEvalLiveTest {
     private fun layoutRules(askable: List<QuestionId>): String =
         """
         Add one more key to the same JSON object, "components": the screen that asks your questions, as a
-        flat list of components. You are the designer: choose the order, the grouping and any short helper
+        JSON array, written "components": [{"component": "Column", "id": "root", "children": [...]}, ...], never
+        an object keyed by id. You are the designer: choose the order, the grouping and any short helper
         text so that the screen suits this shopper, and do not use the same arrangement for everyone.
 
         Component schema: ${layoutSchema(ALLOWED)}
