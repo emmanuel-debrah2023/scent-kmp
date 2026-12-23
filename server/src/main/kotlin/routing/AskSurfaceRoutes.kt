@@ -85,7 +85,7 @@ private suspend fun startSurface(
         query.isNullOrEmpty() -> invalid("query")
         query.length > MAX_QUERY_LENGTH -> invalid("query")
         else ->
-            activeListingPriceRange().flatMap { range ->
+            activeListingPriceRange(callerId).flatMap { range ->
                 agent.ask(callerId, query, range).flatMap { askBack ->
                     if (askBack.questions.isEmpty()) {
                         resultsFor(callerId, surfaceId, true, askBack.preferences, agent, candidates)
@@ -113,7 +113,7 @@ private suspend fun answerAction(
         // A client-handled name (open_listing) is never answered here; the app navigates on its own.
         name == null || name.handledOnClient -> invalid("action")
         else ->
-            activeListingPriceRange().flatMap { range ->
+            activeListingPriceRange(callerId).flatMap { range ->
                 AnswerContext.parse(action.context, range).flatMap { preferences ->
                     when (name) {
                         ScentAction.EDIT_ANSWERS -> AskSurfaceBuilder.edit(surfaceId, preferences, range).asRight()
@@ -147,7 +147,7 @@ private suspend fun resultsFor(
     agent: AskBackAgent,
     candidates: ListingCandidateSource,
 ): Result<List<A2uiServerMessage>> =
-    candidates.find(preferences).flatMap { found ->
+    candidates.find(preferences, callerId).flatMap { found ->
         agent.explain(callerId, preferences, found).map { why ->
             AskSurfaceBuilder.results(surfaceId, create, preferences, found, why)
         }

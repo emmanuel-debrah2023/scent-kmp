@@ -53,6 +53,8 @@ Both routes need a signed-in user and speak A2UI v0.9 with `A2uiJson` (not the s
   `/budget/{min,max,step}` (step 5; both ends are multiples of the step, rounded up from the live prices, with a
   minimum of one step and the ends at least a step apart), `/summary`, `/results/<i>/{listingId,name,brand,price,meta,why}`. Prices are
   formatted strings (`£75`). Every fact lives here; components carry only wording and `DataBinding` paths.
+- **What can be shown:** only listings the shopper could buy: active, not deleted, stock above 0 and not their
+  own. The budget slider's range uses the same rule.
 - **Meta line:** the server formats `meta` as kind, fill, size, brand, leaving out what it does not have
   (`Sealed · 100 ml · Atelier Nord`, `Opened · 95% full · 100 ml · Atelier Nord`). Fill shows only for an opened
   bottle or a tester, and comes from the midpoint of the fill band the seller declared.

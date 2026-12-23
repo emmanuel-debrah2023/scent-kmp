@@ -23,13 +23,16 @@ import org.scent.project.domain.util.Result
  * returned, so a narrow family never produces an empty screen on its own.
  */
 class NotesOverlapCandidateSource : ListingCandidateSource {
-    override suspend fun find(preferences: ScentPreferences): Result<List<ListingCandidate>> =
+    override suspend fun find(
+        preferences: ScentPreferences,
+        buyerId: Int,
+    ): Result<List<ListingCandidate>> =
         readFromStorage {
             val listings =
                 ListingsTable
                     .innerJoin(FragrancesTable)
                     .selectAll()
-                    .where { matches(preferences) }
+                    .where { matches(preferences, buyerId) }
                     .toList()
 
             val notesByFragrance = notesFor(listings.map { it[ListingsTable.fragranceId].value }.distinct())
@@ -46,7 +49,10 @@ class NotesOverlapCandidateSource : ListingCandidateSource {
         }
 }
 
-private fun matches(preferences: ScentPreferences): Op<Boolean> {
+private fun matches(
+    preferences: ScentPreferences,
+    buyerId: Int,
+): Op<Boolean> {
     val withinBudget: Op<Boolean> =
         preferences.maxPrice?.let { ListingsTable.price lessEq it.toBigDecimal() } ?: Op.TRUE
     val rightSize: Op<Boolean> =
@@ -55,7 +61,7 @@ private fun matches(preferences: ScentPreferences): Op<Boolean> {
             SizePreference.FULL -> ListingsTable.kind neq ListingKind.DECANT.name
             null -> Op.TRUE
         }
-    return activeListingFilter() and withinBudget and rightSize
+    return buyableListingFilter(buyerId) and withinBudget and rightSize
 }
 
 private fun notesFor(fragranceIds: List<Int>): Map<Int, List<String>> =

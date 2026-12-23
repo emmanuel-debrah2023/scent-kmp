@@ -79,8 +79,14 @@ class AskSurfaceRoutesTest {
     ) : ListingCandidateSource {
         val asked = mutableListOf<ScentPreferences>()
 
-        override suspend fun find(preferences: ScentPreferences): Result<List<ListingCandidate>> {
+        val buyers = mutableListOf<Int>()
+
+        override suspend fun find(
+            preferences: ScentPreferences,
+            buyerId: Int,
+        ): Result<List<ListingCandidate>> {
             asked += preferences
+            buyers += buyerId
             return result
         }
     }
@@ -228,6 +234,16 @@ class AskSurfaceRoutesTest {
         }
 
     // ask
+
+    @Test
+    fun `the signed in user is who listings are searched for`() {
+        val source = Source()
+        withApp(source = source) {
+            client.act(action())
+
+            assertEquals(listOf(shopper), source.buyers)
+        }
+    }
 
     @Test
     fun `ask with nothing known returns the question surface with every option from Kotlin`() =
