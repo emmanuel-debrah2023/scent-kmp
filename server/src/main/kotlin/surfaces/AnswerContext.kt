@@ -27,6 +27,7 @@ object AskPaths {
     const val BUDGET_STEP = "/budget/step"
     const val SUMMARY = "/summary"
     const val RESULTS = "/results"
+    const val QUESTION = "/question"
 }
 
 /**
