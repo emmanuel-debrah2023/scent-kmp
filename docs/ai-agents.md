@@ -245,10 +245,22 @@ unchanged by it. It is still one model call per screen, so the daily limits coun
 - **Carrying the question:** the server is stateless, so a composed screen holds the cleaned question at
   `/question` and binds it into the button and Change actions. The server checks its length and cleans it
   again when it comes back.
-- **Eval:** `./gradlew :server:test -PliveSmoke --tests '*AskLayoutEvalLiveTest'` runs the 22 eval prompts
-  and writes `server/build/eval/ask-layout.csv`. On 2026-12-23 with Haiku 5.5, both screens were valid first
-  try on 22 of 22, the slowest ask took 7.0 s and the slowest results call 9.3 s, and no id off the
-  shortlist was returned (`docs/evals/ask-layout-composed-haiku-5.5.csv`).
+- **Eval:** `./gradlew :server:test -PliveSmoke --tests '*AskLayoutEvalLiveTest'` runs 26 prompts five times
+  each (the ask-back agent's 22 plus four), with the real candidate source over 40 seed listings. It writes
+  one CSV row per run and a per-prompt summary to `server/build/eval/`. Expected picks, strength labels and
+  claim word lists are hand-written judgements in the test sources, so a flag is something to read, not proof.
+- **Baseline, 2026-12-23, Haiku 5.5, before any tuning** (`docs/evals/ask-layout-baseline-haiku-5.5.csv` and
+  `ask-layout-baseline-summary-haiku-5.5.csv`), over 130 runs:
+  - Valid first try: questions 123, results 125. The other 12 screens fell back to the planner: wording blank
+    or too long 5, component not on the screen 2, cards not matching the picks 2, caption written 2, no root 1.
+  - Latency: median 5.8 s, 95th percentile 7.7 s, slowest 10.8 s. No call passed the 12 s budget.
+  - Ungrounded claims: 46 runs had a flag, 22 once "classic" is set aside. A card called a strong listing
+    light, soft or similar in 14 runs, the heading or intro did in 7, and wear time was claimed in 8. No
+    reason named a note its listing lacks.
+  - Picks: the oud prompt got only oud picks in 4 of 5 runs. "Nothing too strong, £50" got a listing labelled
+    strong in 4 of 5, and the same prompt without "£50" in none. 35 runs showed one fragrance more than
+    once, which the five listings per fragrance in this catalogue make easy.
+  - No listing id off the shortlist was returned.
 - **Preference accuracy:** the longer first prompt scored 29 of 50 against the planner prompt's 33 over ten
   queries run five times each (`docs/evals/ask-layout-preference-compare-haiku-5.5.csv`). The gap is one
   query, "what's good under £40?", read as `EXPLORE` instead of no intent, which changes nothing on screen.
