@@ -272,6 +272,10 @@ unchanged by it. It is still one model call per screen, so the daily limits coun
 
 ## Choosing the model
 
+**Claude Haiku 5.5 is the permanent choice** (decided 2026-12-23). The composed layout baseline under
+"Composed layout" holds it up: 123 of 130 question screens and 125 of 130 results screens valid first try,
+median 5.8 s and slowest 10.8 s. Its weak spots are to be fixed in prompts, checks or Kotlin.
+
 Each model step has a 12 s budget before the rules answer is used, so speed decides more than accuracy.
 Measured on 2026-11-07 with the eval above:
 
