@@ -140,6 +140,22 @@ Kotlin SDK pulls in Google ADK. The client engine (ADR-0003) reads these same ty
   types, to `contracts/build/generated/a2ui/scent-v1.catalog.schema.json`. The ask-back agent does not put
   it in its prompt; Kotlin builds every component.
 
+### Golden ask batches
+
+`contracts/src/testFixtures/a2ui/ask` holds the `initial`, `results` and `edit` batches exactly as the server
+sends them, indented for reading. `AskSurfaceGoldenTest` in `:server` fails when `AskSurfaceBuilder` no longer matches
+them, and `AskFlowFixtureTest` in `:shared` runs the client engine over the same files (a Gradle task turns
+them into Kotlin constants, because iOS tests cannot read JVM resources). Never edit them by hand. To
+change the shape on purpose:
+
+```
+./gradlew :server:test -PupdateAskFixtures --tests '*AskSurfaceGoldenTest'
+./gradlew :shared:allTests
+```
+
+Review the JSON diff and commit it with the builder change. If the second command fails, the client does
+not understand the new shape yet.
+
 ## Live smoke test
 
 `OpenRouterLiveSmokeTest` is the one sanctioned exception to "no test hits the network". It is off by

@@ -1,0 +1,108 @@
+{
+  "messages": [
+    {
+      "version": "v0.9",
+      "updateDataModel": {
+        "surfaceId": "ask-123e4567-e89b-42d3-a456-426614174000",
+        "path": "/",
+        "value": {
+          "answers": {
+            "intent": null,
+            "family": "WOODY",
+            "budget": 80.0,
+            "size": null
+          },
+          "summary": [
+            "Woody",
+            "up to £80"
+          ],
+          "results": [
+            {
+              "listingId": 7,
+              "name": "Cedar & Smoke",
+              "brand": "Atelier Nord",
+              "price": "£75",
+              "meta": "Opened · 95% full · 100 ml · Atelier Nord",
+              "why": "Has cedar notes"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "version": "v0.9",
+      "updateComponents": {
+        "surfaceId": "ask-123e4567-e89b-42d3-a456-426614174000",
+        "components": [
+          {
+            "component": "Column",
+            "id": "root",
+            "children": [
+              "summary",
+              "caption",
+              "card_7"
+            ]
+          },
+          {
+            "component": "PreferenceSummary",
+            "id": "summary",
+            "items": {
+              "path": "/summary"
+            },
+            "action": {
+              "event": {
+                "name": "edit_answers",
+                "context": {
+                  "intent": {
+                    "path": "/answers/intent"
+                  },
+                  "family": {
+                    "path": "/answers/family"
+                  },
+                  "budget": {
+                    "path": "/answers/budget"
+                  },
+                  "size": {
+                    "path": "/answers/size"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "Text",
+            "id": "caption",
+            "text": "Reasons written by AI · prices from Scent",
+            "variant": "caption"
+          },
+          {
+            "component": "RecommendationCard",
+            "id": "card_7",
+            "name": {
+              "path": "/results/0/name"
+            },
+            "price": {
+              "path": "/results/0/price"
+            },
+            "why": {
+              "path": "/results/0/why"
+            },
+            "action": {
+              "event": {
+                "name": "open_listing",
+                "context": {
+                  "listingId": {
+                    "path": "/results/0/listingId"
+                  }
+                }
+              }
+            },
+            "meta": {
+              "path": "/results/0/meta"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

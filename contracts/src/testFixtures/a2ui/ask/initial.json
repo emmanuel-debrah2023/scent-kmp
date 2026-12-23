@@ -1,0 +1,168 @@
+{
+  "messages": [
+    {
+      "version": "v0.9",
+      "createSurface": {
+        "surfaceId": "ask-123e4567-e89b-42d3-a456-426614174000",
+        "catalogId": "https://scent.app/a2ui/scent/v1"
+      }
+    },
+    {
+      "version": "v0.9",
+      "updateDataModel": {
+        "surfaceId": "ask-123e4567-e89b-42d3-a456-426614174000",
+        "path": "/",
+        "value": {
+          "answers": {
+            "intent": null,
+            "family": null,
+            "budget": 120.0,
+            "size": null
+          },
+          "options": {
+            "family": [
+              {
+                "value": "FRESH",
+                "label": "Fresh"
+              },
+              {
+                "value": "WOODY",
+                "label": "Woody"
+              },
+              {
+                "value": "SPICY",
+                "label": "Spicy"
+              },
+              {
+                "value": "FLORAL",
+                "label": "Floral"
+              },
+              {
+                "value": "GOURMAND",
+                "label": "Gourmand"
+              }
+            ],
+            "size": [
+              {
+                "value": "FULL",
+                "label": "Full bottle"
+              },
+              {
+                "value": "DECANT",
+                "label": "Decant"
+              }
+            ]
+          },
+          "budget": {
+            "min": 30,
+            "max": 120,
+            "step": 5
+          }
+        }
+      }
+    },
+    {
+      "version": "v0.9",
+      "updateComponents": {
+        "surfaceId": "ask-123e4567-e89b-42d3-a456-426614174000",
+        "components": [
+          {
+            "component": "Column",
+            "id": "root",
+            "children": [
+              "caption",
+              "heading",
+              "questions",
+              "submit"
+            ]
+          },
+          {
+            "component": "Text",
+            "id": "caption",
+            "text": "Question written by AI",
+            "variant": "caption"
+          },
+          {
+            "component": "Text",
+            "id": "heading",
+            "text": "A few quick questions",
+            "variant": "h2"
+          },
+          {
+            "component": "Column",
+            "id": "questions",
+            "children": [
+              "family",
+              "budget",
+              "size"
+            ],
+            "variant": "raised"
+          },
+          {
+            "component": "ChoicePicker",
+            "id": "family",
+            "label": "Scent family",
+            "options": {
+              "path": "/options/family"
+            },
+            "value": {
+              "path": "/answers/family"
+            }
+          },
+          {
+            "component": "RangeSlider",
+            "id": "budget",
+            "label": "Budget",
+            "min": {
+              "path": "/budget/min"
+            },
+            "max": {
+              "path": "/budget/max"
+            },
+            "step": {
+              "path": "/budget/step"
+            },
+            "value": {
+              "path": "/answers/budget"
+            }
+          },
+          {
+            "component": "ChoicePicker",
+            "id": "size",
+            "label": "Bottle size",
+            "options": {
+              "path": "/options/size"
+            },
+            "value": {
+              "path": "/answers/size"
+            }
+          },
+          {
+            "component": "Button",
+            "id": "submit",
+            "label": "Show picks",
+            "action": {
+              "event": {
+                "name": "answer_questions",
+                "context": {
+                  "intent": {
+                    "path": "/answers/intent"
+                  },
+                  "family": {
+                    "path": "/answers/family"
+                  },
+                  "budget": {
+                    "path": "/answers/budget"
+                  },
+                  "size": {
+                    "path": "/answers/size"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

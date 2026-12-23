@@ -164,3 +164,24 @@ tasks.withType<Test> {
         outputs.upToDateWhen { false }
     }
 }
+
+// The golden ask batches that AskSurfaceGoldenTest checks and :shared's client tests read.
+// -PupdateAskFixtures rewrites them from AskSurfaceBuilder (see docs/ai-agents.md).
+val askFixturesDir = rootProject.layout.projectDirectory.dir("contracts/src/testFixtures/a2ui/ask")
+val updateAskFixtures = providers.gradleProperty("updateAskFixtures").isPresent
+
+tasks.withType<Test> {
+    // Relative to the test's working directory (this module), so the build cache works across checkouts.
+    systemProperty("scent.askFixturesDir", askFixturesDir.asFile.relativeTo(projectDir).path)
+    if (updateAskFixtures) {
+        systemProperty("scent.updateAskFixtures", "true")
+        outputs.upToDateWhen { false }
+        outputs.doNotCacheIf("rewrites the golden fixtures in the source tree") { true }
+    } else {
+        // Without this a hand-edited fixture would leave the test up to date and unchecked.
+        inputs
+            .files(fileTree(askFixturesDir))
+            .withPropertyName("askFixtures")
+            .withPathSensitivity(PathSensitivity.RELATIVE)
+    }
+}

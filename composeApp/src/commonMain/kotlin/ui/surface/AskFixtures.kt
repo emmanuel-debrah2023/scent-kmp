@@ -13,12 +13,12 @@ private val ratingContext =
         """"family":{"path":"/answers/family"},"budget":{"path":"/answers/budget"},"size":{"path":"/answers/size"}}"""
 
 /**
- * The two batches the ask route sends, as the server writes them (see `AskSurfaceBuilder`), with the
- * answers filled in as an edit would show them. For previews and tests only; a shared golden fixture
- * between server and client is a follow-up of ADR-0003.
+ * Hand-written versions of the questions and results batches (see `AskSurfaceBuilder`), with the
+ * answers filled in as an edit would show them. For previews and UI tests only: the server's real output
+ * is the golden JSON in `contracts/src/testFixtures/a2ui/ask`, which the client engine is tested against.
  *
- * They already use the ProvenanceNote and reasons shapes that `feature/ask-provenance-note-server` makes
- * the server send.
+ * These stay separate because they already use the ProvenanceNote and reasons shapes that
+ * `feature/ask-provenance-note-server` makes the server send.
  */
 internal object AskFixtures {
     /** createSurface, data model, then the question components. */

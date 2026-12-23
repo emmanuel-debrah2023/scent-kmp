@@ -28,6 +28,33 @@ room {
     schemaDirectory("$projectDir/schemas")
 }
 
+// Turns the golden ask batches (written by :server's AskSurfaceGoldenTest) into Kotlin constants for
+// commonTest. iOS tests have no classpath resources, so reading the files at runtime would be JVM only.
+val generateAskSurfaceFixtures by tasks.registering {
+    val fixtures = rootProject.fileTree("contracts/src/testFixtures/a2ui/ask") { include("*.json") }
+    val outputDir = layout.buildDirectory.dir("generated/askSurfaceFixtures/commonTest/kotlin")
+    inputs.files(fixtures).withPropertyName("fixtures").withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(outputDir)
+    doLast {
+        val constants =
+            fixtures.files.sortedBy { it.name }.joinToString("\n") { file ->
+                val literal =
+                    file
+                        .readText()
+                        .replace("\\", "\\\\")
+                        .replace("\"", "\\\"")
+                        .replace("$", "\\$")
+                        .replace("\n", "\\n")
+                "    const val ${file.nameWithoutExtension.uppercase()} = \"$literal\""
+            }
+        val target = outputDir.get().file("org/scent/project/fixtures/AskSurfaceFixtures.kt").asFile
+        target.parentFile.mkdirs()
+        target.writeText(
+            "package org.scent.project.fixtures\n\ninternal object AskSurfaceFixtures {\n$constants\n}\n",
+        )
+    }
+}
+
 kotlin {
     if (androidEnabled) {
         androidTarget {
@@ -87,6 +114,10 @@ kotlin {
 
         jvmMain.dependencies {
             implementation(libs.ktor.client.cio)
+        }
+
+        commonTest {
+            kotlin.srcDir(generateAskSurfaceFixtures)
         }
 
         commonTest.dependencies {
