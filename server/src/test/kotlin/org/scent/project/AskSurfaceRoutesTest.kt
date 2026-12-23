@@ -32,6 +32,7 @@ import kotlinx.coroutines.delay
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.jetbrains.exposed.v1.jdbc.SchemaUtils
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.scent.project.data.remote.a2ui.A2uiJson
@@ -45,12 +46,16 @@ import org.scent.project.domain.util.asLeft
 import org.scent.project.domain.util.asRight
 import preferences.ListingCandidate
 import preferences.ListingCandidateSource
+import preferences.NameVocabulary
 import preferences.NoteVocabulary
 import preferences.PreferenceQuestionPlanner
 import preferences.PriceRange
 import preferences.ScentFamily
 import preferences.ScentPreferences
 import routing.askSurfaceRoutes
+import surfaces.AgentComposedLayout
+import surfaces.AskLayout
+import surfaces.PlannerLayout
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -174,12 +179,13 @@ class AskSurfaceRoutesTest {
     private fun withApp(
         agent: AskBackAgent = RulesAskBackAgent(),
         source: ListingCandidateSource = Source(),
+        layout: AskLayout = PlannerLayout,
         block: suspend ApplicationTestBuilder.() -> Unit,
     ) = testApplication {
         application {
             install(ContentNegotiation) { json() }
             configureTestSecurity()
-            routing { askSurfaceRoutes(agent, source) }
+            routing { askSurfaceRoutes(agent, source, layout = layout) }
         }
         block()
     }
@@ -226,6 +232,96 @@ class AskSurfaceRoutesTest {
         single {
             it.updateComponents != null
         }.updateComponents?.components.orEmpty()
+
+    // composed layout
+
+    // Records the question each results call was given.
+    private class QuestionAgent(
+        private val ask: AskBack,
+    ) : AskBackAgent {
+        val questions = mutableListOf<String?>()
+
+        override suspend fun ask(
+            callerId: Int,
+            query: String,
+            priceRange: PriceRange?,
+        ): Result<AskBack> = ask.asRight()
+
+        override suspend fun explain(
+            callerId: Int,
+            preferences: ScentPreferences,
+            candidates: List<ListingCandidate>,
+            question: String?,
+        ): Result<Explanation> {
+            questions += question
+            return Explanation(candidates, emptyList()).asRight()
+        }
+    }
+
+    private val composed =
+        AgentComposedLayout(
+            NoteVocabulary { emptySet<String>().asRight() },
+            NameVocabulary { emptySet<String>().asRight() },
+        )
+
+    private fun questionAgent() =
+        QuestionAgent(
+            AskBack(
+                ScentPreferences(),
+                PreferenceQuestionPlanner.plan(ScentPreferences(), PriceRange(30.0, 120.0)),
+                "Hello",
+                "Show picks",
+            ),
+        )
+
+    private fun List<A2uiServerMessage>.question() =
+        firstNotNullOf { it.updateDataModel?.value }.jsonObject["question"]?.jsonPrimitive?.content
+
+    private fun contextWith(question: String) = """{"intent":"GIFT","question":"$question"}"""
+
+    @Test
+    fun `the cleaned question survives ask, edit and answer`() {
+        val agent = questionAgent()
+        withApp(agent = agent, layout = composed) {
+            val asked = batch(client.ask("""{"query":"for dad, me@example.com"}""").bodyAsText()).question()
+            val edit = client.act(action("edit_answers", context = contextWith(asked.orEmpty())))
+            val edited = batch(edit.bodyAsText()).question()
+            val results = batch(client.act(action(context = contextWith(edited.orEmpty()))).bodyAsText())
+
+            assertEquals("for dad,", asked)
+            assertEquals(asked, edited)
+            assertEquals(asked, results.question())
+            assertEquals(listOf<String?>(asked), agent.questions)
+        }
+    }
+
+    @Test
+    fun `a carried question is cleaned again when it comes back`() {
+        val agent = questionAgent()
+        withApp(agent = agent, layout = composed) {
+            client.act(action(context = contextWith("call 07700 900123 now")))
+
+            assertEquals(listOf<String?>("call now"), agent.questions)
+        }
+    }
+
+    @Test
+    fun `a carried question that is too long or not text is refused`() =
+        withApp(layout = composed) {
+            val long = client.act(action(context = contextWith("a".repeat(501))))
+            val number = client.act(action(context = """{"question":7}"""))
+
+            assertEquals(HttpStatusCode.BadRequest, long.status)
+            assertEquals(HttpStatusCode.BadRequest, number.status)
+        }
+
+    @Test
+    fun `the planner layout carries no question`() =
+        withApp(agent = questionAgent()) {
+            val messages = batch(client.ask("""{"query":"for dad"}""").bodyAsText())
+
+            assertNull(messages.question())
+        }
 
     // auth
 
