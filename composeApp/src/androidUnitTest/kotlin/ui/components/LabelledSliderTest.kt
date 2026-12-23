@@ -7,6 +7,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
@@ -32,12 +33,13 @@ class LabelledSliderTest {
 
     private fun show(
         selectedStop: Int = 2,
+        label: String = "Budget",
         onStopSelected: (Int) -> Unit = {},
     ) {
         composeRule.setContent {
             MaterialTheme {
                 LabelledSlider(
-                    label = "Budget",
+                    label = label,
                     valueLabel = "up to £80",
                     startLabel = "£20",
                     endLabel = "£150",
@@ -57,6 +59,14 @@ class LabelledSliderTest {
         composeRule.onNodeWithText("up to £80").assertExists()
         composeRule.onNodeWithText("£20").assertExists()
         composeRule.onNodeWithText("£150").assertExists()
+    }
+
+    // A model written label can be a whole question, unlike the planner's one word.
+    @Test
+    fun `a long label wraps and leaves the value its width`() {
+        show(label = "What budget feels right for this gift? ".repeat(10))
+
+        composeRule.onNodeWithText("up to £80").assertWidthIsAtLeast(8.dp)
     }
 
     @Test
