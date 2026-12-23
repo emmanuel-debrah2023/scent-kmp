@@ -8,6 +8,7 @@ import org.scent.project.data.local.entity.ListingWithFragrance
 import org.scent.project.data.remote.dto.FragranceResponse
 import org.scent.project.data.remote.dto.ListingResponse
 import org.scent.project.domain.error.AppError
+import org.scent.project.domain.model.Concentration
 import org.scent.project.domain.model.FillSource
 import org.scent.project.domain.model.Fragrance
 import org.scent.project.domain.model.FragranceNote
@@ -100,7 +101,7 @@ object ListingEntityMapper {
             imageUrls = fragrance.imageUrls,
             price = fragrance.price,
             volume = fragrance.volume,
-            concentration = fragrance.concentration,
+            concentration = Concentration.fromString(fragrance.concentration),
             condition = fragrance.condition,
             notes =
                 notes

@@ -19,12 +19,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.scent.project.domain.model.Fragrance
-import org.scent.project.domain.model.Listing
 import ui.testing.composeHostActivityRule
 import kotlin.test.assertEquals
 
-// The description is hardcoded: listingContentDescription is private to ListingCard.kt.
 private const val DESCRIPTION =
     "Aventus by Creed, NEW condition, £285, or offer, sold by scent_seed_seller, fill not stated"
 
@@ -32,17 +29,24 @@ private const val FIRM_DESCRIPTION =
     "Aventus by Creed, NEW condition, £285, firm price, sold by scent_seed_seller, fill not stated"
 
 private val testListing =
-    Listing(
-        id = 1,
-        fragrance = Fragrance(id = 1, name = "Aventus", brand = "Creed"),
-        sellerId = 1,
-        sellerUsername = "scent_seed_seller",
-        price = 285.0,
-        condition = "NEW",
-        isNegotiable = true,
+    ListingCardUi(
+        imageUrl = null,
+        brand = "CREED",
+        name = "Aventus",
+        sizeAndConcentration = null,
+        priceText = "£285",
+        termsText = "or offer",
+        stockText = null,
+        conditionText = "NEW",
+        sellerName = "scent_seed_seller",
+        ratingText = null,
+        canMakeOffer = true,
+        toggleActiveLabel = "Unlist",
+        contentDescription = DESCRIPTION,
     )
 
-private val firmListing = testListing.copy(isNegotiable = false)
+private val firmListing =
+    testListing.copy(termsText = "firm", canMakeOffer = false, contentDescription = FIRM_DESCRIPTION)
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = Application::class)
@@ -217,7 +221,7 @@ class ListingCardSemanticsTest {
     private var buyNows = 0
     private var makeOffers = 0
 
-    private fun setOfferCard(listing: Listing) {
+    private fun setOfferCard(listing: ListingCardUi) {
         composeRule.setContent {
             MaterialTheme {
                 ListingCardWithOffer(

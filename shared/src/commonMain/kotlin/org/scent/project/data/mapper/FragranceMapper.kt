@@ -3,6 +3,7 @@ package org.scent.project.data.mapper
 import org.scent.project.data.remote.dto.FragranceNoteDto
 import org.scent.project.data.remote.dto.FragranceResponse
 import org.scent.project.domain.error.AppError
+import org.scent.project.domain.model.Concentration
 import org.scent.project.domain.model.Fragrance
 import org.scent.project.domain.model.FragranceNote
 import org.scent.project.domain.model.NoteType
@@ -32,7 +33,7 @@ object FragranceMapper {
             imageUrls = imageUrls?.filterNotNull() ?: emptyList(),
             price = price ?: 0.0,
             volume = volume,
-            concentration = concentration,
+            concentration = Concentration.fromString(concentration),
             condition = condition ?: "NEW",
             notes = notes?.mapNotNull { it.toFragranceNote() } ?: emptyList(),
             rating = rating ?: 0f,

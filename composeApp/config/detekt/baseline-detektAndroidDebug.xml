@@ -60,7 +60,6 @@
     <ID>LongMethod:HomeFullBleedScreen.kt$@Composable private fun CommunityPostCard( item: CommunityFeedItem.Video, onOpenVideo: () -&gt; Unit, )</ID>
     <ID>LongMethod:HomeFullBleedScreen.kt$@Composable private fun PhotoPostCard(item: CommunityFeedItem.Photo)</ID>
     <ID>LongMethod:HomeFullBleedScreen.kt$@Composable private fun TextPostCard(item: CommunityFeedItem.Text)</ID>
-    <ID>LongMethod:ListingCard.kt$@Composable private fun ListingCardScaffold( listing: Listing, onClick: () -&gt; Unit, modifier: Modifier = Modifier, customActions: List&lt;CustomAccessibilityAction&gt; = emptyList(), footer: (@Composable () -&gt; Unit)? = null, )</ID>
     <ID>LongMethod:ListingPhotoGrid.kt$@Composable private fun ListingPhotoTile( photo: ListingPhoto, index: Int, count: Int, onRemove: () -&gt; Unit, onMoveLeft: () -&gt; Unit, onMoveRight: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:LoginScreen.kt$@Composable fun LoginScreen( onSignInClick: (String, String) -&gt; Unit, onNavigateToRegister: () -&gt; Unit, isLoading: Boolean = false, errorMessage: String? = null, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:MarketplaceFilterSheet.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun MarketplaceFilterSheet( currentFilters: List&lt;ActiveFilter&gt;, onApply: (List&lt;ActiveFilter&gt;) -&gt; Unit, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, initialFocus: FilterCategory? = null, brandSuggestions: UiState&lt;List&lt;String&gt;&gt; = UiState.Idle, onBrandQueryChange: (String) -&gt; Unit = {}, onBrandSuggestionAccepted: (String) -&gt; Unit = {}, onBrandSuggestionRetry: () -&gt; Unit = {}, )</ID>
@@ -82,7 +81,6 @@
     <ID>LongParameterList:ProfileScreen.kt$( user: User, isOwnProfile: Boolean, isFollowing: Boolean, onToggleFollow: () -&gt; Unit, onEditProfile: () -&gt; Unit, onSettings: () -&gt; Unit, onNavigateToFollowers: () -&gt; Unit, onNavigateToFollowing: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>MagicNumber:CountFormat.kt$1000</ID>
     <ID>MagicNumber:HomeFragrancesMapper.kt$10</ID>
-    <ID>MagicNumber:ListingCard.kt$10</ID>
     <ID>MagicNumber:MarketplaceScreen.kt$0.55f</ID>
     <ID>MagicNumber:PostCard.kt$16f</ID>
     <ID>MagicNumber:PostCard.kt$9f</ID>
