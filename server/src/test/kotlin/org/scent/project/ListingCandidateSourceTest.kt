@@ -68,6 +68,15 @@ class ListingCandidateSourceTest {
     private fun List<ListingCandidate>.ids() = map { it.listingId }
 
     @Test
+    fun `a candidate carries its notes by position`() {
+        listing(price = 50.0, notes = listOf("cedar", "rose"))
+
+        val found = find(ScentPreferences()).single()
+
+        assertEquals(mapOf(NoteType.TOP to listOf("cedar", "rose")), found.notePyramid)
+    }
+
+    @Test
     fun `a candidate carries its listing's bottle size and remaining amount`() {
         seedListing(
             sellerId,

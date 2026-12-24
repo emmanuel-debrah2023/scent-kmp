@@ -194,7 +194,8 @@ every option and price; the model only chooses and words. The route that serves 
 
 - The reply is untrusted. `AskBackValidator` is the safety boundary: enums, a budget that appears as a
   number in the query, question ids from the planner, no digits, £ or links in any model-written text,
-  and why lines may only name notes the fragrance has. A broken rule triggers one retry, then rules.
+  and why lines may only name notes the fragrance has and claim nothing the catalogue cannot support (see
+  "Claim grounding"). A broken rule triggers one retry, then rules.
 - Each model call first counts against the daily limits ("Daily limits" above).
 - Provider failures (429, 403, timeout, not configured) come back as `AppError.AgentError`, never
   thrown, are never retried, and fall back to the rules answer. Only the error type and status are
@@ -215,6 +216,27 @@ every option and price; the model only chooses and words. The route that serves 
   are retired without notice. `/api/v1/agent/health` never calls the model and still says `configured`. Check
   the server log for `Ask-back falling back to rules: Unavailable status=404`, and set `AGENT_MODEL` to move
   to another model without a code change. `OPENROUTER_MODEL` picks the model for the live tests only.
+
+## Claim grounding
+
+Both layout modes send the model a fact sheet per listing (`factSheet`) built from the catalogue only: notes by
+top, middle and base, the families those notes belong to, and sealed, opened, tester or decant with the fill in
+words. No name, brand, price or strength, and no number but the listing id.
+
+`ClaimRules` is the one place for the words a reason may not use:
+
+| Claim | Rule |
+|---|---|
+| Strength (light, soft, strong, bold and so on) | Always refused: no fragrance stores a strength (`feature/fragrance-strength-metric`) |
+| Wear time (long-lasting, all day, projection) | Always refused |
+| Popularity (popular, classic, best-selling) | Always refused |
+| A family word (fresh, woody, floral) | Only with a note in that family |
+
+The listing's own name, brand and notes are ignored, so "Light Blue" is not a claim. A refused reason costs one
+retry, which names the rule and our word for it, then the rules answer. In the composed layout the results
+headings and helper text may not use the first three either; a heading that does drops only the layout to the
+planner's. The question screen is not checked, because it describes no listing. The lists cannot catch every
+synonym, so read the eval's reasons as well as its flags.
 
 ## Composed layout
 
@@ -251,8 +273,8 @@ unchanged by it. It is still one model call per screen, so the daily limits coun
   again when it comes back.
 - **Eval:** `./gradlew :server:test -PliveSmoke --tests '*AskLayoutEvalLiveTest'` runs 26 prompts five times
   each (the ask-back agent's 22 plus four), with the real candidate source over 40 seed listings. It writes
-  one CSV row per run and a per-prompt summary to `server/build/eval/`. Expected picks, strength labels and
-  claim word lists are hand-written judgements in the test sources, so a flag is something to read, not proof.
+  one CSV row per run and a per-prompt summary to `server/build/eval/`. Expected picks are hand-written
+  and the claim flags use `ClaimRules`' own lists, so a clean run is not proof: read the reasons too.
 - **Baseline, 2026-12-23, Haiku 5.5, before any tuning** (`docs/evals/ask-layout-baseline-haiku-5.5.csv` and
   `ask-layout-baseline-summary-haiku-5.5.csv`), over 130 runs:
   - Valid first try: questions 123, results 125. The other 12 screens fell back to the planner: wording blank
@@ -267,6 +289,20 @@ unchanged by it. It is still one model call per screen, so the daily limits coun
   - No listing id off the shortlist was returned.
   - An earlier single pass over the 22 prompts, on a fixed shortlist, is in
     `docs/evals/ask-layout-composed-haiku-5.5.csv`.
+- **After claim grounding, 2026-12-24** (`docs/evals/ask-layout-grounded-haiku-5.5.csv` and its summary), over
+  130 runs, against a control run of the same day without grounding:
+  - Valid first try: questions 126, results 125 (control 122 and 124). Two results layouts fell back: one
+    named a note, one claimed "gentle".
+  - No run had a claim flag. The flags use `ClaimRules`' lists and skip the family-word rule, so this says
+    nothing about synonyms or families (comparatives such as "lighter" joined the lists after the run); reading
+    the boss and oud reasons found "office-friendly" used for strong listings, which implies they are mild.
+    Banning words does not change the picks, which need a stored strength.
+  - Three results calls needed a retry and took 14 to 16 s, past the 12 s budget, so the app would have shown
+    the rules answer. The control had none.
+  - Reasons repeat the bottle ("sealed", "decant") in 30 runs, although the prompt says not to. The control,
+    which sends no bottle, had none.
+  - A first version without an explicit heading limit in the results prompt had only 112 results screens valid
+    first try.
 - **Preference accuracy:** the longer first prompt scored 29 of 50 against the planner prompt's 33 over ten
   queries run five times each (`docs/evals/ask-layout-preference-compare-haiku-5.5.csv`). The gap is one
   query, "what's good under £40?", read as `EXPLORE` instead of no intent, which changes nothing on screen.

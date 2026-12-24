@@ -38,6 +38,7 @@ import surfaces.ComposedLayoutValidator
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 class ComposedLayoutTest {
@@ -256,6 +257,22 @@ class ComposedLayoutTest {
         assertRejected(rule, titled("Orange Blossom picks"))
         assertRejected(rule, replaced("go", Button("go", "Show Sauvage")))
         assertRejected(rule, replaced("size", (planned("size") as ChoicePicker).copy(label = "Dior size")))
+    }
+
+    @Test
+    fun `results wording may not claim strength, wear time or popularity`() {
+        val strength = replaced("title", Text("title", "Soft scents for you"), results)
+        val popularity = replaced("title", Text("title", "Classic picks"), results)
+
+        assertRejected("wording claims strength: soft", strength, resultsScreen)
+        assertRejected("wording claims popularity: classic", popularity, resultsScreen)
+    }
+
+    @Test
+    fun `question wording describes no listing, so claim words are allowed`() {
+        val asked = replaced("title", Text("title", "Something light or strong?"))
+
+        assertNotNull(validate(encoded(asked)).getOrNull())
     }
 
     @Test

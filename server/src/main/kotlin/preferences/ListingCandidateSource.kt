@@ -1,5 +1,6 @@
 package preferences
 
+import data.schema.NoteType
 import org.scent.project.domain.model.ListingKind
 import org.scent.project.domain.util.Result
 
@@ -18,6 +19,7 @@ data class ListingCandidate(
     val familyOverlap: Int,
     val nominalSizeMl: Int? = null,
     val remainingMl: Int? = null,
+    val notePyramid: Map<NoteType, List<String>> = emptyMap(),
 )
 
 /**

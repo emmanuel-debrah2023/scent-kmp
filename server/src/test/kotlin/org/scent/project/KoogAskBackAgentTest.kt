@@ -261,7 +261,7 @@ class KoogAskBackAgentTest {
 
     // explain
 
-    private val whyReply = """{"lines":[{"listingId":1,"text":"Warm cedar and soft vanilla"}]}"""
+    private val whyReply = """{"lines":[{"listingId":1,"text":"Warm cedar and sweet vanilla"}]}"""
 
     @Test
     fun `why lines are returned for the candidates when valid`() {
@@ -274,7 +274,7 @@ class KoogAskBackAgentTest {
                 ).explain(TEST_CALLER_ID, ScentPreferences(), candidates)
             }.getOrNull()
 
-        assertEquals(listOf("Warm cedar and soft vanilla"), lines?.lines?.map { it.text })
+        assertEquals(listOf("Warm cedar and sweet vanilla"), lines?.lines?.map { it.text })
     }
 
     @Test

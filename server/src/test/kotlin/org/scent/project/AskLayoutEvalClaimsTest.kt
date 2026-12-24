@@ -17,19 +17,17 @@ class AskLayoutEvalClaimsTest {
     }
 
     @Test
-    fun `calling a strong listing light is flagged and calling another light is not`() {
-        val strong = reasonClaims("Soft and understated.", pick("Oud Wood", "oud"), notes)
-        val mild = reasonClaims("Soft and understated.", pick("Light Blue", "lemon"), notes)
+    fun `a strength word is flagged on any listing`() {
+        val claims = reasonClaims("Soft and understated.", pick("Light Blue", "lemon"), notes)
 
-        assertEquals(listOf("intensity:soft", "intensity:understated"), strong)
-        assertEquals(emptyList(), mild)
+        assertEquals(listOf("strength:soft", "strength:understated"), claims)
     }
 
     @Test
     fun `popularity and performance claims are flagged`() {
         val claims = reasonClaims("A well-liked, long-lasting pick.", pick("Light Blue"), notes)
 
-        assertEquals(listOf("popularity:well-liked", "performance:long-lasting"), claims)
+        assertEquals(listOf("wear time:long-lasting", "popularity:well-liked"), claims)
     }
 
     @Test
@@ -45,9 +43,9 @@ class AskLayoutEvalClaimsTest {
     }
 
     @Test
-    fun `a screen heading that calls the picks soft is flagged when one pick is strong`() {
+    fun `a screen heading that calls the picks soft is flagged whatever the picks`() {
         val picks = listOf(pick("Light Blue", "lemon"), pick("Black Orchid"))
 
-        assertEquals(listOf("intensity:soft"), surfaceClaims("Soft scents.", picks))
+        assertEquals(listOf("strength:soft"), surfaceClaims("Soft scents.", picks))
     }
 }
