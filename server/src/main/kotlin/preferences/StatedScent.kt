@@ -39,7 +39,19 @@ private val refusals =
         "don't",
         "doesn't",
         "isn't",
+        "can't",
+        "cannot",
+        "dont",
+        "doesnt",
+        "isnt",
+        "cant",
     )
+
+// Praise that reads like a refusal.
+private val notRefusals = listOf("can't get enough of", "cant get enough of")
+
+// What may sit between two names in one list: "no oud, rose or vanilla".
+private val listJoin = Regex("\\s*(,|/|or|nor|and)?\\s*")
 private val clauseEnd = Regex("[,.;:!?]| but ")
 private val spaces = Regex("\\s+")
 
@@ -67,19 +79,35 @@ data class StatedScent(
             vocabulary: Set<String>,
         ): StatedScent {
             var text = query.lowercase().replace('\u2019', '\'').replace("anything but", "except")
-            notNotes.forEach { text = text.replace(it, " ".repeat(it.length)) }
+            (notNotes + notRefusals).forEach { text = text.replace(it, " ".repeat(it.length)) }
             val terms = knownNotes(vocabulary) + noteAliases.keys + familyWords.keys
-            var remaining = text
-            val found = mutableListOf<String>()
-            terms.sortedByDescending { it.length }.forEach { term ->
-                val pattern = Regex("(?<![a-z])${Regex.escape(term)}(?:e?s)?(?![a-z])")
-                if (pattern.findAll(remaining).any { !text.refusedAt(it.range.first) }) found += term
-                remaining = pattern.replace(remaining) { " ".repeat(it.value.length) }
-            }
+            val found = stated(text, terms)
             return StatedScent(
                 notes = found.filterNot { it in familyWords }.map { noteAliases[it] ?: it }.toSet(),
                 family = found.firstNotNullOfOrNull { familyWords[it] },
             )
+        }
+
+        // Names found longest first, then walked in the order written so a refusal carries along a list.
+        private fun stated(
+            text: String,
+            terms: Set<String>,
+        ): List<String> {
+            var remaining = text
+            val mentions = mutableListOf<Pair<IntRange, String>>()
+            terms.sortedByDescending { it.length }.forEach { term ->
+                val pattern = Regex("(?<![a-z])${Regex.escape(term)}(?:e?s)?(?![a-z])")
+                mentions += pattern.findAll(remaining).map { it.range to term }
+                remaining = pattern.replace(remaining) { " ".repeat(it.value.length) }
+            }
+            var refusedUntil: Int? = null
+            return mentions.sortedBy { it.first.first }.mapNotNull { (range, term) ->
+                val inRefusedList =
+                    refusedUntil?.let { listJoin.matches(text.substring(it, range.first)) } == true
+                val refused = inRefusedList || text.refusedAt(range.first)
+                refusedUntil = (range.last + 1).takeIf { refused }
+                term.takeUnless { refused }
+            }
         }
 
         private fun String.refusedAt(index: Int): Boolean =
