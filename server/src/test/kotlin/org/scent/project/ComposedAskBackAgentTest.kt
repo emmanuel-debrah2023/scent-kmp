@@ -132,7 +132,8 @@ class ComposedAskBackAgentTest {
 
             assertContains(client.sent(), "for dad")
             assertContains(client.sent(), "intent GIFT, family WOODY")
-            assertContains(client.sent(), "listingId 6: notes cedar")
+            assertContains(client.sent(), "listingId 6: notes cedar; families WOODY; sealed bottle")
+            assertContains(client.sent(), "Never say how strong or light")
             assertFalse("07700" in client.sent())
             assertFalse("Hidden" in client.sent())
             assertEquals(1, Regex(">>>").findAll(client.sent()).count())

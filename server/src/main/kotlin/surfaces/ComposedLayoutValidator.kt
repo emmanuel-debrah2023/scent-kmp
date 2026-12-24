@@ -1,5 +1,6 @@
 package surfaces
 
+import askback.ClaimRules
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -59,6 +60,7 @@ object ComposedLayoutValidator {
                 ?: treeProblem(components, planner.count { it is Button })
                 ?: bindingProblem(components, planner)
                 ?: components.firstNotNullOfOrNull { textProblem(it, facts) }
+                ?: claimProblem(components, planner)
         return problem?.let(::reject) ?: withKotlinParts(components, planner).asRight()
     }
 
@@ -160,6 +162,17 @@ object ComposedLayoutValidator {
             component is Text && component.variant == TextVariant.CAPTION -> "caption is Kotlin's"
             else -> null
         }
+    }
+
+    // Only results wording describes listings; a question may well ask "light or strong?".
+    private fun claimProblem(
+        components: List<ScentComponent>,
+        planner: List<ScentComponent>,
+    ): String? {
+        if (planner.any { it is Button }) return null
+        return components
+            .firstNotNullOfOrNull { component -> wordingOf(component)?.let(ClaimRules::bannedIn) }
+            ?.let { "wording claims ${it.label}" }
     }
 
     private fun wordingOf(component: ScentComponent): String? =

@@ -152,9 +152,9 @@ class AskBackValidatorTest {
 
     @Test
     fun `a why line that names a note on that fragrance is accepted`() {
-        val result = explain(why(1 to "Warm cedar with a soft orange blossom top")).getOrNull()
+        val result = explain(why(1 to "Warm cedar with a bright orange blossom top")).getOrNull()
 
-        assertEquals(listOf(WhyLine(1, "Warm cedar with a soft orange blossom top")), result)
+        assertEquals(listOf(WhyLine(1, "Warm cedar with a bright orange blossom top")), result)
     }
 
     @Test
@@ -164,7 +164,7 @@ class AskBackValidatorTest {
     @Test
     fun `a longer note is not also read as its shorter part`() {
         // orange blossom is on fragrance 1, plain orange is not; the line must not trip on orange.
-        assertEquals(1, explain(why(1 to "Soft orange blossom")).getOrNull()?.size)
+        assertEquals(1, explain(why(1 to "Sweet orange blossom")).getOrNull()?.size)
         assertRejected(explain(why(1 to "Bright orange")))
     }
 
@@ -197,4 +197,39 @@ class AskBackValidatorTest {
 
     @Test
     fun `two why lines for one listing are rejected`() = assertRejected(explain(why(1 to "Cedar", 1 to "More cedar")))
+
+    @Test
+    fun `a why line claiming strength or wear time is rejected naming the claim`() {
+        assertEquals("a why line claims strength: soft", rejection(explain(why(1 to "Soft cedar"))))
+        assertEquals("a why line claims wear time: lingering", rejection(explain(why(1 to "Lingering cedar"))))
+    }
+
+    @Test
+    fun `a why line may only use a family the listing has`() {
+        assertEquals(1, explain(why(1 to "Woody cedar")).getOrNull()?.size)
+        assertEquals("a why line claims family: floral", rejection(explain(why(2 to "Floral vanilla"))))
+    }
+
+    @Test
+    fun `another name for a missing note is rejected`() {
+        assertRejected(explain(why(1 to "Deep agarwood and cedar")))
+    }
+
+    @Test
+    fun `a short name passes when any note of the listing contains it`() {
+        val pink = listOf(candidate(3, listOf("pink pepper")))
+        val words = setOf("pink pepper", "black pepper")
+
+        val result = AskBackValidator.toWhyLines(why(3 to "A pepper kick"), pink, words)
+
+        assertEquals(1, result.getOrNull()?.size)
+    }
+
+    @Test
+    fun `a plural of a missing note is rejected`() {
+        assertRejected(explain(why(1 to "Cedar and roses")))
+    }
+
+    private fun rejection(result: Either<AppError, *>) =
+        assertIs<AppError.AgentError.InvalidOutput>(result.leftOrNull()).reason
 }

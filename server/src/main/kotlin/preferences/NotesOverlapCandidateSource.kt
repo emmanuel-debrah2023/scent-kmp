@@ -3,6 +3,7 @@ package preferences
 import data.schema.FragranceNotesTable
 import data.schema.FragrancesTable
 import data.schema.ListingsTable
+import data.schema.NoteType
 import org.jetbrains.exposed.v1.core.Op
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.and
@@ -40,8 +41,8 @@ class NotesOverlapCandidateSource : ListingCandidateSource {
 
             listings
                 .map { row ->
-                    val notes = notesByFragrance[row[ListingsTable.fragranceId].value].orEmpty()
-                    row.toCandidate(notes, overlap(notes, preferences.family))
+                    val pyramid = notesByFragrance[row[ListingsTable.fragranceId].value].orEmpty()
+                    row.toCandidate(pyramid, overlap(pyramid.values.flatten(), preferences.family))
                 }.matching(preferences)
                 .sortedWith(
                     compareByDescending<ListingCandidate> { matches(it.notes, preferences.notes) }
@@ -79,14 +80,17 @@ private fun matches(
     return buyableListingFilter(buyerId) and withinBudget and rightSize
 }
 
-private fun notesFor(fragranceIds: List<Int>): Map<Int, List<String>> =
+private fun notesFor(fragranceIds: List<Int>): Map<Int, Map<NoteType, List<String>>> =
     if (fragranceIds.isEmpty()) {
         emptyMap()
     } else {
         FragranceNotesTable
             .selectAll()
             .where { FragranceNotesTable.fragranceId inList fragranceIds }
-            .groupBy({ it[FragranceNotesTable.fragranceId].value }, { it[FragranceNotesTable.note] })
+            .groupBy { it[FragranceNotesTable.fragranceId].value }
+            .mapValues { (_, rows) ->
+                rows.groupBy({ it[FragranceNotesTable.noteType] }, { it[FragranceNotesTable.note] })
+            }
     }
 
 private fun overlap(
@@ -100,7 +104,7 @@ private fun matches(
 ): Int = notes.map { it.trim().lowercase() }.toSet().count { it in wanted }
 
 private fun ResultRow.toCandidate(
-    notes: List<String>,
+    pyramid: Map<NoteType, List<String>>,
     familyOverlap: Int,
 ) = ListingCandidate(
     listingId = this[ListingsTable.id].value,
@@ -109,8 +113,9 @@ private fun ResultRow.toCandidate(
     brand = this[FragrancesTable.brand],
     price = this[ListingsTable.price].toDouble(),
     kind = ListingKind.fromString(this[ListingsTable.kind]),
-    notes = notes,
+    notes = pyramid.values.flatten(),
     familyOverlap = familyOverlap,
     nominalSizeMl = this[ListingsTable.nominalSizeMl],
     remainingMl = this[ListingsTable.remainingMl],
+    notePyramid = pyramid,
 )

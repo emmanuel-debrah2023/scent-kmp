@@ -1,6 +1,6 @@
 package preferences
 
-private val familyWords =
+internal val familyWords =
     mapOf(
         "fresh" to ScentFamily.FRESH,
         "woody" to ScentFamily.WOODY,
@@ -11,7 +11,7 @@ private val familyWords =
     )
 
 // What shoppers write for a note that is stored under another name.
-private val noteAliases =
+internal val noteAliases =
     mapOf(
         "agarwood" to "oud",
         "aoud" to "oud",

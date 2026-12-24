@@ -15,6 +15,7 @@ import preferences.ScentFamily
 import preferences.ScentPreferences
 import preferences.SizePreference
 import preferences.StatedScent
+import preferences.noteAliases
 import preferences.with
 
 private const val MAX_TEXT_LENGTH = 80
@@ -133,12 +134,14 @@ object AskBackValidator {
                 ?.map { it.lowercase() }
                 ?.toSet()
                 .orEmpty()
+        val claim = candidate?.let { ClaimRules.claimIn(text.orEmpty(), it.notes, it.name, it.brand) }
         return when {
             id == null || candidate == null -> reject("a why line is not for an offered listing")
             id in alreadyHave -> reject("a listing has two why lines")
             text == null -> reject("a why line is blank, too long or has digits, £ or a link")
-            !mentionedNotes(text, vocabulary).all { it in onFragrance } ->
+            !mentionedNotes(text, vocabulary).all { has(onFragrance, it) } ->
                 reject("a why line names a note the fragrance does not have")
+            claim != null -> reject("a why line claims ${claim.label}")
             else -> WhyLine(id, text).asRight()
         }
     }
@@ -173,6 +176,15 @@ object AskBackValidator {
         return text.takeIf { it.isNotEmpty() && it.length <= maxLength && !hasFact && !hasLink }
     }
 
+    // A short name ("pepper") is also carried by any note containing it ("pink pepper").
+    private fun has(
+        notes: Set<String>,
+        mentioned: String,
+    ): Boolean {
+        val canonical = noteAliases[mentioned] ?: return mentioned in notes
+        return canonical in notes || notes.any { mentioned in it.split(" ") }
+    }
+
     // Longest note first, each match blanked out, so "orange blossom" is not also read as "orange".
     private fun mentionedNotes(
         text: String,
@@ -180,8 +192,8 @@ object AskBackValidator {
     ): Set<String> {
         var remaining = text.lowercase()
         val found = mutableSetOf<String>()
-        vocabulary.sortedByDescending { it.length }.forEach { note ->
-            val pattern = Regex("(?<![a-z])${Regex.escape(note)}(?![a-z])")
+        (vocabulary + noteAliases.keys).sortedByDescending { it.length }.forEach { note ->
+            val pattern = Regex("(?<![a-z])${Regex.escape(note)}(?:e?s)?(?![a-z])")
             if (pattern.containsMatchIn(remaining)) {
                 found += note
                 remaining = pattern.replace(remaining) { " ".repeat(it.value.length) }
