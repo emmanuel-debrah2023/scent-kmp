@@ -57,6 +57,7 @@ class StatedScentTest {
     fun `a refusal covers the whole list it starts`() {
         assertEquals(emptySet(), notes("no oud or rose or vanilla"))
         assertEquals(emptySet(), notes("nothing with vanilla, rose"))
+        assertEquals(emptySet(), notes("no oud, rose, or vanilla"))
         assertEquals(setOf("saffron"), notes("no oud, something with saffron"))
     }
 

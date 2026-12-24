@@ -51,7 +51,7 @@ private val refusals =
 private val notRefusals = listOf("can't get enough of", "cant get enough of")
 
 // What may sit between two names in one list: "no oud, rose or vanilla".
-private val listJoin = Regex("\\s*(,|/|or|nor|and)?\\s*")
+private val listJoin = Regex("\\s*[,/]?\\s*(or|nor|and)?\\s*")
 private val clauseEnd = Regex("[,.;:!?]| but ")
 private val spaces = Regex("\\s+")
 
