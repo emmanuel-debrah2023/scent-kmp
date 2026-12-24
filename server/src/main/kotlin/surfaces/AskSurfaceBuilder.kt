@@ -29,6 +29,7 @@ import preferences.BudgetQuestion
 import preferences.FamilyQuestion
 import preferences.Intent
 import preferences.ListingCandidate
+import preferences.MIN_MATCHES
 import preferences.PreferenceQuestionPlanner
 import preferences.PriceRange
 import preferences.QuestionSpec
@@ -47,6 +48,7 @@ private const val QUESTION_PAUSED = "AI help is paused for today, so these are o
 private const val REASONS_PAUSED = "AI help is paused for today, so these reasons come from each fragrance's notes."
 private const val CAPTION_ID = "caption"
 private const val NOTICE_ID = "notice"
+private const val SHORTFALL_ID = "shortfall"
 private const val QUESTIONS_ID = "questions"
 private const val META_SEPARATOR = " · "
 private const val WHOLE_PERCENT = 100.0
@@ -77,6 +79,7 @@ object AskSurfaceBuilder {
                 EDIT_HEADING,
                 buttonFor(preferences.intent),
             ),
+            offerNotes = preferences.notes.isNotEmpty(),
         )
 
     /** Results for [preferences]; [create] is true only when POST /ask skips the questions entirely. */
@@ -109,7 +112,7 @@ object AskSurfaceBuilder {
                 )
             }
         val cards = candidates.mapIndexed { index, candidate -> card(index, candidate) }
-        val body = if (cards.isEmpty()) listOf(ScentComponent.Text("empty", NO_MATCH)) else cards
+        val body = if (cards.isEmpty()) listOf(ScentComponent.Text("empty", noMatch(preferences))) else cards
         val reasonsBy =
             when {
                 cards.isEmpty() -> WordedBy.RULES
@@ -118,14 +121,15 @@ object AskSurfaceBuilder {
                 else -> WordedBy.RULES
             }
         val caption = labelFor(reasonsBy, REASONS_CAPTION, REASONS_PAUSED)
+        val top = caption + shortfall(preferences, cards.size)
         val components =
-            listOf(ScentComponent.Column("root", listOf("summary") + (caption + body).mapNotNull { it.id })) +
+            listOf(ScentComponent.Column("root", listOf("summary") + (top + body).mapNotNull { it.id })) +
                 ScentComponent.PreferenceSummary(
                     "summary",
                     DataBinding(AskPaths.SUMMARY),
                     submit(ScentAction.EDIT_ANSWERS),
                 ) +
-                caption +
+                top +
                 body
         val head = if (create) listOf(create(surfaceId)) else emptyList()
         return head + listOf(dataModel(surfaceId, data), components(surfaceId, components))
@@ -134,6 +138,7 @@ object AskSurfaceBuilder {
     private fun questions(
         surfaceId: String,
         askBack: AskBack,
+        offerNotes: Boolean = false,
     ): List<A2uiServerMessage> {
         val preferences = askBack.preferences
         val questions = askBack.questions
@@ -149,6 +154,7 @@ object AskSurfaceBuilder {
                 put(
                     "options",
                     buildJsonObject {
+                        if (offerNotes) put("notes", noteOptions(preferences.notes))
                         questions.filterIsInstance<FamilyQuestion>().firstOrNull()?.let { q ->
                             put("family", options(q.options.map { it.name to it.label() }))
                         }
@@ -168,7 +174,7 @@ object AskSurfaceBuilder {
                     )
                 }
             }
-        val inputs = questions.map { input(it) }
+        val inputs = listOfNotNull(notesInput.takeIf { offerNotes }) + questions.map { input(it) }
         val caption = labelFor(askBack.wordedBy, QUESTION_CAPTION, QUESTION_PAUSED)
         val components =
             listOf(
@@ -198,6 +204,42 @@ object AskSurfaceBuilder {
             WordedBy.RULES_OVER_LIMIT -> listOf(ScentComponent.Text(NOTICE_ID, pausedNotice, TextVariant.BODY))
             WordedBy.RULES -> emptyList()
         }
+
+    private val notesInput =
+        ScentComponent.ChoicePicker(
+            "notes",
+            "Must have",
+            DataBinding(AskPaths.NOTES_OPTIONS),
+            DataBinding(AskPaths.NOTES),
+        )
+
+    private fun noteOptions(notes: Set<String>) =
+        options(listOf(noteAnswer(notes) to noteLabels(notes).joinToString(" or "), ANY_NOTE to "Anything"))
+
+    private fun noteAnswer(notes: Set<String>) = notes.sorted().joinToString(NOTE_SEPARATOR)
+
+    private fun noteLabels(notes: Set<String>) = notes.sorted().map { note -> note.replaceFirstChar { it.uppercase() } }
+
+    // What the shortlist was filtered on: the notes when there are any, otherwise the family.
+    private fun filteredOn(preferences: ScentPreferences): String? =
+        noteLabels(preferences.notes).joinToString(" or ").ifEmpty { preferences.family?.label() }
+
+    private fun noMatch(preferences: ScentPreferences): String {
+        val asked = filteredOn(preferences) ?: return NO_MATCH
+        return "Nothing with $asked matches yet. Try changing your answers."
+    }
+
+    // Says why the list is short, so it is never padded with listings that lack what was asked for.
+    private fun shortfall(
+        preferences: ScentPreferences,
+        found: Int,
+    ): List<ScentComponent> {
+        val asked = filteredOn(preferences)
+        if (asked == null || found == 0 || found >= MIN_MATCHES) return emptyList()
+        // No count: facts stay out of component text.
+        val text = "Only a few listings match $asked, so this list is short."
+        return listOf(ScentComponent.Text(SHORTFALL_ID, text, TextVariant.BODY))
+    }
 
     private fun input(question: QuestionSpec): ScentComponent =
         when (question) {
@@ -272,6 +314,7 @@ object AskSurfaceBuilder {
                     "family" to DataBinding(AskPaths.FAMILY),
                     "budget" to DataBinding(AskPaths.BUDGET),
                     "size" to DataBinding(AskPaths.SIZE),
+                    "notes" to DataBinding(AskPaths.NOTES),
                 ),
             ),
         )
@@ -286,6 +329,8 @@ object AskSurfaceBuilder {
             put("family", preferences.family?.name?.let(::JsonPrimitive) ?: JsonNull)
             put("budget", budget?.let { JsonPrimitive(it) } ?: JsonNull)
             put("size", preferences.size?.name?.let(::JsonPrimitive) ?: JsonNull)
+            val notes = noteAnswer(preferences.notes).ifEmpty { null }
+            put("notes", notes?.let(::JsonPrimitive) ?: JsonNull)
         }
 
     private fun options(pairs: List<Pair<String, String>>): JsonElement =
@@ -299,11 +344,12 @@ object AskSurfaceBuilder {
         )
 
     private fun summary(preferences: ScentPreferences): List<String> =
-        listOfNotNull(
-            preferences.family?.label(),
-            preferences.maxPrice?.let { "up to ${formatPrice(it)}" },
-            preferences.size?.label(),
-        )
+        noteLabels(preferences.notes) +
+            listOfNotNull(
+                preferences.family?.label(),
+                preferences.maxPrice?.let { "up to ${formatPrice(it)}" },
+                preferences.size?.label(),
+            )
 
     // TODO(fix/text-scaling-app-wide): button labels are title case since
     // fix/ios-dynamic-type-auth-wrap (design.md Button Labels) and the client no longer uppercases them,

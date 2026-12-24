@@ -52,6 +52,7 @@ import preferences.PreferenceQuestionPlanner
 import preferences.PriceRange
 import preferences.ScentFamily
 import preferences.ScentPreferences
+import preferences.StatedScent
 import routing.askSurfaceRoutes
 import surfaces.AgentComposedLayout
 import surfaces.AskLayout
@@ -108,6 +109,7 @@ class AskSurfaceRoutesTest {
             callerId: Int,
             query: String,
             priceRange: PriceRange?,
+            stated: StatedScent,
         ): Result<AskBack> {
             callers += callerId
             delay(delayMs)
@@ -146,6 +148,7 @@ class AskSurfaceRoutesTest {
             callerId: Int,
             query: String,
             priceRange: PriceRange?,
+            stated: StatedScent,
         ): Result<AskBack> {
             calls++
             return AppError.AgentError.Unavailable(503).asLeft()
@@ -245,6 +248,7 @@ class AskSurfaceRoutesTest {
             callerId: Int,
             query: String,
             priceRange: PriceRange?,
+            stated: StatedScent,
         ): Result<AskBack> = ask.asRight()
 
         override suspend fun explain(
@@ -682,4 +686,39 @@ class AskSurfaceRoutesTest {
         private fun candidate(id: Int) =
             ListingCandidate(id, id, "Name $id", "Brand", 75.0, ListingKind.SEALED, listOf("cedar"), 0)
     }
+
+    // stated notes
+
+    @Test
+    fun `an asked note reaches the results and is never summarised as a family`() {
+        val source = Source()
+        withApp(source = source) {
+            val messages = batch(client.ask("""{"query":"treat myself, I like oud"}""").bodyAsText())
+            val data = requireNotNull(messages.firstNotNullOf { it.updateDataModel?.value }.jsonObject)
+
+            assertEquals(
+                "oud",
+                data
+                    .getValue("answers")
+                    .jsonObject
+                    .getValue("notes")
+                    .jsonPrimitive.content,
+            )
+            assertFalse("family" in data.getValue("options").jsonObject)
+
+            client.act(action(context = """{"notes":"oud","budget":80}"""))
+
+            assertEquals(setOf("oud"), source.asked.single().notes)
+            assertNull(source.asked.single().family)
+        }
+    }
+
+    @Test
+    fun `editing answers offers to drop an asked note`() =
+        withApp {
+            val messages =
+                batch(client.act(action(name = "edit_answers", context = """{"notes":"oud"}""")).bodyAsText())
+
+            assertTrue(messages.components().any { it.id == "notes" })
+        }
 }

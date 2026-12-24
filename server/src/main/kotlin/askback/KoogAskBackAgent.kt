@@ -22,6 +22,8 @@ import preferences.NoteVocabulary
 import preferences.PreferenceQuestionPlanner
 import preferences.PriceRange
 import preferences.ScentPreferences
+import preferences.StatedScent
+import preferences.with
 import java.io.IOException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -55,14 +57,15 @@ class KoogAskBackAgent(
         callerId: Int,
         query: String,
         priceRange: PriceRange?,
+        stated: StatedScent,
     ): Result<AskBack> {
-        val askable = PreferenceQuestionPlanner.plan(ScentPreferences(), priceRange).map { it.id }
+        val askable = PreferenceQuestionPlanner.plan(ScentPreferences().with(stated), priceRange).map { it.id }
         return converse(
             callerId = callerId,
             build = { feedback -> AskBackPrompts.ask(query, askable, feedback, layoutMode) },
             accept = { text ->
                 decode<AskBackOutput>(text).flatMap { output ->
-                    AskBackValidator.toAskBack(output, query, priceRange).map {
+                    AskBackValidator.toAskBack(output, query, priceRange, stated).map {
                         val layout = if (composes) output.components ?: JsonNull else null
                         it.copy(wordedBy = WordedBy.MODEL, components = layout)
                     }

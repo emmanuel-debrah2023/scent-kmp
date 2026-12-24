@@ -116,6 +116,16 @@ internal val seedFragrances =
             ),
         ),
         SeedFragrance(
+            "Oud for Greatness",
+            "Initio",
+            220.0,
+            SeedNotes(
+                top = listOf("saffron", "nutmeg"),
+                middle = listOf("oud"),
+                base = listOf("patchouli", "musk"),
+            ),
+        ),
+        SeedFragrance(
             "Light Blue",
             "Dolce & Gabbana",
             70.0,

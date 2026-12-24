@@ -80,7 +80,7 @@ class AskFlowFixtureTest {
         assertTrue(result.applied)
         assertTrue(result.errors.isEmpty(), "unexpected notes: ${result.errors}")
         assertEquals(
-            listOf("summary", "caption", "card_7"),
+            listOf("summary", "caption", "shortfall", "card_7"),
             assertIs<SurfaceNode.Column>(surface.nodes["root"]).children,
         )
         assertIs<SurfaceNode.RecommendationCard>(surface.nodes["card_7"])

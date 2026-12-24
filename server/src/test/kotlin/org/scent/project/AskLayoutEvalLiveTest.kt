@@ -40,6 +40,7 @@ import preferences.ListingCandidate
 import preferences.NoteVocabulary
 import preferences.NotesOverlapCandidateSource
 import preferences.PriceRange
+import preferences.StatedScent
 import routing.SEED_PRICED_BOTTLE_ML
 import routing.seedFills
 import routing.seedFragrances
@@ -129,7 +130,7 @@ class AskLayoutEvalLiveTest {
                 layoutMode = LayoutMode.AGENT_COMPOSED,
             )
         var start = System.nanoTime()
-        val asked = agent.ask(TEST_CALLER_ID, case.query, catalogue)
+        val asked = agent.ask(TEST_CALLER_ID, case.query, catalogue, StatedScent.from(case.query, notes))
         val askMs = (System.nanoTime() - start) / NANOS_PER_MS
         val askCalls = client.replies.size
         val askBack = asked.getOrNull()

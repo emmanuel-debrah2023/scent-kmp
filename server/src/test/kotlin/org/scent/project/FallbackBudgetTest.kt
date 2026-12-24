@@ -14,6 +14,7 @@ import org.scent.project.domain.util.asRight
 import preferences.ListingCandidate
 import preferences.PriceRange
 import preferences.ScentPreferences
+import preferences.StatedScent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
@@ -29,6 +30,7 @@ class FallbackBudgetTest {
             callerId: Int,
             query: String,
             priceRange: PriceRange?,
+            stated: StatedScent,
         ): Result<AskBack> {
             delay(takes)
             finished = true

@@ -6,6 +6,8 @@ import preferences.ListingCandidate
 import preferences.PreferenceQuestionPlanner
 import preferences.PriceRange
 import preferences.ScentPreferences
+import preferences.StatedScent
+import preferences.with
 
 const val RULES_HEADING = "A few quick questions"
 
@@ -15,16 +17,17 @@ const val GENERIC_WHY = "A good match for what you asked for"
 private const val NOTES_PER_LINE = 2
 
 /**
- * The no-AI path and the fallback when the model fails. It extracts nothing from the query and
- * asks every question, so it can never be wrong about what the user meant.
+ * The no-AI path and the fallback when the model fails. It extracts nothing from the query itself and
+ * asks every question Kotlin could not answer from it, so it can never be wrong about what the user meant.
  */
 class RulesAskBackAgent : AskBackAgent {
     override suspend fun ask(
         callerId: Int,
         query: String,
         priceRange: PriceRange?,
+        stated: StatedScent,
     ): Result<AskBack> {
-        val preferences = ScentPreferences()
+        val preferences = ScentPreferences().with(stated)
         return AskBack(
             preferences,
             PreferenceQuestionPlanner.plan(preferences, priceRange),

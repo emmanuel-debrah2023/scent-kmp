@@ -14,6 +14,8 @@ import preferences.QuestionSpec
 import preferences.ScentFamily
 import preferences.ScentPreferences
 import preferences.SizePreference
+import preferences.StatedScent
+import preferences.with
 
 private const val MAX_TEXT_LENGTH = 80
 internal val PICK_COUNT = 3..5
@@ -30,8 +32,9 @@ object AskBackValidator {
         output: AskBackOutput,
         query: String,
         priceRange: PriceRange?,
+        stated: StatedScent = StatedScent.NONE,
     ): Result<AskBack> =
-        preferencesOf(output, query).flatMap { preferences ->
+        preferencesOf(output, query).map { it.with(stated) }.flatMap { preferences ->
             questionsFor(output.questions, preferences, priceRange).flatMap { questions ->
                 labelsOf(output).map { (heading, button) -> AskBack(preferences, questions, heading, button) }
             }

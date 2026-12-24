@@ -7,6 +7,8 @@ import preferences.ListingCandidate
 import preferences.PreferenceQuestionPlanner
 import preferences.PriceRange
 import preferences.ScentPreferences
+import preferences.StatedScent
+import preferences.with
 
 /**
  * Canned answers for E2E and local runs: no model, no network, always the same reply. It stands in for
@@ -17,8 +19,9 @@ class FakeAskBackAgent : AskBackAgent {
         callerId: Int,
         query: String,
         priceRange: PriceRange?,
+        stated: StatedScent,
     ): Result<AskBack> {
-        val preferences = ScentPreferences(intent = Intent.GIFT)
+        val preferences = ScentPreferences(intent = Intent.GIFT).with(stated)
         return AskBack(
             preferences,
             PreferenceQuestionPlanner.plan(preferences, priceRange),
