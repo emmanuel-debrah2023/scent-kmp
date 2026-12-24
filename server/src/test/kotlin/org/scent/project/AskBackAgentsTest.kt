@@ -23,6 +23,7 @@ import preferences.ListingCandidate
 import preferences.PriceRange
 import preferences.QuestionId
 import preferences.ScentPreferences
+import preferences.StatedScent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -95,6 +96,7 @@ class AskBackAgentsTest {
             callerId: Int,
             query: String,
             priceRange: PriceRange?,
+            stated: StatedScent,
         ): Result<AskBack> = ask.also { calls++ }
 
         override suspend fun explain(

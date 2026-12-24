@@ -13,6 +13,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.JsonObject
 import org.scent.project.data.remote.a2ui.A2UI_VERSION
 import org.scent.project.data.remote.a2ui.A2uiClientMessage
 import org.scent.project.data.remote.a2ui.A2uiJson
@@ -27,7 +28,9 @@ import org.scent.project.domain.util.asLeft
 import org.scent.project.domain.util.asRight
 import plugins.requireUserId
 import preferences.ListingCandidateSource
+import preferences.NoteVocabulary
 import preferences.ScentPreferences
+import preferences.StatedScent
 import preferences.activeListingPriceRange
 import surfaces.AnswerContext
 import surfaces.AskLayout
@@ -47,8 +50,9 @@ fun Route.askSurfaceRoutes(
     candidates: ListingCandidateSource,
     newSurfaceId: () -> String = AskSurfaceId::new,
     layout: AskLayout = PlannerLayout,
+    notes: NoteVocabulary = NoteVocabulary { emptySet<String>().asRight() },
 ) {
-    val ask = AskServices(agent, candidates, layout)
+    val ask = AskServices(agent, candidates, layout, notes)
     authenticate("auth-jwt") {
         route("/api/v1/surfaces/ask") {
             post {
@@ -81,6 +85,7 @@ private data class AskServices(
     val agent: AskBackAgent,
     val candidates: ListingCandidateSource,
     val layout: AskLayout,
+    val notes: NoteVocabulary,
 )
 
 private suspend fun startSurface(
@@ -93,20 +98,30 @@ private suspend fun startSurface(
     return when {
         query.isNullOrEmpty() -> invalid("query")
         query.length > MAX_QUERY_LENGTH -> invalid("query")
-        else ->
-            activeListingPriceRange(callerId).flatMap { range ->
-                ask.agent.ask(callerId, query, range).flatMap { askBack ->
-                    val question = query.withoutPersonalDetails()
-                    if (askBack.questions.isEmpty()) {
-                        ask.resultsFor(callerId, surfaceId, true, askBack.preferences, question)
-                    } else {
-                        val planned = AskSurfaceBuilder.initial(surfaceId, askBack)
-                        ask.layout.compose(planned, askBack.components, question).asRight()
-                    }
-                }
-            }
+        else -> askAbout(callerId, query, ask, surfaceId)
     }
 }
+
+private suspend fun askAbout(
+    callerId: Int,
+    query: String,
+    ask: AskServices,
+    surfaceId: String,
+): Result<List<A2uiServerMessage>> =
+    activeListingPriceRange(callerId).flatMap { range ->
+        ask.notes.notes().flatMap { vocabulary ->
+            val stated = StatedScent.from(query, vocabulary)
+            ask.agent.ask(callerId, query, range, stated).flatMap { askBack ->
+                val question = query.withoutPersonalDetails()
+                if (askBack.questions.isEmpty()) {
+                    ask.resultsFor(callerId, surfaceId, true, askBack.preferences, question)
+                } else {
+                    val planned = AskSurfaceBuilder.initial(surfaceId, askBack)
+                    ask.layout.compose(planned, askBack.components, question).asRight()
+                }
+            }
+        }
+    }
 
 private suspend fun answerAction(
     callerId: Int,
@@ -122,30 +137,40 @@ private suspend fun answerAction(
         action == null || !AskSurfaceId.isValid(surfaceId) || surfaceId == null -> invalid("surfaceId")
         // A client-handled name (open_listing) is never answered here; the app navigates on its own.
         name == null || name.handledOnClient -> invalid("action")
-        else ->
-            activeListingPriceRange(callerId).flatMap { range ->
-                AnswerContext.parse(action.context, range).flatMap { preferences ->
-                    AnswerContext.question(action.context).flatMap { question ->
-                        when (name) {
-                            ScentAction.EDIT_ANSWERS -> {
-                                val planned = AskSurfaceBuilder.edit(surfaceId, preferences, range)
-                                ask.layout.compose(planned, null, question).asRight()
-                            }
-                            ScentAction.ANSWER_QUESTIONS ->
-                                ask.resultsFor(callerId, surfaceId, false, preferences, question)
-                            ScentAction.OPEN_LISTING -> invalid("action")
-                            // TODO(feature/ask-provenance-note-server): retry_ask and rate_reasons are in the
-                            //  allowlist so the app can send them, but nothing answers them yet. Safe while the
-                            //  builder sends no ProvenanceNote, since only a note carries either action.
-                            ScentAction.RETRY_ASK,
-                            ScentAction.RATE_REASONS,
-                            -> invalid("action")
+        else -> ask.answer(callerId, surfaceId, name, action.context)
+    }
+}
+
+private suspend fun AskServices.answer(
+    callerId: Int,
+    surfaceId: String,
+    name: ScentAction,
+    context: JsonObject?,
+): Result<List<A2uiServerMessage>> =
+    activeListingPriceRange(callerId).flatMap { range ->
+        notes
+            .notes()
+            .flatMap { vocabulary -> AnswerContext.parse(context, range, vocabulary) }
+            .flatMap { preferences ->
+                AnswerContext.question(context).flatMap { question ->
+                    when (name) {
+                        ScentAction.EDIT_ANSWERS -> {
+                            val planned = AskSurfaceBuilder.edit(surfaceId, preferences, range)
+                            layout.compose(planned, null, question).asRight()
                         }
+                        ScentAction.ANSWER_QUESTIONS ->
+                            resultsFor(callerId, surfaceId, false, preferences, question)
+                        ScentAction.OPEN_LISTING -> invalid("action")
+                        // TODO(feature/ask-provenance-note-server): retry_ask and rate_reasons are in the
+                        //  allowlist so the app can send them, but nothing answers them yet. Safe while the
+                        //  builder sends no ProvenanceNote, since only a note carries either action.
+                        ScentAction.RETRY_ASK,
+                        ScentAction.RATE_REASONS,
+                        -> invalid("action")
                     }
                 }
             }
     }
-}
 
 private suspend fun AskServices.resultsFor(
     callerId: Int,

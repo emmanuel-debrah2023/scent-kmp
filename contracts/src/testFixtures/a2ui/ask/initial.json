@@ -17,7 +17,8 @@
             "intent": null,
             "family": null,
             "budget": 120.0,
-            "size": null
+            "size": null,
+            "notes": null
           },
           "options": {
             "family": [
@@ -156,6 +157,9 @@
                   },
                   "size": {
                     "path": "/answers/size"
+                  },
+                  "notes": {
+                    "path": "/answers/notes"
                   }
                 }
               }

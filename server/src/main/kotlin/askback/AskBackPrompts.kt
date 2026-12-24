@@ -132,6 +132,7 @@ object AskBackPrompts {
             listOfNotNull(
                 preferences.intent?.let { "intent ${it.name}" },
                 preferences.family?.let { "family ${it.name}" },
+                preferences.notes.takeIf { it.isNotEmpty() }?.let { "notes ${it.joinToString(" or ")}" },
                 preferences.size?.let { "size ${it.name}" },
             ).joinToString(", ")
         return """

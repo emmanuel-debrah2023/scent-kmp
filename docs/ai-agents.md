@@ -239,6 +239,10 @@ unchanged by it. It is still one model call per screen, so the daily limits coun
   `ChoicePicker` and `RangeSlider` or `RecommendationCard`; no unknown prop, action or reserved id; one
   sound tree; every question or pick shown once over the same data paths the planner binds; wording of at
   most 80 characters with no digits, £, links, or note, fragrance or brand names.
+- **Asked notes and families:** Kotlin reads note names (and aliases such as agarwood) and family words
+  from the question (`StatedScent`). A note drops a family the shopper did not write, so "I like oud" is
+  never summarised as "Woody". Both filter the shortlist; with both, the note narrows the family and
+  replaces it when fewer than three listings have both. Fewer than three matches is said on the screen.
 - **Fallback:** a layout that breaks any rule is replaced by the planner's screen in the same response, with
   no retry, keeping the model's picks and reasons. The rule is logged, never the model's text:
   `Ask layout falling back to the planner: rule=...`. `edit_answers` always uses the planner.

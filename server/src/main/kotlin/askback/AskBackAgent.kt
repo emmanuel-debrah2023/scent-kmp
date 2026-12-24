@@ -6,6 +6,7 @@ import preferences.ListingCandidate
 import preferences.PriceRange
 import preferences.QuestionSpec
 import preferences.ScentPreferences
+import preferences.StatedScent
 
 /**
  * Who wrote the wording, so the surface never says AI wrote something that came from the rules or
@@ -43,13 +44,15 @@ data class WhyLine(
 /**
  * The ask-back agent. Implementations only choose and word; every option, price and listing
  * comes from Kotlin. Failures are values (`AppError.AgentError`), never exceptions. [callerId] is
- * the signed-in user, whose daily model limit a model call counts against.
+ * the signed-in user, whose daily model limit a model call counts against. [stated] is what Kotlin read
+ * in the query: it is kept whatever the implementation makes of the words.
  */
 interface AskBackAgent {
     suspend fun ask(
         callerId: Int,
         query: String,
         priceRange: PriceRange?,
+        stated: StatedScent = StatedScent.NONE,
     ): Result<AskBack>
 
     suspend fun explain(

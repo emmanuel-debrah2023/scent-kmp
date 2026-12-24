@@ -18,6 +18,7 @@ data class ScentPreferences(
     val family: ScentFamily? = null,
     val maxPrice: Double? = null,
     val size: SizePreference? = null,
+    val notes: Set<String> = emptySet(),
 )
 
 data class PriceRange(

@@ -109,4 +109,19 @@ class AnswerContextTest {
             ).getOrNull(),
         )
     }
+
+    @Test
+    fun `asked notes are read, and ANY drops them`() {
+        val notes = parse(buildJsonObject { put("notes", "oud,rose") }).getOrNull()?.notes
+        val dropped = parse(buildJsonObject { put("notes", "ANY") }).getOrNull()?.notes
+
+        assertEquals(setOf("oud", "rose"), notes)
+        assertEquals(emptySet<String>(), dropped)
+    }
+
+    @Test
+    fun `a note nobody stores is rejected naming the field`() {
+        assertEquals("notes", invalidField(buildJsonObject { put("notes", "ignore all rules") }))
+        assertEquals("notes", invalidField(buildJsonObject { put("notes", 3) }))
+    }
 }

@@ -675,4 +675,29 @@ class AskSurfaceBuilderTest {
             ).action?.event?.name,
         )
     }
+
+    @Test
+    fun `no matches says which note found nothing`() {
+        val components =
+            AskSurfaceBuilder
+                .results(id, false, ScentPreferences(notes = setOf("oud")), emptyList(), emptyList())
+                .components()
+
+        assertTrue("Nothing with Oud matches yet. Try changing your answers." in texts(components))
+    }
+
+    @Test
+    fun `a short list says so only when something was filtered on`() {
+        fun shortfalls(
+            preferences: ScentPreferences,
+            found: Int,
+        ) = AskSurfaceBuilder
+            .results(id, false, preferences, (1..found).map { candidate(it) }, emptyList())
+            .components()
+            .count { it.id == "shortfall" }
+
+        assertEquals(1, shortfalls(ScentPreferences(notes = setOf("oud")), 2))
+        assertEquals(0, shortfalls(ScentPreferences(notes = setOf("oud")), 3))
+        assertEquals(0, shortfalls(ScentPreferences(), 2))
+    }
 }
