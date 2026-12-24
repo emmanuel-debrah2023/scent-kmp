@@ -14,6 +14,7 @@ import preferences.PriceRange
 import preferences.ScentFamily
 import preferences.ScentPreferences
 import preferences.SizePreference
+import preferences.StatedScent
 
 /** The data paths an ask surface reads and writes. Builder, button context and parser share them. */
 object AskPaths {
@@ -21,6 +22,8 @@ object AskPaths {
     const val FAMILY = "/answers/family"
     const val BUDGET = "/answers/budget"
     const val SIZE = "/answers/size"
+    const val NOTES = "/answers/notes"
+    const val NOTES_OPTIONS = "/options/notes"
     const val FAMILY_OPTIONS = "/options/family"
     const val SIZE_OPTIONS = "/options/size"
     const val BUDGET_MIN = "/budget/min"
@@ -34,9 +37,15 @@ object AskPaths {
 /** The longest question accepted, from the shopper or carried back by their screen. */
 const val MAX_QUERY_LENGTH = 500
 
+/** The "must have" answer that drops the asked notes. */
+const val ANY_NOTE = "ANY"
+
+/** How several asked notes travel as one answer. */
+const val NOTE_SEPARATOR = ","
+
 /**
  * Reads the answers a client echoes back in an action's context. The client is untrusted: every value
- * must be a known enum name or a sane number, anything else is rejected, and unknown keys are ignored
+ * must be a known enum name, a known note or a sane number, anything else is rejected, and unknown keys are ignored
  * (never echoed). A budget above the slider's live maximum ([budgetBounds]) is clamped, because the
  * price range can move between the two calls; one below the minimum is kept and honestly returns nothing.
  */
@@ -44,12 +53,17 @@ object AnswerContext {
     fun parse(
         context: JsonObject?,
         priceRange: PriceRange?,
+        vocabulary: Set<String> = emptySet(),
     ): Result<ScentPreferences> {
         val values = context ?: JsonObject(emptyMap())
         return enumField<Intent>(values, "intent").flatMap { intent ->
             enumField<ScentFamily>(values, "family").flatMap { family ->
                 enumField<SizePreference>(values, "size").flatMap { size ->
-                    budgetField(values, priceRange).map { budget -> ScentPreferences(intent, family, budget, size) }
+                    budgetField(values, priceRange).flatMap { budget ->
+                        notesField(values, vocabulary).map { notes ->
+                            ScentPreferences(intent, family, budget, size, notes)
+                        }
+                    }
                 }
             }
         }
@@ -84,6 +98,18 @@ object AnswerContext {
                 }
             }
         return match?.asRight() ?: invalid(field)
+    }
+
+    private fun notesField(
+        values: JsonObject,
+        vocabulary: Set<String>,
+    ): Result<Set<String>> {
+        val raw = values["notes"]
+        if (raw == null || raw is JsonNull) return emptySet<String>().asRight()
+        val text = (raw as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return invalid("notes")
+        if (text == ANY_NOTE) return emptySet<String>().asRight()
+        val notes = text.split(NOTE_SEPARATOR).toSet()
+        return if (StatedScent.knownNotes(vocabulary).containsAll(notes)) notes.asRight() else invalid("notes")
     }
 
     private fun budgetField(

@@ -23,6 +23,7 @@ import org.koin.ktor.plugin.KoinIsolated
 import plugins.JwtTokenService
 import plugins.configureSecurity
 import preferences.ListingCandidateSource
+import preferences.NoteVocabulary
 import preferences.preferenceModule
 import providers.FakeImageStore
 import providers.ImageProvider
@@ -127,6 +128,7 @@ fun Application.configureApp(serverConfig: ServerConfig) {
     val fakeImageStore: FakeImageStore? = getKoin().getOrNull()
     val agentLlm: AgentLlm = get()
     val askBackAgent: AskBackAgent = get()
+    val noteVocabulary: NoteVocabulary = get()
     val candidateSource: ListingCandidateSource = get()
     val askLayout: AskLayout = get()
 
@@ -135,7 +137,7 @@ fun Application.configureApp(serverConfig: ServerConfig) {
             call.respondText("Scent API is running")
         }
         agentRoutes(agentLlm)
-        askSurfaceRoutes(askBackAgent, candidateSource, layout = askLayout)
+        askSurfaceRoutes(askBackAgent, candidateSource, layout = askLayout, notes = noteVocabulary)
         authRoutes(tokens)
         collectionStatusRoutes()
         fragranceRoutes()

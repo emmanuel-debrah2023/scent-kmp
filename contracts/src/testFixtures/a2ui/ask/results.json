@@ -10,7 +10,8 @@
             "intent": null,
             "family": "WOODY",
             "budget": 80.0,
-            "size": null
+            "size": null,
+            "notes": null
           },
           "summary": [
             "Woody",
@@ -40,6 +41,7 @@
             "children": [
               "summary",
               "caption",
+              "shortfall",
               "card_7"
             ]
           },
@@ -64,6 +66,9 @@
                   },
                   "size": {
                     "path": "/answers/size"
+                  },
+                  "notes": {
+                    "path": "/answers/notes"
                   }
                 }
               }
@@ -74,6 +79,12 @@
             "id": "caption",
             "text": "Reasons written by AI · prices from Scent",
             "variant": "caption"
+          },
+          {
+            "component": "Text",
+            "id": "shortfall",
+            "text": "Only a few listings match Woody, so this list is short.",
+            "variant": "body"
           },
           {
             "component": "RecommendationCard",

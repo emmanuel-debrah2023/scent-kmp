@@ -27,7 +27,7 @@ private const val ROOT_ID = "root"
 internal const val MAX_LAYOUT_TEXT = 80
 
 // Parts Kotlin adds to the top of every screen; the model neither writes them nor reuses their ids.
-private val kotlinIds = setOf("summary", "caption", "notice")
+private val kotlinIds = setOf("summary", "caption", "notice", "shortfall")
 private val questionComponents =
     setOf(Column::class, Text::class, Button::class, ChoicePicker::class, RangeSlider::class)
 private val resultComponents = setOf(Column::class, Text::class, RecommendationCard::class)

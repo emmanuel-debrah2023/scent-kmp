@@ -45,7 +45,7 @@ object PreferenceQuestionPlanner {
         priceRange: PriceRange?,
     ): List<QuestionSpec> =
         listOfNotNull(
-            FamilyQuestion(ScentFamily.entries).takeIf { preferences.family == null },
+            FamilyQuestion(ScentFamily.entries).takeIf { preferences.family == null && preferences.notes.isEmpty() },
             priceRange
                 ?.takeIf { it.min < it.max && preferences.maxPrice == null }
                 ?.let(::BudgetQuestion),

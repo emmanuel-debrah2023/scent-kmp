@@ -18,6 +18,7 @@ import preferences.PriceRange
 import preferences.QuestionId
 import preferences.ScentFamily
 import preferences.ScentPreferences
+import preferences.StatedScent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -424,5 +425,22 @@ class KoogAskBackAgentTest {
 
         assertIs<AppError.StorageError.ReadFailed>(result.leftOrNull())
         assertEquals(0, client.prompts.size)
+    }
+
+    @Test
+    fun `an asked note replaces the model's family and the family is not asked`() {
+        val client =
+            reply(
+                """{"family":"WOODY","questions":["SIZE"],"heading":"One more thing","buttonLabel":"Show picks"}""",
+            )
+
+        val result =
+            runBlocking {
+                agent(client).ask(TEST_CALLER_ID, "I like oud", null, StatedScent(setOf("oud")))
+            }.getOrNull()
+
+        assertNull(result?.preferences?.family)
+        assertEquals(setOf("oud"), result?.preferences?.notes)
+        assertEquals(listOf(QuestionId.SIZE), result?.questions?.map { it.id })
     }
 }
