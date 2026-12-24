@@ -50,7 +50,7 @@ fun Route.askSurfaceRoutes(
     candidates: ListingCandidateSource,
     newSurfaceId: () -> String = AskSurfaceId::new,
     layout: AskLayout = PlannerLayout,
-    notes: NoteVocabulary = NoteVocabulary { emptySet<String>().asRight() },
+    notes: NoteVocabulary,
 ) {
     val ask = AskServices(agent, candidates, layout, notes)
     authenticate("auth-jwt") {

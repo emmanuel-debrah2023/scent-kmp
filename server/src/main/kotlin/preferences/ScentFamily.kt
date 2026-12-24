@@ -2,7 +2,7 @@ package preferences
 
 /**
  * The fixed scent-family vocabulary. This is the one place a family maps to notes: the
- * candidate source ranks on it, the question planner offers it, and the ask-back agent's
+ * candidate source filters on it, the question planner offers it, and the ask-back agent's
  * output is validated against it. Notes are lowercase to match how they are compared.
  */
 enum class ScentFamily(

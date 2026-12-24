@@ -183,12 +183,13 @@ class AskSurfaceRoutesTest {
         agent: AskBackAgent = RulesAskBackAgent(),
         source: ListingCandidateSource = Source(),
         layout: AskLayout = PlannerLayout,
+        notes: NoteVocabulary = NoteVocabulary { emptySet<String>().asRight() },
         block: suspend ApplicationTestBuilder.() -> Unit,
     ) = testApplication {
         application {
             install(ContentNegotiation) { json() }
             configureTestSecurity()
-            routing { askSurfaceRoutes(agent, source, layout = layout) }
+            routing { askSurfaceRoutes(agent, source, layout = layout, notes = notes) }
         }
         block()
     }
@@ -688,6 +689,15 @@ class AskSurfaceRoutesTest {
     }
 
     // stated notes
+
+    @Test
+    fun `a note vocabulary that cannot be read is a 503 on both routes`() {
+        val broken = NoteVocabulary { AppError.StorageError.ReadFailed().asLeft() }
+        withApp(notes = broken) {
+            assertEquals(HttpStatusCode.ServiceUnavailable, client.ask("""{"query":"oud"}""").status)
+            assertEquals(HttpStatusCode.ServiceUnavailable, client.act(action()).status)
+        }
+    }
 
     @Test
     fun `an asked note reaches the results and is never summarised as a family`() {

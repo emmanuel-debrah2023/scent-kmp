@@ -227,7 +227,7 @@ unchanged by it. It is still one model call per screen, so the daily limits coun
 | Kotlin | The shortlist (budget, stock, never the shopper's own listing), every fact in the data model, every action, the answers bar and the AI captions |
 
 - **What the model is sent:** the first call gets the cleaned question, the allowed values and the question
-  screen's component schema. The second gets the cleaned question, the answers (intent, family, size) and up
+  screen's component schema. The second gets the cleaned question, the answers (intent, family, size, asked notes) and up
   to 20 shortlisted listings as id and notes, with no names, brands or prices.
 - **Cleaning:** links, emails, @handles, phone and card-length numbers and UK postcodes are removed from
   every prompt in both modes. Patterns cannot reliably catch a person's name ("for my friend Priya"), so

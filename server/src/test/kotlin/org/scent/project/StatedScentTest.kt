@@ -46,6 +46,21 @@ class StatedScentTest {
     }
 
     @Test
+    fun `refusals without an apostrophe and with can't are read`() {
+        assertEquals(emptySet(), notes("dont like oud"))
+        assertEquals(emptySet(), notes("can't stand oud"))
+        assertEquals(emptySet(), notes("I cannot do oud"))
+        assertEquals(setOf("oud"), notes("I can't get enough of oud"))
+    }
+
+    @Test
+    fun `a refusal covers the whole list it starts`() {
+        assertEquals(emptySet(), notes("no oud or rose or vanilla"))
+        assertEquals(emptySet(), notes("nothing with vanilla, rose"))
+        assertEquals(setOf("saffron"), notes("no oud, something with saffron"))
+    }
+
+    @Test
     fun `a refusal ends at the clause it is in`() {
         assertEquals(setOf("rose"), notes("not oud but I love rose"))
         assertEquals(setOf("vanilla"), notes("nothing too strong, I like vanilla"))
