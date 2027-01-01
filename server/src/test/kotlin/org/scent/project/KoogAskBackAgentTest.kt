@@ -273,7 +273,7 @@ class KoogAskBackAgentTest {
                 ).explain(TEST_CALLER_ID, ScentPreferences(), candidates)
             }.getOrNull()
 
-        assertEquals(listOf("Warm cedar and soft vanilla"), lines?.map { it.text })
+        assertEquals(listOf("Warm cedar and soft vanilla"), lines?.lines?.map { it.text })
     }
 
     @Test
@@ -287,7 +287,7 @@ class KoogAskBackAgentTest {
                 ).explain(TEST_CALLER_ID, ScentPreferences(), candidates)
             }.getOrNull()
 
-        assertEquals(listOf(WordedBy.MODEL), lines?.map { it.wordedBy })
+        assertEquals(listOf(WordedBy.MODEL), lines?.lines?.map { it.wordedBy })
     }
 
     @Test
@@ -325,7 +325,7 @@ class KoogAskBackAgentTest {
 
         val lines = runBlocking { agent(client).explain(TEST_CALLER_ID, ScentPreferences(), emptyList()) }.getOrNull()
 
-        assertEquals(emptyList(), lines)
+        assertEquals(emptyList(), lines?.lines)
         assertEquals(0, client.prompts.size)
     }
 

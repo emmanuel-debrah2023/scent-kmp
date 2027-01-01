@@ -6,15 +6,15 @@ import org.jetbrains.exposed.v1.core.min
 import org.jetbrains.exposed.v1.jdbc.select
 import org.scent.project.domain.util.Result
 
-/** Cheapest and dearest active listing, or null when nothing is for sale. */
-suspend fun activeListingPriceRange(): Result<PriceRange?> =
+/** Cheapest and dearest listing [buyerId] could buy, or null when there is none. */
+suspend fun activeListingPriceRange(buyerId: Int): Result<PriceRange?> =
     readFromStorage {
         val cheapest = ListingsTable.price.min()
         val dearest = ListingsTable.price.max()
         val row =
             ListingsTable
                 .select(cheapest, dearest)
-                .where { activeListingFilter() }
+                .where { buyableListingFilter(buyerId) }
                 .single()
         val low = row[cheapest]
         val high = row[dearest]

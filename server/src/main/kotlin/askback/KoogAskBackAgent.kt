@@ -11,6 +11,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
 import org.scent.project.domain.error.AppError
 import org.scent.project.domain.util.Either
 import org.scent.project.domain.util.Result
@@ -46,7 +47,10 @@ class KoogAskBackAgent(
     private val vocabulary: NoteVocabulary,
     private val quota: AskQuota,
     private val timeout: Duration = 20.seconds,
+    private val layoutMode: LayoutMode = LayoutMode.PLANNER,
 ) : AskBackAgent {
+    private val composes = layoutMode == LayoutMode.AGENT_COMPOSED
+
     override suspend fun ask(
         callerId: Int,
         query: String,
@@ -55,11 +59,14 @@ class KoogAskBackAgent(
         val askable = PreferenceQuestionPlanner.plan(ScentPreferences(), priceRange).map { it.id }
         return converse(
             callerId = callerId,
-            build = { feedback -> AskBackPrompts.ask(query, askable, feedback) },
+            build = { feedback -> AskBackPrompts.ask(query, askable, feedback, layoutMode) },
             accept = { text ->
-                decode<AskBackOutput>(text)
-                    .flatMap { AskBackValidator.toAskBack(it, query, priceRange) }
-                    .map { it.copy(wordedBy = WordedBy.MODEL) }
+                decode<AskBackOutput>(text).flatMap { output ->
+                    AskBackValidator.toAskBack(output, query, priceRange).map {
+                        val layout = if (composes) output.components ?: JsonNull else null
+                        it.copy(wordedBy = WordedBy.MODEL, components = layout)
+                    }
+                }
             },
         )
     }
@@ -68,23 +75,55 @@ class KoogAskBackAgent(
         callerId: Int,
         preferences: ScentPreferences,
         candidates: List<ListingCandidate>,
-    ): Result<List<WhyLine>> {
-        if (candidates.isEmpty()) return emptyList<WhyLine>().asRight()
+        question: String?,
+    ): Result<Explanation> {
+        if (candidates.isEmpty()) return Explanation(candidates, emptyList()).asRight()
         val notes =
             when (val loaded = vocabulary.notes()) {
                 is Either.Left -> return loaded
                 is Either.Right -> loaded.value
             }
+        return if (composes) {
+            compose(callerId, preferences, candidates, question, notes)
+        } else {
+            converse(
+                callerId = callerId,
+                build = { feedback -> AskBackPrompts.explain(candidates, feedback) },
+                accept = { text ->
+                    decode<WhyOutput>(text)
+                        .flatMap { AskBackValidator.toWhyLines(it, candidates, notes) }
+                        .map { lines -> Explanation(candidates, lines.byModel()) }
+                },
+            )
+        }
+    }
+
+    private suspend fun compose(
+        callerId: Int,
+        preferences: ScentPreferences,
+        shortlist: List<ListingCandidate>,
+        question: String?,
+        notes: Set<String>,
+    ): Result<Explanation> {
+        val byListing = shortlist.associateBy { it.listingId }
         return converse(
             callerId = callerId,
-            build = { feedback -> AskBackPrompts.explain(candidates, feedback) },
+            build = { feedback -> AskBackPrompts.results(shortlist, preferences, question, feedback) },
             accept = { text ->
-                decode<WhyOutput>(text)
-                    .flatMap { AskBackValidator.toWhyLines(it, candidates, notes) }
-                    .map { lines -> lines.map { it.copy(wordedBy = WordedBy.MODEL) } }
+                decode<ComposedResultsOutput>(text).flatMap { output ->
+                    AskBackValidator.toPicks(output, shortlist, notes).map { lines ->
+                        Explanation(
+                            lines.map { byListing.getValue(it.listingId) },
+                            lines.byModel(),
+                            output.components ?: JsonNull,
+                        )
+                    }
+                }
             },
         )
     }
+
+    private fun List<WhyLine>.byModel() = map { it.copy(wordedBy = WordedBy.MODEL) }
 
     private suspend fun <T> converse(
         callerId: Int,

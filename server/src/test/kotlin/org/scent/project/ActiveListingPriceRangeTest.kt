@@ -22,11 +22,13 @@ import kotlin.test.assertTrue
 
 class ActiveListingPriceRangeTest {
     private var sellerId = 0
+    private var buyerId = 0
 
     @BeforeTest
     fun setUp() {
         initListingTestDatabase()
         sellerId = seedUser("seller")
+        buyerId = seedUser("buyer")
     }
 
     private fun listing(price: Double) = seedListing(sellerId, seedFragrance(sellerId), price = price)
@@ -35,7 +37,7 @@ class ActiveListingPriceRangeTest {
     fun `range spans the cheapest to the dearest active listing`() {
         listOf(75.0, 40.0, 320.0).forEach(::listing)
 
-        val result = runBlocking { activeListingPriceRange() }
+        val result = runBlocking { activeListingPriceRange(buyerId) }
 
         assertEquals(PriceRange(min = 40.0, max = 320.0), result.getOrNull())
     }
@@ -52,14 +54,28 @@ class ActiveListingPriceRangeTest {
             }
         }
 
-        val result = runBlocking { activeListingPriceRange() }
+        val result = runBlocking { activeListingPriceRange(buyerId) }
+
+        assertEquals(PriceRange(min = 100.0, max = 100.0), result.getOrNull())
+    }
+
+    @Test
+    fun `sold out listings and the buyer's own do not stretch the range`() {
+        listing(100.0)
+        val soldOut = listing(5.0)
+        seedListing(buyerId, seedFragrance(buyerId), price = 900.0)
+        transaction {
+            ListingsTable.update({ ListingsTable.id eq soldOut }) { it[stockQuantity] = 0 }
+        }
+
+        val result = runBlocking { activeListingPriceRange(buyerId) }
 
         assertEquals(PriceRange(min = 100.0, max = 100.0), result.getOrNull())
     }
 
     @Test
     fun `no active listings gives a null range, not an error`() {
-        val result = runBlocking { activeListingPriceRange() }
+        val result = runBlocking { activeListingPriceRange(buyerId) }
 
         assertTrue(result.isRight)
         assertNull(result.getOrNull())
@@ -70,7 +86,7 @@ class ActiveListingPriceRangeTest {
         listing(10.0)
         transaction { SchemaUtils.drop(ListingMediaTable, ListingsTable) }
 
-        val result = runBlocking { activeListingPriceRange() }
+        val result = runBlocking { activeListingPriceRange(buyerId) }
 
         assertIs<AppError.StorageError.ReadFailed>(result.leftOrNull())
     }

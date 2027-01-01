@@ -36,6 +36,7 @@ tasks.named<JavaExec>("run") {
         "ASK_BACK_BUDGET_MS",
         "ASK_USER_DAILY_LIMIT",
         "ASK_GLOBAL_DAILY_LIMIT",
+        "ASK_LAYOUT_MODE",
     ).forEach { name ->
         System.getProperty(name)?.let { systemProperty(name, it) }
     }

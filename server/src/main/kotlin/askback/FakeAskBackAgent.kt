@@ -32,6 +32,10 @@ class FakeAskBackAgent : AskBackAgent {
         callerId: Int,
         preferences: ScentPreferences,
         candidates: List<ListingCandidate>,
-    ): Result<List<WhyLine>> =
-        candidates.map { WhyLine(it.listingId, "Easy to wear and easy to give", WordedBy.MODEL) }.asRight()
+        question: String?,
+    ): Result<Explanation> =
+        Explanation(
+            candidates,
+            candidates.map { WhyLine(it.listingId, "Easy to wear and easy to give", WordedBy.MODEL) },
+        ).asRight()
 }

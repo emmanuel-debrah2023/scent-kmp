@@ -3,8 +3,13 @@ package askback
 import agent.AgentLlm
 import agent.AgentProvider
 import org.koin.dsl.module
+import preferences.NameVocabulary
 import preferences.NoteVocabulary
+import preferences.StoredNameVocabulary
 import preferences.StoredNoteVocabulary
+import surfaces.AgentComposedLayout
+import surfaces.AskLayout
+import surfaces.PlannerLayout
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -26,8 +31,16 @@ fun askBackModule(
     budgetMillis: String? = null,
     userDailyLimit: String? = null,
     globalDailyLimit: String? = null,
+    layoutMode: String? = null,
 ) = module {
     single<NoteVocabulary> { StoredNoteVocabulary() }
+    single<NameVocabulary> { StoredNameVocabulary() }
+    single<AskLayout> {
+        when (LayoutMode.from(layoutMode)) {
+            LayoutMode.PLANNER -> PlannerLayout
+            LayoutMode.AGENT_COMPOSED -> AgentComposedLayout(get(), get())
+        }
+    }
     single<AskQuota> {
         StoredAskQuota(
             userLimit = askDailyLimit(userDailyLimit, DEFAULT_USER_DAILY_LIMIT),
@@ -41,7 +54,14 @@ fun askBackModule(
             else -> {
                 val llm: AgentLlm = get()
                 FallbackAskBackAgent(
-                    primary = KoogAskBackAgent(llm, agentModelId(llm, modelOverride), get(), get()),
+                    primary =
+                        KoogAskBackAgent(
+                            llm,
+                            agentModelId(llm, modelOverride),
+                            get(),
+                            get(),
+                            layoutMode = LayoutMode.from(layoutMode),
+                        ),
                     fallback = RulesAskBackAgent(),
                     budget = askBackBudget(budgetMillis),
                 )

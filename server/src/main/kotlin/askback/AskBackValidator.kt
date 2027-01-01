@@ -16,6 +16,7 @@ import preferences.ScentPreferences
 import preferences.SizePreference
 
 private const val MAX_TEXT_LENGTH = 80
+internal val PICK_COUNT = 3..5
 private const val MAX_WHY_LENGTH = 160
 private val numberPattern = Regex("""\d+(?:\.\d+)?""")
 
@@ -52,6 +53,16 @@ object AskBackValidator {
         }
         return accepted.asRight()
     }
+
+    /** The model's own choice from the shortlist: [toWhyLines] rules, plus three to five of them. */
+    fun toPicks(
+        output: ComposedResultsOutput,
+        candidates: List<ListingCandidate>,
+        vocabulary: Set<String>,
+    ): Result<List<WhyLine>> =
+        toWhyLines(WhyOutput(output.picks), candidates, vocabulary).flatMap { lines ->
+            if (lines.size in pickRange(candidates.size)) lines.asRight() else reject("the number of picks is wrong")
+        }
 
     private fun preferencesOf(
         output: AskBackOutput,
@@ -175,6 +186,8 @@ object AskBackValidator {
         }
         return found
     }
+
+    internal fun pickRange(shortlisted: Int) = minOf(PICK_COUNT.first, shortlisted)..minOf(PICK_COUNT.last, shortlisted)
 
     private fun reject(reason: String): Result<Nothing> = AppError.AgentError.InvalidOutput(reason).asLeft()
 }

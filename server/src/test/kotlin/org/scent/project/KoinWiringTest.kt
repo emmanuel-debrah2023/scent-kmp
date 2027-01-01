@@ -23,10 +23,14 @@ import providers.FakeStreamProvider
 import providers.ImageProvider
 import providers.StreamProvider
 import providers.SupabaseStorageProvider
+import surfaces.AgentComposedLayout
+import surfaces.AskLayout
+import surfaces.PlannerLayout
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 
 // Boots the real app wiring (configureApp) and resolves what the container bound, so these
 // tests pin the composition root: which implementation each interface gets per config.
@@ -41,6 +45,7 @@ class KoinWiringTest {
         val fakeImageStore: FakeImageStore?,
         val agent: AgentLlm,
         val askBack: AskBackAgent,
+        val layout: AskLayout,
     )
 
     private fun boot(
@@ -49,17 +54,19 @@ class KoinWiringTest {
         openRouterKey: String? = null,
         ollamaUrl: String? = null,
         askBackMode: String? = null,
+        layoutMode: String? = null,
     ): Bound {
         val previous = KEYS.associateWith { System.getProperty(it) }
         setOrClear(OPENROUTER_API_KEY, openRouterKey)
         setOrClear(OLLAMA_BASE_URL, ollamaUrl)
         setOrClear(ASK_BACK_AGENT, askBackMode)
+        setOrClear(ASK_LAYOUT_MODE, layoutMode)
         try {
             var bound: Bound? = null
             testApplication {
                 application {
                     configureApp(testServerConfig(stream = stream, image = image))
-                    bound = Bound(get(), get(), get(), getKoin().getOrNull(), get(), get())
+                    bound = Bound(get(), get(), get(), getKoin().getOrNull(), get(), get(), get())
                 }
                 startApplication()
             }
@@ -167,6 +174,13 @@ class KoinWiringTest {
     }
 
     @Test
+    fun `the planner lays out the ask screens unless composed is asked for`() {
+        assertSame(PlannerLayout, boot().layout)
+        assertSame(PlannerLayout, boot(layoutMode = "banana").layout)
+        assertIs<AgentComposedLayout>(boot(layoutMode = " agent_composed ").layout)
+    }
+
+    @Test
     fun `booting again in the same JVM picks up the new config`() {
         assertIs<FakeStreamProvider>(boot(stream = StreamConfig.Fake).stream)
         assertIs<CloudflareStreamProvider>(boot().stream)
@@ -183,6 +197,7 @@ class KoinWiringTest {
         const val OPENROUTER_API_KEY = "OPENROUTER_API_KEY"
         const val OLLAMA_BASE_URL = "OLLAMA_BASE_URL"
         const val ASK_BACK_AGENT = "ASK_BACK_AGENT"
-        val KEYS = listOf(OPENROUTER_API_KEY, OLLAMA_BASE_URL, ASK_BACK_AGENT)
+        const val ASK_LAYOUT_MODE = "ASK_LAYOUT_MODE"
+        val KEYS = listOf(OPENROUTER_API_KEY, OLLAMA_BASE_URL, ASK_BACK_AGENT, ASK_LAYOUT_MODE)
     }
 }

@@ -44,10 +44,11 @@ fun LabelledSlider(
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(ScentThemeExtras.spacing.xs)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(ScentThemeExtras.spacing.sm),
             verticalAlignment = Alignment.Bottom,
         ) {
-            FieldLabel(text = label)
+            // The label takes what the value leaves and wraps, so a long one never squeezes the value.
+            FieldLabel(text = label, modifier = Modifier.weight(1f))
             Text(
                 text = valueLabel,
                 style = ScentThemeExtras.listingRowPrice,

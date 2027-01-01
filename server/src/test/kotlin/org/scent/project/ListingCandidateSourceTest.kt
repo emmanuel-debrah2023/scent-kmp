@@ -31,11 +31,13 @@ import kotlin.test.assertTrue
 class ListingCandidateSourceTest {
     private val source = NotesOverlapCandidateSource()
     private var sellerId = 0
+    private var buyerId = 0
 
     @BeforeTest
     fun setUp() {
         initListingTestDatabase()
         sellerId = seedUser("seller")
+        buyerId = seedUser("buyer")
     }
 
     /** Seeds one listing for a fresh fragrance carrying [notes]; returns the listing id. */
@@ -58,7 +60,7 @@ class ListingCandidateSourceTest {
     }
 
     private fun find(preferences: ScentPreferences): List<ListingCandidate> =
-        runBlocking { source.find(preferences) }.let { assertNotNullRight(it) }
+        runBlocking { source.find(preferences, buyerId) }.let { assertNotNullRight(it) }
 
     private fun assertNotNullRight(result: Result<List<ListingCandidate>>): List<ListingCandidate> =
         requireNotNull(result.getOrNull()) { "expected Right but got ${result.leftOrNull()}" }
@@ -180,10 +182,29 @@ class ListingCandidateSourceTest {
     }
 
     @Test
+    fun `a listing with no stock left is never a candidate`() {
+        val inStock = listing(price = 10.0)
+        val soldOut = listing(price = 11.0)
+        transaction {
+            ListingsTable.update({ ListingsTable.id eq soldOut }) { it[stockQuantity] = 0 }
+        }
+
+        assertEquals(listOf(inStock), find(ScentPreferences()).ids())
+    }
+
+    @Test
+    fun `a buyer is never offered their own listing`() {
+        val theirs = listing(price = 10.0)
+        seedListing(buyerId, seedFragrance(buyerId), price = 11.0)
+
+        assertEquals(listOf(theirs), find(ScentPreferences()).ids())
+    }
+
+    @Test
     fun `no matching listings is an empty list, not an error`() {
         listing(price = 500.0)
 
-        val result = runBlocking { source.find(ScentPreferences(maxPrice = 10.0)) }
+        val result = runBlocking { source.find(ScentPreferences(maxPrice = 10.0), buyerId) }
 
         assertEquals(emptyList(), result.getOrNull())
     }
@@ -200,7 +221,7 @@ class ListingCandidateSourceTest {
         listing(price = 10.0)
         transaction { SchemaUtils.drop(FragranceNotesTable) }
 
-        val result = runBlocking { source.find(ScentPreferences()) }
+        val result = runBlocking { source.find(ScentPreferences(), buyerId) }
 
         assertIs<AppError.StorageError.ReadFailed>(result.leftOrNull())
     }

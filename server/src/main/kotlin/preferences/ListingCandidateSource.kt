@@ -25,7 +25,11 @@ data class ListingCandidate(
  * implementation can replace it with one binding and no change to the agent, routes or UI.
  */
 interface ListingCandidateSource {
-    suspend fun find(preferences: ScentPreferences): Result<List<ListingCandidate>>
+    /** [buyerId] is who is asking: their own listings are never candidates. */
+    suspend fun find(
+        preferences: ScentPreferences,
+        buyerId: Int,
+    ): Result<List<ListingCandidate>>
 }
 
 // The results step writes a reason per card inside its time budget; 20 is the largest count the eval
