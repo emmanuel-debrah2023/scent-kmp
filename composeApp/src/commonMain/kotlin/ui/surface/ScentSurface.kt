@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.testTag
 import org.scent.project.domain.surface.Surface
 import org.scent.project.domain.surface.SurfaceNode
 import org.scent.project.domain.surface.SurfaceTextStyle
+import org.scent.project.domain.surface.holdsRecommendation
 import ui.accessibility.accessibleHeading
 import ui.components.AiCaption
 import ui.components.RaisedSection
@@ -53,7 +54,8 @@ private fun SurfaceNodeContent(
                     key(childId) { SurfaceNodeContent(surface, childId, onEvent, ancestors + nodeId) }
                 }
             }
-            if (node.raised) {
+            // A recommendation is its own card, so a raised column holding one would nest cards.
+            if (node.raised && !surface.holdsRecommendation(nodeId)) {
                 RaisedSection(modifier.testTag(SURFACE_RAISED_TAG)) { children() }
             } else {
                 Column(modifier, verticalArrangement = Arrangement.spacedBy(ScentThemeExtras.spacing.md)) { children() }

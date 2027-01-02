@@ -125,6 +125,18 @@ data class Surface(
     val data: JsonElement,
 )
 
+/** Whether a recommendation card is [nodeId] or sits anywhere under it. Columns that loop end the walk. */
+fun Surface.holdsRecommendation(
+    nodeId: String,
+    ancestors: Set<String> = emptySet(),
+): Boolean =
+    when (val node = nodes[nodeId]) {
+        is SurfaceNode.RecommendationCard -> true
+        is SurfaceNode.Column ->
+            nodeId !in ancestors && node.children.any { holdsRecommendation(it, ancestors + nodeId) }
+        else -> false
+    }
+
 data class SurfaceState(
     val surfaces: Map<String, Surface> = emptyMap(),
 )

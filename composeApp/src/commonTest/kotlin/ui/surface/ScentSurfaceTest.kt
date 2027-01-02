@@ -171,6 +171,45 @@ abstract class ScentSurfaceTest {
             onNodeWithTag(SURFACE_RAISED_TAG).assertDoesNotExist()
         }
 
+    private val card = SurfaceNode.RecommendationCard("pick", "/name", "/price", "/why", action = null)
+
+    private val cardData = """{"name":"Cedar & Smoke","price":"£76","why":"Dry cedarwood"}"""
+
+    @Test
+    fun `a raised column holding a recommendation card draws no raised section`() =
+        runComposeUiTest {
+            val surface =
+                withData(
+                    cardData,
+                    SurfaceNode.Column("root", listOf("picks")),
+                    SurfaceNode.Column("picks", listOf("pick"), raised = true),
+                    card,
+                )
+
+            setContent { MaterialTheme { ScentSurface(surface, onEvent = {}) } }
+
+            onNodeWithTag(SURFACE_RAISED_TAG).assertDoesNotExist()
+            onNodeWithContentDescription("Cedar & Smoke, £76. Dry cedarwood").assertExists()
+        }
+
+    @Test
+    fun `a raised column with a recommendation card further down draws no raised section`() =
+        runComposeUiTest {
+            val surface =
+                withData(
+                    cardData,
+                    SurfaceNode.Column("root", listOf("picks")),
+                    SurfaceNode.Column("picks", listOf("group"), raised = true),
+                    SurfaceNode.Column("group", listOf("pick")),
+                    card,
+                )
+
+            setContent { MaterialTheme { ScentSurface(surface, onEvent = {}) } }
+
+            onNodeWithTag(SURFACE_RAISED_TAG).assertDoesNotExist()
+            onNodeWithContentDescription("Cedar & Smoke, £76. Dry cedarwood").assertExists()
+        }
+
     @Test
     fun `a raised section keeps each child separately reachable and tappable`() =
         runComposeUiTest {
