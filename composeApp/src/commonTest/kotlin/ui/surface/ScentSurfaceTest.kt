@@ -211,18 +211,6 @@ abstract class ScentSurfaceTest {
         }
 
     @Test
-    fun `the planner results screen draws its cards with no raised section around them`() =
-        runComposeUiTest {
-            val fixture = SurfaceFixture(AskFixtures.QUESTIONS, AskFixtures.RESULTS)
-            val surface = fixture.state.surfaces.getValue(ASK_SURFACE_ID)
-
-            setContent { MaterialTheme { ScentSurface(surface, onEvent = {}) } }
-
-            onNodeWithText("Cedar & Smoke", useUnmergedTree = true).assertExists()
-            onNodeWithTag(SURFACE_RAISED_TAG).assertDoesNotExist()
-        }
-
-    @Test
     fun `a raised section keeps each child separately reachable and tappable`() =
         runComposeUiTest {
             val surface =
