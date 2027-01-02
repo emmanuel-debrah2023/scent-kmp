@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory
 import preferences.ListingCandidate
 import preferences.PriceRange
 import preferences.ScentPreferences
+import preferences.StatedScent
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -29,11 +30,12 @@ class FallbackAskBackAgent(
         callerId: Int,
         query: String,
         priceRange: PriceRange?,
+        stated: StatedScent,
     ): Result<AskBack> =
         primary
-            .within { ask(callerId, query, priceRange) }
+            .within { ask(callerId, query, priceRange, stated) }
             .orElse(
-                answer = { fallback.ask(callerId, query, priceRange) },
+                answer = { fallback.ask(callerId, query, priceRange, stated) },
                 overLimit = { it.copy(wordedBy = WordedBy.RULES_OVER_LIMIT) },
             )
 

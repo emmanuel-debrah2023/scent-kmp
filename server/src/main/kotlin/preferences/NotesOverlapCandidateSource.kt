@@ -15,12 +15,13 @@ import org.scent.project.domain.model.ListingKind
 import org.scent.project.domain.util.Result
 
 /**
- * v1 candidate source: SQL filters for budget and bottle size, then a ranking on how many of
- * the fragrance's notes belong to the wanted [ScentFamily]. Notes are read from
+ * v1 candidate source: SQL filters for budget and bottle size, then a filter and ranking on the
+ * fragrance's notes against the asked notes and [ScentFamily]. Notes are read from
  * [FragranceNotesTable] directly because collection DTOs return `notes = emptyList()`.
  *
- * Family ranks rather than filters: a listing with no matching note sorts last but is still
- * returned, so a narrow family never produces an empty screen on its own.
+ * A family and a note both filter: a listing without one of theirs is never returned, so the screen
+ * can be short or empty rather than padded with unrelated listings. With both, the note narrows the
+ * family, and replaces it (the family then only ranks) when fewer than [MIN_MATCHES] have both.
  */
 class NotesOverlapCandidateSource : ListingCandidateSource {
     override suspend fun find(
@@ -41,12 +42,26 @@ class NotesOverlapCandidateSource : ListingCandidateSource {
                 .map { row ->
                     val notes = notesByFragrance[row[ListingsTable.fragranceId].value].orEmpty()
                     row.toCandidate(notes, overlap(notes, preferences.family))
-                }.sortedWith(
-                    compareByDescending<ListingCandidate> { it.familyOverlap }
+                }.matching(preferences)
+                .sortedWith(
+                    compareByDescending<ListingCandidate> { matches(it.notes, preferences.notes) }
+                        .thenByDescending { it.familyOverlap }
                         .thenBy { it.price }
                         .thenBy { it.listingId },
                 ).take(MAX_CANDIDATES)
         }
+}
+
+// TODO(feature/ask-note-prominence): a trace of vanilla in a fresh scent's dry down counts the same as a
+//  vanilla-led winter one. FragranceNotesTable.noteType has the position to weigh it by. Safe for now as
+//  every match still carries the note.
+// Before the cap, so a match is never lost behind cheaper listings without one.
+private fun List<ListingCandidate>.matching(preferences: ScentPreferences): List<ListingCandidate> {
+    val inFamily = preferences.family?.let { filter { candidate -> candidate.familyOverlap > 0 } }
+    if (preferences.notes.isEmpty()) return inFamily ?: this
+    val withNote = filter { matches(it.notes, preferences.notes) > 0 }
+    val withBoth = inFamily?.let { family -> withNote.filter { it in family } }
+    return withBoth?.takeIf { it.size >= MIN_MATCHES } ?: withNote
 }
 
 private fun matches(
@@ -77,7 +92,12 @@ private fun notesFor(fragranceIds: List<Int>): Map<Int, List<String>> =
 private fun overlap(
     notes: List<String>,
     family: ScentFamily?,
-): Int = if (family == null) 0 else notes.map { it.lowercase() }.toSet().count { it in family.notes }
+): Int = matches(notes, family?.notes.orEmpty())
+
+private fun matches(
+    notes: List<String>,
+    wanted: Set<String>,
+): Int = notes.map { it.trim().lowercase() }.toSet().count { it in wanted }
 
 private fun ResultRow.toCandidate(
     notes: List<String>,

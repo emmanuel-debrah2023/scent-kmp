@@ -35,3 +35,6 @@ interface ListingCandidateSource {
 // The results step writes a reason per card inside its time budget; 20 is the largest count the eval
 // times (docs/ai-agents.md, "Choosing the model"), so re-run it before raising this.
 const val MAX_CANDIDATES = 20
+
+/** Fewer matches than this and the surface says so; a family is also given up to reach it for a note. */
+const val MIN_MATCHES = 3

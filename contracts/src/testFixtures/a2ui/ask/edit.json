@@ -10,7 +10,8 @@
             "intent": null,
             "family": "WOODY",
             "budget": 80.0,
-            "size": null
+            "size": null,
+            "notes": null
           },
           "options": {
             "family": [
@@ -142,6 +143,9 @@
                   },
                   "size": {
                     "path": "/answers/size"
+                  },
+                  "notes": {
+                    "path": "/answers/notes"
                   }
                 }
               }

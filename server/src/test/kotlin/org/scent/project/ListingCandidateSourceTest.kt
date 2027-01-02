@@ -225,4 +225,51 @@ class ListingCandidateSourceTest {
 
         assertIs<AppError.StorageError.ReadFailed>(result.leftOrNull())
     }
+
+    @Test
+    fun `a family keeps only listings with one of its notes`() {
+        val woody = listing(40.0, notes = listOf("cedar"))
+        listing(10.0, notes = listOf("lemon"))
+
+        assertEquals(listOf(woody), find(ScentPreferences(family = ScentFamily.WOODY)).ids())
+    }
+
+    @Test
+    fun `a stated note keeps only listings carrying it, within budget`() {
+        val oud = listing(40.0, notes = listOf("Oud"))
+        listing(500.0, notes = listOf("oud"))
+        listing(10.0, notes = listOf("cedar"))
+
+        assertEquals(listOf(oud), find(ScentPreferences(notes = setOf("oud"), maxPrice = 90.0)).ids())
+    }
+
+    @Test
+    fun `any one of several stated notes is enough, and more of them ranks first`() {
+        val rose = listing(10.0, notes = listOf("rose"))
+        val both = listing(90.0, notes = listOf("rose", "vanilla"))
+        listing(5.0, notes = listOf("cedar"))
+
+        assertEquals(listOf(both, rose), find(ScentPreferences(notes = setOf("rose", "vanilla"))).ids())
+    }
+
+    @Test
+    fun `a note narrows a family when enough listings have both`() {
+        val both = (1..3).map { listing(10.0 * it, notes = listOf("cedar", "vanilla")) }
+        listing(1.0, notes = listOf("vanilla"))
+
+        val found = find(ScentPreferences(family = ScentFamily.WOODY, notes = setOf("vanilla")))
+
+        assertEquals(both, found.ids())
+    }
+
+    @Test
+    fun `a note supersedes a family when too few listings have both`() {
+        val both = listing(30.0, notes = listOf("cedar", "vanilla"))
+        val noteOnly = listing(10.0, notes = listOf("vanilla"))
+        listing(5.0, notes = listOf("cedar"))
+
+        val found = find(ScentPreferences(family = ScentFamily.WOODY, notes = setOf("vanilla")))
+
+        assertEquals(listOf(both, noteOnly), found.ids())
+    }
 }
